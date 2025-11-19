@@ -12,6 +12,7 @@ import { Fonts } from '../../../../assets';
 interface WWTextProps extends TextProps {
     size?: number;
     weight?: 'normal' | 'bold' | '500' | '600' | '700' | '800' | '900';
+    family? : string | undefined
     color?: string;
     align?: 'left' | 'center' | 'right' | 'justify';
     style?: StyleProp<TextStyle>;
@@ -20,6 +21,7 @@ interface WWTextProps extends TextProps {
 
 export const WWText: React.FC<WWTextProps> = ({
     size = FontSize.Size.small_3x,
+    family = Fonts.FontFamily.OSWALD.MEDIUM,
     weight = 'normal',
     color = '#000',
     align = 'left',
@@ -35,7 +37,7 @@ export const WWText: React.FC<WWTextProps> = ({
                     fontWeight: weight,
                     color,
                     textAlign: align,
-                    fontFamily: Fonts.FontFamily.OSWALD.MEDIUM, // ✅ Default font
+                    fontFamily: family, // ✅ Default font
                 },
                 styles.default,
                 style,

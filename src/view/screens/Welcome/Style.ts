@@ -31,5 +31,9 @@ export const welcomeStyles = createStyle(({ wp, hp, colors }) => ({
         fontFamily: FontFamily.OSWALD.MEDIUM,
         textTransform:'uppercase',
         textDecorationLine:'underline'
+    },
+    lottieContainer: {
+    height: 30,
+    width: 40
     }
 }));

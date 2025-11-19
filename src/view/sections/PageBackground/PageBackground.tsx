@@ -1,7 +1,6 @@
 import React from 'react';
 import {
     ImageSourcePropType,
-    SafeAreaView,
     StatusBar,
     StatusBarStyle,
     StyleProp,
@@ -9,6 +8,7 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { WWAnimatedView, WWImage, WWImageBackground, WWImageBackgroundProps, WWView } from '../../components';
 import { ImageName } from '../../../assets';
 
@@ -106,12 +106,12 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
                 translucent
                 backgroundColor="transparent"
             />
-            
+
             <WWImageBackground
                 source={resolvedSource}
                 resizeMode={resizeMode}
                 containerStyle={[
-                    styles.backgroundContainer, 
+                    styles.backgroundContainer,
                     { backgroundColor },
                     containerStyle
                 ]}
@@ -164,7 +164,7 @@ export default PageBackground;
 // </PageBackground>
 
 // // With Default Background
-// <PageBackground 
+// <PageBackground
 //   defaultSource={ImageName.DefaultPageBackground}
 //   backgroundColor="#1a1a1a"
 // >
