@@ -13,7 +13,6 @@ const Welcome = () => {
   return (
     <PageBackground ballImage>
       <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
-        {/* <Header/> */}
         <WWScrollView>
           <WWView style={styles.itemContainer}>
             <WWBlankSpace height={hp(15)} />

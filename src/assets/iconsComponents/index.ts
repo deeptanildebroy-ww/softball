@@ -21,3 +21,5 @@ export { default as DrawerMenuIcon } from './DrawerMenuIcon';
 export { default as NonVegIcon } from './NonVegIcon';
 export { default as VegIcon } from './VegIcon';
 export {default as HeaderCurve } from './HeaderCurve';
+export { default as HeaderPick } from './HeaderPick';
+export { default as FilterIcon } from './FilterIcon';
