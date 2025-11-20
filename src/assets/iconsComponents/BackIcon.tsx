@@ -2,7 +2,7 @@
 import * as React from "react";
 import Svg, { G, Path, SvgProps } from "react-native-svg";
 
-const BackIcon = (props: SvgProps) => (
+const BackIcon = (props:SvgProps) => (
     <Svg
         width={9}
         height={15}
