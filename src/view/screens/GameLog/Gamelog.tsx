@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
+import { PageBackground } from '../../sections'
 
 const Gamelog = () => {
-  return (
-    <View>
-      <Text>Gamelog</Text>
-    </View>
+  return (<PageBackground ballImage={false}>
+    
+  </PageBackground>
   )
 }
 
