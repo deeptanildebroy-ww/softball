@@ -26,6 +26,11 @@ export enum ColorName {
   // ripple color section
   ripple = 'ripple',
 
+  // Rules color section
+  lightpurple = 'purple',
+  purpleborder = 'purpleborder',
+  seperator = 'seperator',
+
   // red
   red = 'red'
 }

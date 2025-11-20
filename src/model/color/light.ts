@@ -24,5 +24,12 @@ export const light: ColorObject = {
   [ColorName.white]: '#FFFFFF',
   [ColorName.oysterWhite]: "#F7F6F1",
   [ColorName.ripple]: "rgba(0,0,0,0.1)",
-  [ColorName.red]: "#E90000"
+  [ColorName.red]: "#E90000",
+
+
+  // Rules color section
+  [ColorName.lightpurple]: "#E9EAFF",
+  [ColorName.purpleborder]: "#cbcdddff",
+  [ColorName.seperator]: "#e0e0e0",
+
 };

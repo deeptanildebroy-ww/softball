@@ -22,3 +22,4 @@ export { default as NonVegIcon } from './NonVegIcon';
 export { default as VegIcon } from './VegIcon';
 export { default as ThreeArrowIcon } from './TutorialArrowIcon'
 export { default as StarBackground } from './StarBackground';
+export { default as Ellipes } from './Ellipes';
