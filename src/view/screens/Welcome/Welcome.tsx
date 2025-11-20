@@ -11,11 +11,13 @@ import TutorialModal, { TutorialModalRef, TutorialStep } from '../../sections/Tu
 import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
+import SubstitutionModal, { SubstitutionModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
 
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const tutorialRef = useRef<TutorialModalRef>(null);
+  const substitutionModalRef = useRef<SubstitutionModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
 
   const tutorialSteps: TutorialStep[] = [
@@ -35,6 +37,12 @@ const Welcome = () => {
       description: "After submitting, click here to make in-game changes."
     }
   ];
+
+  const substitutionModal: SubstituitionStep[] = [
+    {
+      title: 'sdvbn',
+    }
+  ]
 
   return (
     <>
@@ -68,7 +76,32 @@ const Welcome = () => {
               <WWButton
                 label="LOAD A PREVIOUS SAVE LINE-UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                onPress={() => { }}
+                onPress={() => {
+                  substitutionModalRef.current?.open({
+                    mode: 'card',
+                    card: {
+                      title: 'Flex Bats for DP',
+                      subtitle: 'Cameron Carver (Flex) will take Casey Weiss’s batting spot #7, Casey Weiss leaves the game.',
+                      bulletPoints: [],
+                      summary: 'Team drops to 9 (temporarily removing the flex)'
+                    },
+                    actions: [
+                      {
+                        label: 'CANCEL',
+                        type: 'secondary',
+                        onPress: () => substitutionModalRef.current?.close(),
+                      },
+                      {
+                        label: 'CONFIRM',
+                        type: 'primary',
+                        onPress: () => {
+
+                          substitutionModalRef.current?.close();
+                        },
+                      }
+                    ]
+                  });
+                }}
               />
               <WWBlankSpace height={hp(2)} />
               <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>VIEW TUTORIAL</WWText>
@@ -82,6 +115,7 @@ const Welcome = () => {
         </WWView>
       </PageBackground>
       <TutorialModal ref={tutorialRef} />
+      <SubstitutionModal ref={substitutionModalRef} />
     </>
   );
 };
