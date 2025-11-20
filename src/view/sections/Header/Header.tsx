@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Pressable } from 'react-native';
 import { headerStyles } from './Style';
 import { AppMenuList, HeaderNames, HeaderProps, InnerNavScreens, InnerNavTypes, ProfileRespTypesProps, UserProfileDataType } from '@/types';
-import { WWBlankSpace, WWImage, WWText, WWView } from '../../components';
+import { WWBlankSpace, WWImage, WWLinearGradient, WWText, WWView } from '../../components';
 import { IconComponent, ImageName } from '../../../assets';
 import { useStylesheet, wp } from '../../../controller';
 import { useColor } from '../../../model';
 import { useDimensions } from '../../../hooks';
+import LinearGradient from 'react-native-linear-gradient';
+import { FontSize } from '../../../constants';
+import { FontFamily } from '../../../assets/fonts';
 
 
 const Header: React.FC<HeaderProps> = ({
@@ -25,42 +28,16 @@ const Header: React.FC<HeaderProps> = ({
 
 
   return (
-    <WWView
-      style={[
-        styles.container,
-        isBorderBottom && { borderBottomColor: colors.grey5, borderBottomWidth: 0.5 }
-      ]}
-    >
-      {!dimension.isTablet &&
-        <Pressable
-          style={styles.menuButton}
-          onPress={toggleDrawer}
-        >
-          <IconComponent.DrawerMenuIcon />
-        </Pressable>}
-      {!dimension.isTablet && <WWBlankSpace width={wp(1)} />}
-      <WWText style={styles.leftTitle}>{"currentTitle"}</WWText>
-
-      <WWView style={styles.rightContainer}>
-        <Pressable style={styles.notificationWrapper}>
-          <IconComponent.NotificationIcon height={30} width={30} />
-        </Pressable>
-
-        <Pressable style={styles.profileWrapper}>
-          <WWImage
-            source={userImage}
-            width={40}
-            height={40}
-            style={styles.avatar}
-          />
-          <WWView style={styles.userInfo}>
-            <WWText style={styles.userName}>{"userName"}</WWText>
-            <WWText style={styles.userRole}>{"userRole"}</WWText>
-          </WWView>
-          <WWView style={styles.rightArrowWrapper}>
-            <IconComponent.RightArrow height={20} width={20} />
-          </WWView>
-        </Pressable>
+    <WWView style={styles.container} >
+      <LinearGradient
+        colors={["#586EF6", "#3850E4", "#233ACC"]}
+        angleCenter={{ x: 0.5, y: 0.5 }}
+        style={{paddingTop:40, paddingBottom:30, justifyContent:"center", alignItems:'center', borderBottomLeftRadius:30,borderBottomRightRadius:30}}
+      >
+        <WWText style={{fontSize:FontSize.Size.extraLarge_1x, color: colors?.white, fontFamily:FontFamily.OSWALD.SEMI_BOLD}}>Create Line-Up</WWText>
+      </LinearGradient>
+      <WWView style={{height:20,flex:1, marginHorizontal:30, backgroundColor:'red', top:-17}}>
+          <IconComponent.HeaderCurve width={"100%"}/>
       </WWView>
     </WWView>
   );
