@@ -44,7 +44,11 @@ const Rules = () => {
 
   return (
     <PageBackground>
-
+      <Header
+        title={"Create Line-Up"}
+      // isHeaderPickShow
+      // onClickFilter={()=>{}}
+      />
       <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
         {/* Header Section  */}
         <WWView style={styles.bodycontainer}>
