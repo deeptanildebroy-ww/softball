@@ -164,19 +164,21 @@ const getStyles = () =>
       fontFamily: FontFamily.UrbanistSemiBold,
     },
     inputContainer: {
-      borderRadius: 25,
+      borderRadius: 8,
       paddingHorizontal: 20,
       paddingVertical: 2,
-      backgroundColor: "#fafafa",
+      // backgroundColor: "#fafafa",
       minHeight: 50,
+
     },
     input: {
       flex: 1,
       minWidth: 0,
       fontFamily: FontFamily.UrbanistRegular,
       color: "#333",
-      paddingVertical: 12,
+      paddingVertical: 15, //changed from 12-15 as per project need
       paddingHorizontal: 0,
+
     },
     leftIconWrapper: {
       marginRight: 12,

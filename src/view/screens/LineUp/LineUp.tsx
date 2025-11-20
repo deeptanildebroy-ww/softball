@@ -1,46 +1,73 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { PageBackground } from '../../sections';
-import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWScrollView, WWText, WWView } from '../../components';
-import { AnimatedFile, ImageName } from '../../../assets';
-import LottieView from 'lottie-react-native';
-import { FontSize } from '../../../constants';
+import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { hp, useStylesheet } from '../../../controller';
-import TutorialModal, { TutorialModalRef, TutorialStep } from '../../sections/TutorialModal/TutorialModal';
 import { LineUpStyles } from './Style';
-import { FontFamily } from '../../../assets/fonts';
+import { FontSize } from '../../../constants';
+import { AnimatedFile, ImageName } from '../../../assets';
 import { StarBackground } from '../../../assets/iconsComponents';
+import { FontFamily } from '../../../assets/fonts';
+import LottieView from 'lottie-react-native';
+import { Ball } from '../../../assets/images';
+
 
 const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
+  const [name, setname] = useState('')
   return (
     <>
       <PageBackground ballImage={false}>
         <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
-          <WWAnimatedView style={{flex : 1, paddingHorizontal : 16}}>
-            <WWView flex={1} style={{justifyContent : 'center'}}>
-              <WWView style={{justifyContent : 'center', alignItems : 'center'}}>
-                <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x}>
-                  Create Line-up
-                </WWText>
+          <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
+            <WWBlankSpace height={hp(5)} />
+            <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} style={{ textAlign: 'center' }}>
+              Create Line-up
+            </WWText>
+            <WWView style={{ flex: 1, alignItems: 'center', bottom: 25, paddingHorizontal: 10 }}>
+              <StarBackground style={{ top: hp(10) }} />
+              <WWView style={{ width: 144, height: 144, borderRadius: 144, backgroundColor: '#E5F4FF', justifyContent: 'center', alignItems: 'center' }}>
+                <WWImage source={ImageName.helmentImage} style={{ width: 95, height: 80 }} />
               </WWView>
-              <WWView flex={1} style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <StarBackground />
-                <WWView style={{position : 'relative', top :-100}}>
-                  <WWView style={{ width: 144, height: 144, borderRadius: 144, backgroundColor: '#E5F4FF', justifyContent: 'center', alignItems: 'center' }}>
-                    <WWImage source={ImageName.helmentImage} style={{ width: 95, height: 80 }} />
-                  </WWView>
+              <WWBlankSpace height={20} />
+              <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
+                You haven’t added any members yet. Click below to add a new players to your Team.
+              </WWText>
+              <WWBlankSpace height={50} />
+              <WWView style={{
+                backgroundColor: '#fff', width: '100%', height: '36%', borderRadius: 25, shadowColor: '#000',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.09,
+                shadowRadius: 20,
+                elevation: 9,
+              }}>
+                <WWView style={{ paddingHorizontal: 18 }}>
+                  <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 18 }}>
+                    Line-up Name
+                  </WWText>
+                  <WWTextInput placeholder='Enter player name'
+                    value={name}
+                    onChangeText={setname}
+                  />
+                  <WWBlankSpace height={5} />
+                  <WWButton
+                    type='outline'
+                    label="SAVE LINE UP"
+                    rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                    onPress={() => { }}
+                  />
+                  <WWBlankSpace height={10} />
+                  <WWButton
+                    type='secondary'
+                    label="ADD PLAYER"
+                    rightIcon={<WWImage source={ImageName.add} height={30} width={30} />}
+                    onPress={() => { }}
+                  />
                 </WWView>
-              </WWView>
-              <WWView style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
-                  You haven’t added any members yet. Click below to add a new players to your Team.
-                </WWText>
               </WWView>
             </WWView>
           </WWAnimatedView>
-
         </WWView>
       </PageBackground>
     </>

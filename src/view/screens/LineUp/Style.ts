@@ -8,4 +8,8 @@ export const LineUpStyles = createStyle(({ wp, hp, colors }) => ({
         flex: 1,
         zIndex:1
     },
+    lottieContainer:{
+        height: 30,
+    width: 40
+    }
 }));

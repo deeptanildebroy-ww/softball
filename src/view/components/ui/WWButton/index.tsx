@@ -126,7 +126,7 @@ export const WWButton: React.FC<ButtonProps> = ({
       case 'filled':
       case 'error':
       case 'secondary':
-        return '#FFFFFF';
+        return '#FFFFFF';    //#FFFFFF
       case 'themed-outline':
       case 'transparent':
         return '#2B42D4';
@@ -238,8 +238,10 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   secondaryButton: {
-    backgroundColor: '#15AE99',
-    borderColor: '#15AE99',
+    // backgroundColor: '#15AE99',
+    backgroundColor:'#7B7C7F',
+    // borderColor: '#15AE99',
+    borderColor:'#7B7C7F'
   },
   dangerButton: {
     backgroundColor: '#D32F2F',
