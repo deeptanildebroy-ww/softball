@@ -44,11 +44,11 @@ const TestScreen = () => {
       playingPosition="Playing: DP"
       originalPosition="Original: DP"
 
-      showNumber={true}
-      variant="blue"
+      showNumber={false}
+      variant="grey"
       showKebabIcon={true}
-      showButton={true}
-      buttonVariant={'orange'}
+      showButton={false}
+      buttonVariant={'white'}
       // onKebabPress={() => {}}
       // buttonColor='red'
       // buttonText='Blue kfjsdkflsdfjlkfjdskfds '

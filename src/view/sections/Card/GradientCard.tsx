@@ -1,4 +1,4 @@
-import React, { act } from 'react';
+import React from 'react';
 import {
     View,
     Text,
@@ -9,11 +9,12 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { KebabIcon } from '../../../assets/iconsComponents';
-import { WWLinearGradient } from '../../components';
-import { Line } from 'react-native-svg';
+import CardTriangle from '../../../assets/iconsComponents/CardTriangle';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
-import CardTriangle from '../../../assets/iconsComponents/CardTriangle';
+
+type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
+type ButtonVariant = 'white' | 'orange';
 
 interface GradientCardProps {
     title?: string;
@@ -21,15 +22,46 @@ interface GradientCardProps {
     originalPosition?: string;
     showNumber?: boolean;
     number?: number;
-    variant?: 'blue' | 'orange' | 'white' | 'grey' | 'green';
+    variant?: CardVariant;
     showKebabIcon: boolean;
     onKebabPress?: () => void;
     showButton?: boolean;
     buttonText?: string;
     buttonColor?: string;
     onButtonPress?: () => void;
-    buttonVariant?: 'white' | 'orange';
+    buttonVariant?: ButtonVariant;
 }
+
+const GRADIENTS: Record<CardVariant, string[]> = {
+    blue: ['#233ACC', '#586EF6'],
+    orange: ['#FF6B35', '#FF8F5C'],
+    white: ['#FFFFFF', '#F5F5F5'],
+    grey: ['#F0F0F0', '#F0F0F0'],
+    green: ['#10B981', '#34D399'],
+};
+
+const TEXT_COLORS: Record<CardVariant, string> = {
+    blue: '#FFFFFF',
+    orange: '#FFFFFF',
+    white: '#1F2937',
+    grey: '#1F2937',
+    green: '#FFFFFF',
+};
+
+const BUTTON_STYLES = {
+    white: {
+        backgroundColor: '#FFFFFF',
+        textColor: '#233ACC',
+        borderColor: '#B7E0FF',
+        borderWidth: 1,
+    },
+    orange: {
+        backgroundColor: '#FF6B35',
+        textColor: '#FFFFFF',
+        borderColor: 'transparent',
+        borderWidth: 0,
+    },
+};
 
 const GradientCard: React.FC<GradientCardProps> = ({
     title = 'Casey Weiss',
@@ -42,47 +74,29 @@ const GradientCard: React.FC<GradientCardProps> = ({
     onKebabPress = () => { },
     showButton = false,
     buttonText = 'Action',
-    buttonColor = '#FFFFFF',
+    buttonColor,
     buttonVariant = 'white',
     onButtonPress = () => { },
 }) => {
-    const gradients: Record<string, string[]> = {
-        blue: ['#233ACC', '#586EF6'],
-        orange: ['#FF6B35', '#FF8F5C'],
-        white: ['#FFFFFF', '#F5F5F5'],
-        grey: ['#F0F0F0', '#F0F0F0'],
-        green: ['#10B981', '#34D399'],
+    const getInitial = (): string => title.charAt(0).toUpperCase();
+
+    const colors = GRADIENTS[variant];
+    const textColor = TEXT_COLORS[variant];
+
+    const isLightVariant = variant === 'white' || variant === 'grey' || variant === 'orange';
+
+    const avatarStyles = {
+        backgroundColor: variant === 'white' ? '#233ACC' : '#FFFFFF',
+        color: variant === 'white' ? '#FFFFFF' : '#1F2937',
     };
 
-    const textColors: Record<string, string> = {
-        blue: '#FFFFFF',
-        orange: '#FFFFFF',
-        white: '#1F2937',
-        grey: '#1F2937',
-        green: '#FFFFFF',
-    };
+    const whiteVariantBorder = variant === 'white' ? {
+        borderWidth: 2,
+        borderColor: '#B7E0FF',
+        borderRadius: 15,
+    } : {};
 
-    const getInitial = (): string => {
-        return title.charAt(0).toUpperCase();
-    };
-
-    const colors = gradients[variant] || gradients.blue;
-    const textColor = textColors[variant] || textColors.blue;
-
-    const avatarBackgroundColor = variant === "white" ? "#233ACC" : "#FFFFFF";
-    const avatarTextColor = variant === "white" ? "#FFFFFF" : "#1F2937";
-    const whiteVariantStyle = () => {
-        if (variant === "white") {
-            return {
-                borderWidth: 2,
-                borderColor: "#B7E0FF",
-                borderRadius: 15,
-            }
-        }
-        return {}
-    }
-    const actionButtonColor = buttonVariant === "white" ? "#ffff" : "#FF6B35";
-    const actionButtonTextColor = buttonVariant === "white" ? "#233ACC" : "#ffff";
+    const buttonStyles = BUTTON_STYLES[buttonVariant];
 
     return (
         <LinearGradient
@@ -90,26 +104,21 @@ const GradientCard: React.FC<GradientCardProps> = ({
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.container}>
-            <View style={{
-                position: "absolute",
-                right: -40,
-                top: -50,
-                // bottom:5,
-            }}>
-
+            <View style={styles.triangleContainer}>
                 <CardTriangle height={160} width={160} />
             </View>
-            <View style={[styles.content, whiteVariantStyle()]}>
-                {/* Left Section - Avatar/Number */}
-                <View style={[styles.leftSection]}>
-                    <View style={[styles.avatar, { backgroundColor: avatarBackgroundColor }]}>
-                        <Text style={[styles.avatarText, { color: avatarTextColor }]}>
+
+            <View style={[styles.content, whiteVariantBorder]}>
+                {/* Left Section - Avatar */}
+                <View style={styles.leftSection}>
+                    <View style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+                        <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
                             {showNumber ? number : getInitial()}
                         </Text>
                     </View>
                 </View>
 
-                {/* Middle Section - Player Info */}
+                {/* Middle Section - Info */}
                 <View style={styles.middleSection}>
                     <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
                         {title}
@@ -122,7 +131,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                     </Text>
                 </View>
 
-                {/* Right Section - Kebab & Button */}
+                {/* Right Section - Actions */}
                 <View style={styles.rightSection}>
                     {showKebabIcon && (
                         <Pressable
@@ -135,10 +144,10 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                 color: 'rgba(255, 255, 255, 0.2)',
                                 borderless: true,
                             }}>
-
-                            <KebabIcon height={20} width={20}
-                                stroke={variant === "orange" || variant === "grey" || variant === "white" ? "black" : "white"}
-
+                            <KebabIcon
+                                height={20}
+                                width={20}
+                                stroke={isLightVariant ? 'black' : 'white'}
                             />
                         </Pressable>
                     )}
@@ -149,17 +158,19 @@ const GradientCard: React.FC<GradientCardProps> = ({
                             style={({ pressed }) => [
                                 styles.actionButton,
                                 {
-                                    borderWidth: buttonVariant === "white" ? 1 : 0,
-                                    borderColor: "#B7E0FF"
+                                    backgroundColor: buttonColor || buttonStyles.backgroundColor,
+                                    borderWidth: buttonStyles.borderWidth,
+                                    borderColor: buttonStyles.borderColor,
                                 },
-                                { backgroundColor: actionButtonColor|| buttonColor },
                                 pressed && styles.actionButtonPressed,
                             ]}
                             android_ripple={{
                                 color: 'rgba(0, 0, 0, 0.1)',
                                 borderless: false,
                             }}>
-                            <Text style={[styles.buttonText,{color:actionButtonTextColor}]}>{buttonText}</Text>
+                            <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
+                                {buttonText}
+                            </Text>
                         </Pressable>
                     )}
                 </View>
@@ -172,7 +183,12 @@ const styles = StyleSheet.create({
     container: {
         borderRadius: 15,
         overflow: 'hidden',
-        marginVertical:10,
+        marginVertical: 10,
+    } as ViewStyle,
+    triangleContainer: {
+        position: 'absolute',
+        right: -40,
+        top: -50,
     } as ViewStyle,
     content: {
         flexDirection: 'row',
@@ -189,16 +205,12 @@ const styles = StyleSheet.create({
         width: 50,
         height: 50,
         borderRadius: 40,
-        backgroundColor: '#FFFFFF',
         alignItems: 'center',
         justifyContent: 'center',
-
     } as ViewStyle,
     avatarText: {
         fontSize: FontSize.Size.medium_2x,
         fontFamily: FontFamily.OSWALD.BOLD,
-        // fontWeight: 'bold',
-        color: '#1F2937',
     } as TextStyle,
     middleSection: {
         flex: 1,
@@ -208,8 +220,6 @@ const styles = StyleSheet.create({
     title: {
         fontSize: FontSize.Size.medium_2x,
         fontFamily: FontFamily.OSWALD.BOLD,
-        // fontWeight: 'bold',
-        // marginBottom: 4,
     } as TextStyle,
     subtitle: {
         fontSize: FontSize.Size.small_1x,
@@ -218,11 +228,8 @@ const styles = StyleSheet.create({
         marginTop: 2,
     } as TextStyle,
     rightSection: {
-        // backgroundColor:"red",
         flex: 1,
-
         flexDirection: 'column',
-        // justifyContent: 'center',
         alignItems: 'flex-end',
         gap: 12,
     } as ViewStyle,
@@ -234,16 +241,6 @@ const styles = StyleSheet.create({
     } as ViewStyle,
     kebabButtonPressed: {
         backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    } as ViewStyle,
-    kebabIcon: {
-        alignItems: 'center',
-        justifyContent: 'center',
-    } as ViewStyle,
-    dot: {
-        width: 5,
-        height: 5,
-        borderRadius: 2.5,
-        marginVertical: 2,
     } as ViewStyle,
     actionButton: {
         paddingVertical: 8,
@@ -259,7 +256,6 @@ const styles = StyleSheet.create({
     buttonText: {
         fontSize: FontSize.Size.small_1x,
         fontFamily: FontFamily.INTER.BOLD,
-        color: '#1F2937',
     } as TextStyle,
 });
 
