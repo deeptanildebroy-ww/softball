@@ -8,23 +8,27 @@ import { useDimensions } from '../../../hooks';
 import LinearGradient from 'react-native-linear-gradient';
 import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
+import { useNavigation } from '@react-navigation/native';
 
 type HeaderProps = {
   title?: string;
   isHeaderPickShow?: boolean;
   onClickFilter?: () => void;
   filterBoxText?: string;
+  isBack?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
   title,
   isHeaderPickShow = false,
   onClickFilter,
-  filterBoxText = "Substitutions & line-up changes"
+  filterBoxText = "Substitutions & line-up changes",
+  isBack = false
 }) => {
   const styles = useStylesheet(headerStyles);
   const colors = useColor();
   const dimension = useDimensions();
+  const navigation = useNavigation();
 
   // #5166EA
   return (
@@ -37,7 +41,12 @@ const Header: React.FC<HeaderProps> = ({
         {isHeaderPickShow && <WWView style={{ position: 'absolute', right: '30%' }}>
           <IconComponent.HeaderPick />
         </WWView>}
-        {title && <WWText style={{ fontSize: FontSize.Size.extraLarge_1x, color: colors?.white, fontFamily: FontFamily.OSWALD.SEMI_BOLD }}>Create Line-Up</WWText>}
+        <WWView style={{ flexDirection: "row", flex: 1 }}>
+          {isBack && <WWPressable onPress={() => navigation.goBack()} style={{ backgroundColor: "#5367EB", borderRadius: 100, alignSelf: "center", padding: 15, flex: 0.2 }}>
+            <IconComponent.BackIcon />
+          </WWPressable>}
+          {title && <WWView style={{ flex: 0.8, justifyContent:'center', alignItems:"center" }}><WWText style={{ fontSize: FontSize.Size.extraLarge_1x, color: colors?.white, fontFamily: FontFamily.OSWALD.SEMI_BOLD }}>{title}</WWText></WWView>}
+        </WWView>
         {onClickFilter && <WWView style={{ paddingVertical: 5, backgroundColor: '#5166EA', paddingHorizontal: 10, borderRadius: 20, flexDirection: 'row', marginHorizontal: '5%' }}>
           <WWView style={{ flex: 0.9, justifyContent: 'center' }}>
             <WWText style={{ fontSize: FontSize.Size.small_5x, color: colors?.white, fontFamily: FontFamily.OSWALD.SEMI_BOLD }}>{filterBoxText}</WWText>
