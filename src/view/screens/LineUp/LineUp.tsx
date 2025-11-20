@@ -9,12 +9,15 @@ import { AnimatedFile, ImageName } from '../../../assets';
 import { StarBackground } from '../../../assets/iconsComponents';
 import { FontFamily } from '../../../assets/fonts';
 import LottieView from 'lottie-react-native';
-import { Ball } from '../../../assets/images';
+import { ScreenParamList, Screens } from '../../../types';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 
 
 const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
+  const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [name, setname] = useState('')
   return (
     <>
@@ -55,7 +58,8 @@ const CreateLineUp = () => {
                     type='outline'
                     label="SAVE LINE UP"
                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                    onPress={() => { }}
+                    // onPress={()=>{}}
+                    onPress={() => navigation.navigate(Screens.TabScreen)} // tab navigation is not working due to some issue
                   />
                   <WWBlankSpace height={10} />
                   <WWButton
