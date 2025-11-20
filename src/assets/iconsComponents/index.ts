@@ -27,3 +27,6 @@ export {default as Home} from './HomeIcon';
 export {default as Setting}from './SettingIcon';
 export {default as Gamelog} from './GameLogIcon';
 
+export {default as HeaderCurve } from './HeaderCurve';
+export { default as HeaderPick } from './HeaderPick';
+export { default as FilterIcon } from './FilterIcon';
