@@ -1,0 +1,12 @@
+import { FontFamily } from "../../../assets/fonts";
+import { FontSize } from "../../../constants";
+import { createStyle } from "../../../controller";
+import { ColorName } from "../../../model";
+
+export const RulesStyle = createStyle(({ wp, hp, colors }) => ({
+    container: {
+        flex: 1,
+        justifyContent:"center"
+    },
+
+}));
