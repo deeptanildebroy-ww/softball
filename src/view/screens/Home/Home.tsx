@@ -26,6 +26,7 @@ const Home = () => {
 
   const colors = useColor()
   const [openEdit, setOpenEdit] = useState(false)
+  const [openSubstitution, setOpenSubstitution] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
 
@@ -84,13 +85,14 @@ const Home = () => {
       <Header
 
         isHeaderPickShow
-        onClickFilter={() => { }}
+        onClickFilter={() => { setOpenSubstitution(true) }}
       />
 
       <WWView
         style={{ flex: 1 }}
       >
-        {/* <CustomModal ref={editModalref} position='top'> */}
+        
+        {/* edit modal */}
         <WWModal
           isVisible={openEdit}
           onRequestClose={() => setOpenEdit(false)}
@@ -152,7 +154,23 @@ const Home = () => {
           </WWView>
 
         </WWModal>
-        {/* </CustomModal> */}
+
+        
+        {/* substitution modal */}
+        <WWModal 
+          isVisible={openSubstitution}
+          onRequestClose={() => setOpenSubstitution(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+          <ModalHeader
+            title="Substitutions & line-up changes."
+          onClose={() => setOpenSubstitution(false)}
+          />
+        </WWModal>
+
+
+        
+
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
 
