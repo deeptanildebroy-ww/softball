@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useRef } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
 import { PageBackground } from '../../sections';
@@ -12,11 +12,16 @@ import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
+import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
+import BottomSheetHeader from '../../sections/BottomSheetHeader/BottomSheetHeader';
 
 export default function CreateGameLines() {
     const styles = useStylesheet(CreateGameLinesUpStyles);
     const color = useColor();
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
+    const sheetRef = useRef<WWActionSheetRef>(null);
+
+
     return (
         <PageBackground ballImage={false}>
             <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
@@ -38,7 +43,7 @@ export default function CreateGameLines() {
                                 type="themed-outline"
                                 label="ADD PLAYER"
                                 rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor={"blue"} />}
-                                onPress={() => { }}
+                                onPress={() => sheetRef.current?.show()}
                                 style={styles.Bottombutton}
 
                             />
@@ -47,17 +52,23 @@ export default function CreateGameLines() {
                         <WWView style={{ flex: 1 }}>
                             <WWButton
                                 type='secondary'
-                                label="ADD PLAYER"
+                                label="Submit"
                                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                 onPress={() => { }}
                                 style={styles.Bottombutton}
                             />
                         </WWView>
-
                     </WWView>
-
                 </WWAnimatedView>
             </WWView>
+
+
+            <WWActionSheet ref={sheetRef}>
+                <BottomSheetHeader
+                    title="Substitutions & line-up changes"
+                    onClose={() => sheetRef.current?.hide()}
+                />
+            </WWActionSheet>
         </PageBackground>
     )
 }

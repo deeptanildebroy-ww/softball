@@ -11,7 +11,10 @@ export const CreateGameLinesUpStyles = createStyle(({ wp, hp, colors }) => ({
     },
     bottomButtomConatainer: {
         flexDirection: "row",
-        gap: wp(1)
+        gap: wp(1),
+        marginTop: hp(2)
+        // position:"absolute",
+
     },
     lottieContainer: {
         height: 30,

@@ -1,10 +1,10 @@
-import React, { 
-  forwardRef, 
-  useImperativeHandle, 
-  useRef, 
-  useState, 
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
   useCallback,
-  ReactNode 
+  ReactNode
 } from 'react';
 import {
   Modal,
@@ -113,9 +113,9 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       if (onBeforeShow) {
         onBeforeShow();
       }
-      
+
       setVisible(true);
-      
+
       Animated.parallel([
         Animated.timing(overlayOpacity, {
           toValue: defaultOverlayOpacity,
@@ -232,7 +232,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
                 <View style={[styles.indicator, indicatorStyle]} />
               </View>
             )}
-            
+
             <ScrollView
               bounces={false}
               showsVerticalScrollIndicator={false}
