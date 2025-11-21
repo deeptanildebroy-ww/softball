@@ -31,3 +31,7 @@ export {default as Gamelog} from './GameLogIcon';
 export {default as HeaderCurve } from './HeaderCurve';
 export { default as HeaderPick } from './HeaderPick';
 export { default as FilterIcon } from './FilterIcon';
+export {default as CardTriangleOrange} from './CardTriangleOranage';
+export {default as CardTriangle} from './CardTriangle';
+export {default as EditIcon} from './EditIcon';
+export {default as DeleteIcon} from './DeleteIcon';

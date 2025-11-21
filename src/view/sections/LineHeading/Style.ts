@@ -26,9 +26,9 @@ export const lineHeadingStyles = createStyle(({ wp, hp, colors, fontSize, dimens
     } as ViewStyle,
     line: {
         marginTop: 10,
-
+        // backgroundColor:"red",
         flex: 1,
-        height: 1.5,
+        height: 1,
     } as ViewStyle,
     subtitle: {
         fontSize: FontSize.Size.small_2x,
@@ -41,11 +41,11 @@ export const lineHeadingStyles = createStyle(({ wp, hp, colors, fontSize, dimens
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        width: '60%'
+        width: '80%'
     } as ViewStyle,
     lineCentered: {
         flex: 1,
-        height: 1.5,
+        height: 1,
     } as ViewStyle,
     lineSpacer: {
         width: 20,

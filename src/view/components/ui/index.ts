@@ -12,3 +12,4 @@ export * from './WWExpandableText';
 export * from './WWProgressBar';
 export * from './WWCalender';
 export * from './WWDateTimePicker';
+export * from './WWEditButton';
