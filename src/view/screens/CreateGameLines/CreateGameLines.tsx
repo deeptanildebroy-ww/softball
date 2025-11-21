@@ -169,7 +169,7 @@ export default function CreateGameLines() {
                                     type='secondary'
                                     label="Submit"
                                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={() => setNoRFModal(true)}
+                                    onPress={() => navigation.navigate(Screens.TabScreen)}
                                     style={styles.Bottombutton}
                                 />
                             </WWView>
