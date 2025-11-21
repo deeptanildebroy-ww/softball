@@ -34,6 +34,10 @@ const Home = () => {
   const [changePositionFirst, setChangePositionFirst] = useState(false)
   const [changePositionSecond, setChangePositionSecond] = useState(false)
 
+
+  const [benchSubstitutionFirst, setBenchSubstitutionFirst] = useState(false)
+  const [benchSubstitutionSecond, setBenchSubstitutionSecond] = useState(false)
+
   const [showDpTaIkeField, setShowDpTakeField] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
@@ -93,7 +97,7 @@ const Home = () => {
       <Header
 
         isHeaderPickShow
-        onClickFilter={() => { setShowDpTakeField(true) }}
+        onClickFilter={() => { setBenchSubstitutionSecond(true) }}
       />
 
       <WWView
@@ -500,6 +504,152 @@ const Home = () => {
           </WWView>
         </WWModal>
 
+
+
+
+        {/* Bench substitution first */}
+        <WWModal
+          isVisible={benchSubstitutionFirst}
+          onRequestClose={() => setBenchSubstitutionFirst(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+
+          <ModalHeader
+            title="Bench Substitution"
+            onClose={() => setBenchSubstitutionFirst(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+            <BlueInfoCard
+              heading='Substitution Rules:'
+              bulletPoints={[
+                "Starters may re-enter once."
+              ]}
+            />
+
+
+            <LineHeading title='Select Bench Players' />
+
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: 200,
+              }}
+              data={Array(5).fill(1)}
+              renderItem={({ item }) => {
+                return <GradientCard
+                  variant="grey"
+                  showKebabIcon={false}
+                  showButton={true}
+                  buttonText='Select player'
+                  showNumber={false}
+                  buttonVariant='white'
+                  originalPosition='Ready to substitute'
+                />
+              }}
+              keyExtractor={(_, index) => index.toString()}
+
+              ListFooterComponent={() => {
+                return <WWButton
+                  label='Cancel'
+                  type='filled'
+                  backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setBenchSubstitutionFirst(false) }}
+                />
+              }}
+            />
+          </WWView>
+
+        </WWModal>
+
+
+        {/* Bench substitution second */}
+
+        <WWModal
+          isVisible={benchSubstitutionSecond}
+          onRequestClose={() => setBenchSubstitutionSecond(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+
+          <ModalHeader
+            title="Bench Substitution"
+            onClose={() => setBenchSubstitutionSecond(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+
+
+
+            <LineHeading title='Select Bench Players' />
+
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: 100,
+              }}
+              data={Array(5).fill(1)}
+              renderItem={({ item }) => {
+                return <GradientCard
+                  variant="white"
+                  showKebabIcon={false}
+                  showButton={true}
+                  buttonText='Replace'
+                  showNumber={false}
+                  buttonVariant='orange'
+                  originalPosition='Ready to substitute'
+                />
+              }}
+              keyExtractor={(_, index) => index.toString()}
+
+              ListFooterComponent={() => {
+                return <WWView style={{
+                  // flex: 1,
+                  flexDirection: "row",
+                  marginTop: 20,
+
+                }}>
+                  <WWView style={{
+                    flex: 1
+                  }}>
+                    <WWButton
+                      label='Back'
+                      type='outline'
+                      // backgroundColor="#F5523C"
+                      rightIcon={<LottieView style={{
+                        height: 30,
+                        width: 40
+                      }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                      onPress={() => { setBenchSubstitutionSecond(false) }}
+                    />
+
+
+                  </WWView>
+                  <WWBlankSpace width={wp(2)} />
+                  <WWView style={{
+                    flex: 1
+                  }}>
+
+                    <WWButton
+                      label='Cancel'
+                      type='filled'
+                      backgroundColor="#F5523C"
+                      rightIcon={<LottieView style={{
+                        height: 30,
+                        width: 40
+                      }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                      onPress={() => { setBenchSubstitutionSecond(false) }}
+                    />
+                  </WWView>
+                </WWView>
+              }}
+            />
+          </WWView>
+
+        </WWModal>
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
