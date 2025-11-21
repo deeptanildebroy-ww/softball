@@ -1,0 +1,113 @@
+// LogCard.tsx
+import React from 'react';
+import { View, Image, Text, StyleSheet } from 'react-native';
+import { FontFamily } from "../../../assets/fonts";
+import { FontSize } from "../../../constants";
+import { tick, exclaimation, box_tick, goal } from '../../../assets/images';
+import { WWText, WWView } from '../../components';
+import { BluecardsvgIcon, CardTriangleOrange } from '../../../assets/iconsComponents';
+import CardTriangleGreen from '../../../assets/iconsComponents/CardTriangleGreen';
+
+type LogType = 'tick' | 'exclaimation' | 'box_tick' | 'goal';
+
+export interface GameLogItem {
+  type: LogType;
+  des: string;
+  time: string;
+}
+
+const iconMap = {
+  tick,
+  exclaimation,
+  box_tick,
+  goal,
+};
+
+const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }) => {
+  // Compose conditional styles (no inline)
+  const cardStyles = [
+    styles.logcard,
+    index === 0 && styles.highlightedCard
+  ].filter(Boolean);
+
+  return (
+    <WWView style={cardStyles}>
+      <WWView style={styles.imagecontainer}>
+        <Image
+          source={iconMap[item.type]}
+          style={styles.iconImage}
+        />
+      </WWView>
+      <WWView style={styles.textContainer}>
+        <WWText style={styles.descriptionText}>
+          {item.des}
+        </WWText>
+      </WWView>
+
+      <WWView style={styles.svgContainer}>
+        {item.type != "tick" ? <CardTriangleOrange /> : <CardTriangleGreen />}
+      </WWView>
+      <WWText style={styles.timeText}>
+        {item.time}
+      </WWText>
+    </WWView>
+  );
+};
+
+export default LogCard;
+
+// Stylesheet at the bottom of the file
+const styles = StyleSheet.create({
+  logcard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 15,
+    marginBottom: 12,
+    borderColor: "#B7E0FF",
+    borderWidth: 1,
+    overflow: "hidden"
+  },
+  highlightedCard: {
+    backgroundColor: "#E3FFE6", // Highlight for the first item
+  },
+  imagecontainer: {
+    height: 45,
+    width: 45,
+    borderRadius: 45,
+    // backgroundColor: "#E8F2FF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  iconImage: {
+    height: "100%",
+    width: "100%",
+    resizeMode: "contain",
+  },
+  textContainer: {
+    flex: 1,
+    paddingHorizontal: 10,
+  },
+  descriptionText: {
+    fontSize: FontSize.Size.small_3x,
+    color: "#333",
+    fontWeight: "500",
+    fontFamily: FontFamily.INTER.MEDIUM,
+  },
+  timeText: {
+    fontSize: FontSize.Size.small_2x,
+    color: "#777",
+    fontFamily: FontFamily.INTER.REGULAR,
+    fontWeight: 900,
+    alignSelf:"flex-start"
+  },
+  svgContainer: {
+    position: 'absolute',
+    right: -50,
+    top: -10,
+    bottom: 0,
+    justifyContent: 'center',
+  },
+});

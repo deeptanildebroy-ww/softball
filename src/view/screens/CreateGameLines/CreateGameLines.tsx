@@ -230,7 +230,7 @@ export default function CreateGameLines() {
 
                 <ModalHeader
                     title="No RF is chosen"
-                    showCloseButton={false}
+                    showCloseButton={true}
                     centerText={true}
                     onClose={() => setPreGamePlateModal(false)}
                 />
