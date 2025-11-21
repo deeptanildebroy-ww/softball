@@ -11,7 +11,13 @@ import { welcomeStyles } from './Style';
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
   return (
-    <PageBackground ballImage>
+    <PageBackground ballImage isHeadreFooterImage={true}>
+      <Header
+        title="Create Line-Up"
+        isHeaderPickShow
+        isBack
+        // onClickFilter={() => { }}
+      />
       <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
         <WWScrollView>
           <WWView style={styles.itemContainer}>

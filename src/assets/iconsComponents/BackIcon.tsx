@@ -4,17 +4,15 @@ import Svg, { G, Path, SvgProps } from "react-native-svg";
 
 const BackIcon = (props: SvgProps) => (
     <Svg
-        width={9}
-        height={15}
-        viewBox="0 0 9 15"
-        fill="none"
+        width="25px"
+        height="25px"
+        viewBox="0 0 1024 1024"
         {...props}
     >
+        <Path fill="#ffffff" d="M224 480h640a32 32 0 110 64H224a32 32 0 010-64z" />
         <Path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M0.357843 8.3332L7.27181 15L9 13.3336L2.95012 7.5L9 1.6664L7.27181 0L0.357843 6.6668C0.128716 6.8878 0 7.1875 0 7.5C0 7.8125 0.128716 8.1122 0.357843 8.3332Z"
-            fill="white"
+            fill="#ffffff"
+            d="M237.248 512l265.408 265.344a32 32 0 01-45.312 45.312l-288-288a32 32 0 010-45.312l288-288a32 32 0 1145.312 45.312L237.248 512z"
         />
     </Svg>
 );

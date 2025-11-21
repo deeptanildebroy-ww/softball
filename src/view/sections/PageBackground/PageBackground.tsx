@@ -43,6 +43,9 @@ export interface PageBackgroundProps extends Omit<WWImageBackgroundProps, 'style
      */
     defaultSource?: ImageSourcePropType;
 
+    // for show the different image
+    isHeadreFooterImage?: boolean;
+
     /**
      * Style for the page container (outer wrapper)
      */
@@ -83,6 +86,7 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
     statusBarStyle = 'light-content',
     hideStatusBar = false,
     backgroundColor = '#FFFFFF',
+    isHeadreFooterImage = false,
     defaultSource = ImageName.WelcomeScreenBG,
     source,
     containerStyle,
@@ -95,9 +99,9 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
     ballRight = -125,
     ...wwImageBackgroundProps
 }) => {
-    const resolvedSource = source || defaultSource;
+    const resolvedSource = source || isHeadreFooterImage ? defaultSource : ImageName.PageBackground;
     const Wrapper = useSafeArea ? SafeAreaView : View;
-
+    
     return (
         <WWView style={[styles.container, pageStyle]}>
             <StatusBar
