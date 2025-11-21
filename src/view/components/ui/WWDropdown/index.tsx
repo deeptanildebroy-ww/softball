@@ -927,7 +927,7 @@ const getButtonStyles = (Colors: any) =>
         },
         separator: {
             height: 1,
-            backgroundColor: Colors.grey3,
+            // backgroundColor: Colors.grey3,
             marginStart: 15,
             marginEnd: 15,
         },

@@ -1,9 +1,9 @@
 import { View, Text, FlatList } from 'react-native'
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
 import { Header, PageBackground } from '../../sections';
-import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWView } from '../../components';
+import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelectDropdown, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -13,8 +13,9 @@ import { FontFamily } from '../../../assets/fonts';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
-import BottomSheetHeader from '../../sections/BottomSheetHeader/BottomSheetHeader';
+import ModalHeader from '../../sections/BottomSheetHeader/BottomSheetHeader';
 import GradientCard from '../../sections/Card/GradientCard';
+import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 
 
 const PLAYERS = [
@@ -84,11 +85,22 @@ const PLAYERS = [
     },
 ];
 
+const dropdownItems = [
+    { label: "A", value: "item1" },
+    { label: "B", value: "item2" },
+    { label: "H", value: "item3" },
+    { label: "GHH", value: "item4" },
+    { label: "Item 5", value: "item5" },
+    { label: "Item 6", value: "item6" },
+
+]
+
 export default function CreateGameLines() {
     const styles = useStylesheet(CreateGameLinesUpStyles);
     const color = useColor();
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
     const sheetRef = useRef<WWActionSheetRef>(null);
+    const [preGamePlateModal, setPreGamePlateModal] = useState(false);
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -156,7 +168,7 @@ export default function CreateGameLines() {
                                     type='secondary'
                                     label="Submit"
                                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={() => { }}
+                                    onPress={() => setPreGamePlateModal(true)}
                                     style={styles.Bottombutton}
                                 />
                             </WWView>
@@ -166,12 +178,50 @@ export default function CreateGameLines() {
 
 
                 <WWActionSheet ref={sheetRef} >
-                    <BottomSheetHeader
+                    <ModalHeader
                         title="Add  Player"
+                        showCloseButton={true}
                         onClose={() => sheetRef.current?.hide()}
                     />
+
+                    <WWView style={styles.inputGroup}>
+                        <WWView>
+                            <WWText>Player Name </WWText>
+                            <WWTextInput placeholder='Type Player Name' />
+                        </WWView>
+
+                        <WWView>
+                            <WWText>Fielding Position </WWText>
+                            <WWBlankSpace height={hp(0.7)} />
+                            <WWSingleSelectDropdown placeholder='Select Fielding Position' items={dropdownItems}
+                                containerStyle={{ borderColor: "#DFE2F3", height: 50 }} />
+                        </WWView>
+                    </WWView>
                 </WWActionSheet>
             </PageBackground>
+
+            <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
+                <ModalHeader
+                    title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
+                    showCloseButton={false}
+                    onClose={() => setPreGamePlateModal(false)}
+                />
+
+                <WWView>
+                    {/* <WWRadioGroup
+                        options={[
+                            { label: 'Option 1', value: '1' },
+                            { label: 'Option 2', value: '2' },
+                            { label: 'Option 3', value: '3' },
+                        ]}
+                        selectedValue={"1"}
+                        onValueChange={() => { }}
+                        direction="vertical"
+                        spacing={12}
+                    /> */}
+
+                </WWView>
+            </WWModal>
         </>
 
     )
