@@ -1,10 +1,10 @@
-import React, { 
-  forwardRef, 
-  useImperativeHandle, 
-  useRef, 
-  useState, 
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
   useCallback,
-  ReactNode 
+  ReactNode
 } from 'react';
 import {
   Modal,
@@ -21,7 +21,9 @@ import {
   PanResponder,
 } from 'react-native';
 
+
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+
 
 // Types
 export interface WWActionSheetProps {
@@ -45,13 +47,16 @@ export interface WWActionSheetProps {
   statusBarTranslucent?: boolean;
   drawUnderStatusBar?: boolean;
   useBottomSafeAreaPadding?: boolean;
+  showIndicator?: boolean; // NEW: Control indicator visibility
 }
+
 
 export interface WWActionSheetRef {
   show: () => void;
   hide: () => void;
   setModalVisible: (visible: boolean) => void;
 }
+
 
 const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
   (
@@ -76,6 +81,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       statusBarTranslucent = true,
       drawUnderStatusBar = false,
       useBottomSafeAreaPadding = true,
+      showIndicator = false, // NEW: Default to false to hide indicator
     },
     ref
   ) => {
@@ -83,6 +89,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
     const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
     const overlayOpacity = useRef(new Animated.Value(0)).current;
     const sheetHeight = useRef(0);
+
 
     const panResponder = useRef(
       PanResponder.create({
@@ -109,13 +116,16 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       })
     ).current;
 
+
     const showSheet = useCallback(() => {
       if (onBeforeShow) {
         onBeforeShow();
       }
-      
+
+
       setVisible(true);
-      
+
+
       Animated.parallel([
         Animated.timing(overlayOpacity, {
           toValue: defaultOverlayOpacity,
@@ -141,6 +151,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       openAnimationDuration,
     ]);
 
+
     const hideSheet = useCallback(() => {
       Animated.parallel([
         Animated.timing(overlayOpacity, {
@@ -161,6 +172,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       });
     }, [overlayOpacity, translateY, closeAnimationDuration, onClose]);
 
+
     useImperativeHandle(ref, () => ({
       show: showSheet,
       hide: hideSheet,
@@ -173,17 +185,20 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       },
     }));
 
+
     const handleBackdropPress = () => {
       if (closeOnTouchBackdrop) {
         hideSheet();
       }
     };
 
+
     const handleRequestClose = () => {
       if (closeOnPressBack) {
         hideSheet();
       }
     };
+
 
     return (
       <Modal
@@ -213,12 +228,14 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
             />
           </TouchableOpacity>
 
+
           <Animated.View
             style={[
               styles.sheetContainer,
               {
                 transform: [{ translateY }],
                 elevation,
+                marginHorizontal: 16, // ADDED: Horizontal margins
               },
               containerStyle,
             ]}
@@ -227,12 +244,14 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
             }}
             {...(gestureEnabled ? panResponder.panHandlers : {})}
           >
-            {gestureEnabled && (
+            {/* MODIFIED: Only show indicator if showIndicator is true */}
+            {gestureEnabled && showIndicator && (
               <View style={styles.indicatorContainer}>
                 <View style={[styles.indicator, indicatorStyle]} />
               </View>
             )}
-            
+
+
             <ScrollView
               bounces={false}
               showsVerticalScrollIndicator={false}
@@ -247,7 +266,9 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
   }
 );
 
+
 WWActionSheet.displayName = 'WWActionSheet';
+
 
 const styles = StyleSheet.create({
   container: {
@@ -290,5 +311,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
 
 export default WWActionSheet;
