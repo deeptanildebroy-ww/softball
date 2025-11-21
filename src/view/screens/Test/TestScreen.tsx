@@ -5,7 +5,7 @@ import { BlueInfoCard, LineHeading, ToolTipButton } from '../../sections'
 import SubstitutionModal, { SubstitutionModalRef } from '../../sections/SubstitutionModal/SubstitutionModal'
 import { WWBlankSpace, WWModal, WWView } from '../../components'
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
-import ModalHeader from '../../sections/BottomSheetHeader/BottomSheetHeader'
+import ModalHeader from '../../sections/ModalHeader/ModalHeader'
 
 const TestScreen = () => {
   const subModalRef = useRef<SubstitutionModalRef>(null)

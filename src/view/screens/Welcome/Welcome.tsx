@@ -98,6 +98,7 @@ const Welcome = () => {
         cancelText="Cancel"
         confirmType="primary" // 'primary' | 'secondary' | 'danger'
         cancelType="secondary"
+        
         onConfirm={() => {
           console.log('Confirmed');
           modalRef.current?.close();

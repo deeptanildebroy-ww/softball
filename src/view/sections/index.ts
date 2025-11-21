@@ -6,4 +6,4 @@ export { default as LineHeading } from './LineHeading/LineHeading';
 export {  BlueInfoCard } from './BlueInfoCard/BlueInfoCard';
 export { default as ToolTipButton } from './ToolTipButton/ToolTipButton';
 export { default as CustomModal } from './CustomModal/CustomModal';
-export { default as ModalHeader } from './BottomSheetHeader/BottomSheetHeader';
+export { default as ModalHeader } from './ModalHeader/ModalHeader';
