@@ -6,6 +6,11 @@ export enum Screens {
   CreateLineUp = 'CreateLineUp',
   Rules='Rules',
   TestScreen='TestScreen',
+  Home='Home',
+  Settings='Settings',
+  Gamelog='Gamelog',
+  TabScreen = 'TabScreen'
+
 };
 
 
@@ -15,5 +20,9 @@ export type ScreenParamList = {
   [Screens.CreateLineUp] : undefined;
   [Screens.Rules]:undefined;
   [Screens.TestScreen]:undefined;
+  [Screens.Gamelog]:undefined;
+  [Screens.Settings]:undefined;
+  [Screens.Home]:undefined;
+  [Screens.TabScreen]:undefined;
 };
 

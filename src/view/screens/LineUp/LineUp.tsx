@@ -9,12 +9,15 @@ import { AnimatedFile, ImageName } from '../../../assets';
 import { StarBackground } from '../../../assets/iconsComponents';
 import { FontFamily } from '../../../assets/fonts';
 import LottieView from 'lottie-react-native';
-import { Ball } from '../../../assets/images';
+import { ScreenParamList, Screens } from '../../../types';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 
 
 const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
+  const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [name, setname] = useState('')
   return (
     <>
@@ -34,9 +37,9 @@ const CreateLineUp = () => {
               <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
                 You haven’t added any members yet. Click below to add a new players to your Team.
               </WWText>
-              <WWBlankSpace height={50} />
+              <WWBlankSpace height={30} />
               <WWView style={{
-                backgroundColor: '#fff', width: '100%', height: '36%', borderRadius: 25, shadowColor: '#000',
+                backgroundColor: '#fff', width: '100%', height: '40%', borderRadius: 25, shadowColor: '#000',
                 shadowOffset: { width: 0, height: 8 },
                 shadowOpacity: 0.09,
                 shadowRadius: 20,
@@ -55,7 +58,8 @@ const CreateLineUp = () => {
                     type='outline'
                     label="SAVE LINE UP"
                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                    onPress={() => { }}
+                    // onPress={()=>{}}
+                    onPress={() => navigation.navigate(Screens.TabScreen)} // tab navigation is not working due to some issue
                   />
                   <WWBlankSpace height={10} />
                   <WWButton
