@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Header, PageBackground } from '../../sections';
-import { WWBlankSpace, WWButton, WWImage, WWScrollView, WWText, WWView } from '../../components';
+import { PageBackground } from '../../sections';
+import { WWBlankSpace, WWButton, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
 import { hp, useStylesheet } from '../../../controller';
@@ -9,13 +9,13 @@ import TutorialModal, { TutorialModalRef, TutorialStep } from '../../sections/Tu
 import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
-import SubstitutionModal, { SubstitutionModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
+import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
 
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const tutorialRef = useRef<TutorialModalRef>(null);
-  const substitutionModalRef = useRef<SubstitutionModalRef>(null);
+  const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
 
   const tutorialSteps: TutorialStep[] = [
@@ -36,11 +36,6 @@ const Welcome = () => {
     }
   ];
 
-  const substitutionModal: SubstituitionStep[] = [
-    {
-      title: 'sdvbn',
-    }
-  ]
 
   return (
     <>
@@ -68,37 +63,16 @@ const Welcome = () => {
                 type='outline'
                 label="USE MOCK LINE UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                onPress={() => { }}
+                onPress={() => {
+                    
+                 }}
               />
               <WWBlankSpace height={hp(2)} />
               <WWButton
                 label="LOAD A PREVIOUS SAVE LINE-UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
-                  substitutionModalRef.current?.open({
-                    mode: 'card',
-                    card: {
-                      title: 'Flex Bats for DP',
-                      subtitle: 'Cameron Carver (Flex) will take Casey Weiss’s batting spot #7, Casey Weiss leaves the game.',
-                      bulletPoints: [],
-                      summary: 'Team drops to 9 (temporarily removing the flex)'
-                    },
-                    actions: [
-                      {
-                        label: 'CANCEL',
-                        type: 'secondary',
-                        onPress: () => substitutionModalRef.current?.close(),
-                      },
-                      {
-                        label: 'CONFIRM',
-                        type: 'primary',
-                        onPress: () => {
-
-                          substitutionModalRef.current?.close();
-                        },
-                      }
-                    ]
-                  });
+                 modalRef.current?.open();
                 }}
               />
               <WWBlankSpace height={hp(2)} />
@@ -113,7 +87,31 @@ const Welcome = () => {
         </WWView>
       </PageBackground>
       <TutorialModal ref={tutorialRef} />
-      <SubstitutionModal ref={substitutionModalRef} />
+
+      {/* // change according to the screens needs */}
+      <ReusableModal
+        ref={modalRef}
+        headerTitle="My Modal Title"
+        headerSubtitle="Optional subtitle here"
+        type="cancelConfirm" // or 'confirm' or 'singleButton'
+        confirmText="OK"
+        cancelText="Cancel"
+        confirmType="primary" // 'primary' | 'secondary' | 'danger'
+        cancelType="secondary"
+        onConfirm={() => {
+          console.log('Confirmed');
+          modalRef.current?.close();
+        }}
+        onCancel={() => {
+          console.log('Cancelled');
+          modalRef.current?.close();
+        }}
+        confirmDisabled={false}
+        modalHeight="50%" // optional, default is 40%
+      >
+        {/* Content inside the modal */}
+     <WWText>Hello World</WWText>
+      </ReusableModal>
     </>
   );
 };
