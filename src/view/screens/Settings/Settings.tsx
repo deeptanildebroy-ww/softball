@@ -1,13 +1,28 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { Header, PageBackground } from '../../sections'
-import { WWAnimatedView, WWView } from '../../components'
+import { WWAnimatedView, WWBlankSpace, WWFlatList, WWText, WWView } from '../../components'
 import { SettingsStyles } from './Style'
-import { useStylesheet } from '../../../controller'
-// import { Header, PageBackground } from '../../sections'
+import { hp, useStylesheet } from '../../../controller'
+import { ColorName, useColor } from '../../../model'
+import { FontSize } from '../../../constants'
+import CardWithIcon from '../../sections/CardWithIcon/SettingsCardComponent'
+
+const settingsData = [
+  { id: '1', text: 'Game Log History' },
+  { id: '2', text: 'Rules' },
+  { id: '3', text: 'Account' },
+  { id: '4', text: 'Logout' },
+];
 
 const Settings = () => {
   const styles = useStylesheet(SettingsStyles);
+  const color = useColor();
+
+  const renderItem = ({ item }: { item: { text: string } }) => (
+    <CardWithIcon text={item.text} />
+  );
+
   return (
     <PageBackground>
       <Header
@@ -15,10 +30,14 @@ const Settings = () => {
       // isHeaderPickShow
       />
       <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
-        <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
-          <WWView>
-            <Text>Settings</Text>
-          </WWView>
+        <WWAnimatedView style={{ flex: 1, paddingHorizontal: 18 }} >
+          {/* <WWBlankSpace height={hp(5)} /> */}
+          <WWFlatList
+            data={settingsData}
+            renderItem={renderItem}
+            keyExtractor={item => item.id}
+            showsVerticalScrollIndicator={false}
+          />
         </WWAnimatedView>
       </WWView>
     </PageBackground>

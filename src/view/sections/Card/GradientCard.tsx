@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import {
     View,
     Text,
@@ -6,12 +6,14 @@ import {
     Pressable,
     ViewStyle,
     TextStyle,
+    TouchableWithoutFeedback,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { KebabIcon } from '../../../assets/iconsComponents';
-import CardTriangle from '../../../assets/iconsComponents/CardTriangle';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
+import { IconComponent } from '../../../assets';
+import { useColor } from '../../../model';
 
 type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
 type ButtonVariant = 'white' | 'orange';
@@ -30,6 +32,8 @@ interface GradientCardProps {
     buttonColor?: string;
     onButtonPress?: () => void;
     buttonVariant?: ButtonVariant;
+    onEdit?: () => void;
+    onDelete?: () => void;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -43,7 +47,7 @@ const GRADIENTS: Record<CardVariant, string[]> = {
 const TEXT_COLORS: Record<CardVariant, string> = {
     blue: '#FFFFFF',
     orange: '#FFFFFF',
-    white: '#1F2937',
+    white: '#233ACC',
     grey: '#1F2937',
     green: '#FFFFFF',
 };
@@ -71,18 +75,23 @@ const GradientCard: React.FC<GradientCardProps> = ({
     number = 7,
     variant = 'blue',
     showKebabIcon = true,
-    onKebabPress = () => { },
+    onKebabPress,
     showButton = false,
     buttonText = 'Action',
     buttonColor,
     buttonVariant = 'white',
     onButtonPress = () => { },
+    onEdit,
+    onDelete,
 }) => {
+    const [isMenuVisible, setIsMenuVisible] = useState(false);
+
     const getInitial = (): string => title.charAt(0).toUpperCase();
+
+    const colorModel = useColor()
 
     const colors = GRADIENTS[variant];
     const textColor = TEXT_COLORS[variant];
-
     const isLightVariant = variant === 'white' || variant === 'grey' || variant === 'orange';
 
     const avatarStyles = {
@@ -90,96 +99,176 @@ const GradientCard: React.FC<GradientCardProps> = ({
         color: variant === 'white' ? '#FFFFFF' : '#1F2937',
     };
 
-    const whiteVariantBorder = variant === 'white' ? {
-        borderWidth: 2,
-        borderColor: '#B7E0FF',
-        borderRadius: 15,
-    } : {};
+    const whiteVariantBorder =
+        variant === 'white'
+            ? {
+                borderWidth: 2,
+                borderColor: '#B7E0FF',
+                borderRadius: 15,
+            }
+            : {};
 
     const buttonStyles = BUTTON_STYLES[buttonVariant];
 
+    const handleKebabPress = useCallback(() => {
+        setIsMenuVisible(prev => !prev);
+        onKebabPress?.();
+    }, [onKebabPress]);
+
+    const handleCloseMenu = useCallback(() => {
+        setIsMenuVisible(false);
+    }, []);
+
+    const handleEdit = useCallback(() => {
+        setIsMenuVisible(false);
+        onEdit?.();
+    }, [onEdit]);
+
+    const handleDelete = useCallback(() => {
+        setIsMenuVisible(false);
+        onDelete?.();
+    }, [onDelete]);
+
     return (
-        <LinearGradient
-            colors={colors}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.container}>
-            <View style={styles.triangleContainer}>
-                <CardTriangle height={160} width={160} />
-            </View>
+        <>
+            {/* Backdrop to close menu when clicking outside */}
 
-            <View style={[styles.content, whiteVariantBorder]}>
-                {/* Left Section - Avatar */}
-                <View style={styles.leftSection}>
-                    <View style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                        <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
-                            {showNumber ? number : getInitial()}
-                        </Text>
+
+            <View style={styles.wrapper}>
+                <LinearGradient
+                    colors={colors}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.container}>
+                    <View style={styles.triangleContainer}>
+                        {variant === 'white' ? (
+                            <IconComponent.CardTriangleOrange height={160} width={160} />
+                        ) : (
+                            <IconComponent.CardTriangle height={160} width={160} />
+                        )}
                     </View>
-                </View>
 
-                {/* Middle Section - Info */}
-                <View style={styles.middleSection}>
-                    <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
-                        {title}
-                    </Text>
-                    <Text style={[styles.subtitle, { color: textColor }]}>
-                        {playingPosition}
-                    </Text>
-                    <Text style={[styles.subtitle, { color: textColor }]}>
-                        {originalPosition}
-                    </Text>
-                </View>
+                    <View style={[styles.content, whiteVariantBorder]}>
+                        {/* Left Section - Avatar */}
+                        <View style={styles.leftSection}>
+                            <View style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+                                <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
+                                    {showNumber ? number : getInitial()}
+                                </Text>
+                            </View>
+                        </View>
 
-                {/* Right Section - Actions */}
-                <View style={styles.rightSection}>
-                    {showKebabIcon && (
-                        <Pressable
-                            onPress={onKebabPress}
-                            style={({ pressed }) => [
-                                styles.kebabButton,
-                                pressed && styles.kebabButtonPressed,
-                            ]}
-                            android_ripple={{
-                                color: 'rgba(255, 255, 255, 0.2)',
-                                borderless: true,
-                            }}>
-                            <KebabIcon
-                                height={20}
-                                width={20}
-                                stroke={isLightVariant ? 'black' : 'white'}
-                            />
-                        </Pressable>
-                    )}
-
-                    {showButton && (
-                        <Pressable
-                            onPress={onButtonPress}
-                            style={({ pressed }) => [
-                                styles.actionButton,
-                                {
-                                    backgroundColor: buttonColor || buttonStyles.backgroundColor,
-                                    borderWidth: buttonStyles.borderWidth,
-                                    borderColor: buttonStyles.borderColor,
-                                },
-                                pressed && styles.actionButtonPressed,
-                            ]}
-                            android_ripple={{
-                                color: 'rgba(0, 0, 0, 0.1)',
-                                borderless: false,
-                            }}>
-                            <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
-                                {buttonText}
+                        {/* Middle Section - Info */}
+                        <View style={styles.middleSection}>
+                            <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
+                                {title}
                             </Text>
-                        </Pressable>
-                    )}
-                </View>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{originalPosition}</Text>
+                        </View>
+                        {isMenuVisible && (
+                            <TouchableWithoutFeedback onPress={handleCloseMenu}>
+                                <View style={styles.backdrop} />
+                            </TouchableWithoutFeedback>
+                        )}
+
+                        {/* Right Section - Actions */}
+                        <View style={styles.rightSection}>
+
+                            {showKebabIcon && (
+                                <View style={styles.kebabWrapper}>
+                                    <Pressable
+                                        onPress={handleKebabPress}
+                                        style={({ pressed }) => [
+                                            styles.kebabButton,
+                                            pressed && styles.kebabButtonPressed,
+                                        ]}
+                                        android_ripple={{
+                                            color: 'rgba(255, 255, 255, 0.2)',
+                                            borderless: true,
+                                        }}>
+                                        <KebabIcon
+                                            height={20}
+                                            width={20}
+                                            stroke={isLightVariant ? 'black' : 'white'}
+                                        />
+                                    </Pressable>
+
+                                    {/* Dropdown Menu */}
+                                    {isMenuVisible && (
+                                        <View style={styles.dropdownMenu}>
+                                            <Pressable
+                                                onPress={handleEdit}
+                                                style={({ pressed }) => [
+                                                    styles.menuItem,
+                                                    pressed && styles.menuItemPressed,
+                                                ]}>
+                                                <IconComponent.EditIcon height={20} width={20} fill={colorModel.primaryIndigo100} />
+                                                {/* <Text style={styles.menuItemText}>Edit</Text> */}
+                                            </Pressable>
+
+                                            <View style={styles.menuDivider} />
+
+                                            <Pressable
+                                                onPress={handleDelete}
+                                                style={({ pressed }) => [
+                                                    styles.menuItem,
+                                                    pressed && styles.menuItemPressed,
+                                                ]}>
+                                                <IconComponent.DeleteIcon height={20} width={20} fill={colorModel.red} />
+
+                                            </Pressable>
+                                        </View>
+                                    )}
+                                </View>
+                            )}
+
+                            {showButton && (
+                                <Pressable
+                                    onPress={onButtonPress}
+                                    style={({ pressed }) => [
+                                        styles.actionButton,
+                                        {
+                                            backgroundColor: buttonColor || buttonStyles.backgroundColor,
+                                            borderWidth: buttonStyles.borderWidth,
+                                            borderColor: buttonStyles.borderColor,
+                                        },
+                                        pressed && styles.actionButtonPressed,
+                                    ]}
+                                    android_ripple={{
+                                        color: 'rgba(0, 0, 0, 0.1)',
+                                        borderless: false,
+                                    }}>
+                                    <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
+                                        {buttonText}
+                                    </Text>
+                                </Pressable>
+                            )}
+                        </View>
+                    </View>
+                </LinearGradient>
             </View>
-        </LinearGradient>
+        </>
     );
 };
 
 const styles = StyleSheet.create({
+    backdrop: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 5,
+        width: "100%",
+        flex: 1,
+        // height:200,
+        // backgroundColor: 'red',
+    } as ViewStyle,
+    wrapper: {
+        position: 'relative',
+        zIndex: 2,
+    } as ViewStyle,
     container: {
         borderRadius: 15,
         overflow: 'hidden',
@@ -233,15 +322,53 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
         gap: 12,
     } as ViewStyle,
+    kebabWrapper: {
+        position: 'relative',
+        // backgroundColor:'red',
+    } as ViewStyle,
     kebabButton: {
         padding: 8,
         borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
+        // backgroundColor:'red',
     } as ViewStyle,
     kebabButtonPressed: {
         backgroundColor: 'rgba(255, 255, 255, 0.2)',
     } as ViewStyle,
+    dropdownMenu: {
+        position: 'absolute',
+        top: '1%',
+        right: 0,
+        paddingVertical: 10,
+
+        // marginTop: 4,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 8,
+        minWidth: 120,
+        zIndex: 20,
+        flexDirection: "row",
+        justifyContent:"center",
+    } as ViewStyle,
+    menuItem: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+    } as ViewStyle,
+    menuItemPressed: {
+        backgroundColor: '#F3F4F6',
+    } as ViewStyle,
+    menuItemText: {
+        fontSize: FontSize.Size.small_1x,
+        fontFamily: FontFamily.INTER.MEDIUM,
+        color: '#1F2937',
+    } as TextStyle,
+    menuDivider: {
+        height: 1,
+        backgroundColor: '#E5E7EB',
+    } as ViewStyle,
+    deleteText: {
+        color: '#EF4444',
+    } as TextStyle,
     actionButton: {
         paddingVertical: 8,
         paddingHorizontal: 16,
@@ -259,4 +386,4 @@ const styles = StyleSheet.create({
     } as TextStyle,
 });
 
-export default GradientCard;
+export default GradientCard

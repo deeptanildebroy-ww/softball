@@ -103,13 +103,13 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
     const Wrapper = useSafeArea ? SafeAreaView : View;
     
     return (
-        <WWView style={[styles.container, pageStyle]}>
-            <StatusBar
+        <WWView style={[styles.container, pageStyle]} safeArea={{top:false}}>
+            {/* <StatusBar
                 barStyle={statusBarStyle}
                 hidden={hideStatusBar}
                 translucent
                 backgroundColor="transparent"
-            />
+            /> */}
 
             <WWImageBackground
                 source={resolvedSource}
@@ -152,9 +152,11 @@ const styles = StyleSheet.create({
     },
     backgroundContainer: {
         flex: 1,
+        // backgroundColor:"blue"
     },
     safeArea: {
         flex: 1,
+        // backgroundColor:"red",
     },
 });
 
