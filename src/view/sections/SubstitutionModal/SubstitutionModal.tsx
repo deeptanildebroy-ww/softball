@@ -194,12 +194,14 @@ const ReusableModal = forwardRef<ReusableModalRef, ReusableModalProps>((props, r
                     onPress={props.onCancel}
                     rightIcon={
                       cancelBtnProps.type !== 'danger' ? (
+                        <WWView style={{justifyContent:'flex-end'}}>
                         <LottieView
                           style={styles.lottieContainer}
                           source={AnimatedFile.WhiteArrow}
                           autoPlay
                           loop
                         />
+                        </WWView>
                       ) : null
                     }
                     disabled={props.confirmDisabled && modalType === 'singleButton'}
