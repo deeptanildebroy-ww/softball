@@ -36,3 +36,4 @@ export {default as CardTriangle} from './CardTriangle';
 export {default as EditIcon} from './EditIcon';
 export {default as DeleteIcon} from './DeleteIcon';
 export { default as BlueRightArrow } from './BlueRightArrow';
+export { default as SettingsBgsvg } from './SettingsBgsvg';

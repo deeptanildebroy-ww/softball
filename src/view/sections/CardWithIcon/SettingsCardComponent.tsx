@@ -1,6 +1,6 @@
 import React from 'react';
 import { WWAnimatedView, WWPressable, WWText, WWView } from '../../components';
-import { BluecardsvgIcon, BlueRightArrow } from '../../../assets/iconsComponents';
+import { BluecardsvgIcon, BlueRightArrow, SettingsBgsvg } from '../../../assets/iconsComponents';
 import { ColorName, useColor } from '../../../model';
 import { FontSize } from '../../../constants';
 import { Fonts } from '../../../assets';
@@ -27,7 +27,7 @@ const SettingsCard: React.FC<SettingsCardProps> = ({
         >
             <WWAnimatedView style={styles.card}>
                 <WWView style={styles.svgContainer}>
-                    <BluecardsvgIcon />
+                    <SettingsBgsvg />
                 </WWView>
                 <WWText color={color?.[ColorName.primaryIndigo100]} style={styles.text}>{text}</WWText>
                 <RightIcon />
@@ -57,8 +57,9 @@ const styles = StyleSheet.create({
     svgContainer: {
         position: 'absolute',
         right: -50,
-        top: -10,
+        top: -50,
         bottom: 0,
+        opacity: 0.5,
         justifyContent: 'center',
     },
     text: {
