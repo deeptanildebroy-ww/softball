@@ -5,6 +5,7 @@ import { useStylesheet } from '../../../controller';
 import { RulesStyle } from './Style';
 import { WWFlatList, WWScrollView, WWText, WWView } from '../../components';
 import { Ellipes } from '../../../assets/iconsComponents';
+import { ColorName, useColor } from '../../../model';
 
 const rulesData = [
   "To use the Flex/DP during a game, you must start the game with both listed (cannot add them once the game starts)",
@@ -12,25 +13,15 @@ const rulesData = [
   "Once any player leaves the game (out of the lineup), they have used a sub. Only starters may re-enter one time after being subbed out. Thus, if flex bats for DP, this counts as a sub for the player in the DP position",
   "The DP spot is initially listed as only hitting, however the DP can enter the field and play any position, turning the player they entered into the field for, into the \"OP\" (Offensive Player), who now just hits. The flex cannot hit for the OP, still can only hit for the DP.",
   "If the DP goes into the field for the position that the Flex occupies, that removes the flex and drops the line-up to 9. However this can be reversed if the DP goes back to \"hitting only,\" which then would have counted as a substitution for the player in the Flex position.",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
-  "xdsfgfdsf",
+
+
 
 
 ];
 
 const Rules = () => {
   const styles = useStylesheet(RulesStyle);
+  const color = useColor();
 
   const renderRule = ({ item, index }: { item: string, index: number }) => (
     <WWView>
@@ -43,14 +34,13 @@ const Rules = () => {
   );
 
   return (
-    <PageBackground>
+    <WWView style={{ flex: 1, backgroundColor: color?.[ColorName.white] }}>
       <Header
-        title={"Create Line-Up"}
-      // isHeaderPickShow
-      // onClickFilter={()=>{}}
+        title={"Rules & Premise"}
+        isBack
       />
-      <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
-        {/* Header Section  */}
+      {/* <PageBackground> */}
+      <WWView safeArea={{ bottom: true }} style={styles.container}>
         <WWView style={styles.bodycontainer}>
           <WWText style={styles.title}>View General Rules of the Flex/DP Positions</WWText>
           <WWView style={styles.rulesContainer}>
@@ -64,7 +54,8 @@ const Rules = () => {
           </WWView>
         </WWView>
       </WWView>
-    </PageBackground>
+      {/* </PageBackground> */}
+    </WWView>
   )
 }
 

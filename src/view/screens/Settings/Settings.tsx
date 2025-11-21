@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native'
 
 const settingsData = [
   { id: '1', text: 'Game Log History', screen: 'HistoryScreen' },
-  { id: '2', text: 'Rules & Premise of Flex/DP', screen: 'ProfileScreen' },
+  { id: '2', text: 'Rules & Premise of Flex/DP', screen: 'Rules' },
   { id: '3', text: 'View Strategy Videos', screen: 'SettingsScreen' },
 ];
 
