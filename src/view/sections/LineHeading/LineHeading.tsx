@@ -3,6 +3,9 @@ import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
+import { WWText, WWView } from '../../components';
+import { useStylesheet } from '../../../controller';
+import { lineHeadingStyles } from './Style';
 
 interface LineHeadingProps {
     title: string;
@@ -22,15 +25,16 @@ const LineHeading: React.FC<LineHeadingProps> = ({
     lineEndColor = '#FFFFFF',
 }) => {
     const hasSubtitle = Boolean(subtitle);
+    const styles = useStylesheet(lineHeadingStyles)
 
     return (
-        <View style={styles.container}>
+        <WWView style={styles.container}>
             {/* Title */}
             {/* <Text style={[styles.title, { color: titleColor }]}>{title}</Text> */}
 
             {/* Subtitle with Lines */}
 
-            <View style={styles.subtitleContainer}>
+            <WWView style={styles.subtitleContainer}>
                 {/* Left Gradient Line */}
                 <LinearGradient
                     colors={[lineEndColor, lineStartColor]}
@@ -40,14 +44,14 @@ const LineHeading: React.FC<LineHeadingProps> = ({
                 />
 
                 {/* Subtitle Text */}
-                <View style={{ flexDirection: "column", justifyContent: "center", backgroundColor: "", marginHorizontal: 10 }}>
+                <WWView style={{ flexDirection: "column", justifyContent: "center", backgroundColor: "", marginHorizontal: 10 }}>
 
-                    <Text style={[styles.title, { color: titleColor }]}>{title}</Text>
+                    <WWText style={[styles.title, { color: titleColor }]}>{title}</WWText>
 
-                    {hasSubtitle && <Text style={[styles.subtitle, { color: subtitleColor }]}>
+                    {hasSubtitle && <WWText style={[styles.subtitle, { color: subtitleColor }]}>
                         {subtitle}
-                    </Text>}
-                </View>
+                    </WWText>}
+                </WWView>
 
                 {/* Right Gradient Line */}
                 <LinearGradient
@@ -56,57 +60,11 @@ const LineHeading: React.FC<LineHeadingProps> = ({
                     end={{ x: 1, y: 0 }}
                     style={styles.line}
                 />
-            </View>
+            </WWView>
 
-        </View>
+        </WWView>
     );
 };
 
-const styles = StyleSheet.create({
-    container: {
-        alignItems: 'center',
-        paddingVertical: 16,
-        paddingHorizontal: 20,
-        justifyContent: "center",
-    } as ViewStyle,
-    title: {
-        fontSize: FontSize.Size.large_2x,
-        fontFamily: FontFamily.OSWALD.BOLD,
-        // fontStyle: 'italic',
-        textAlign: 'center',
-        // marginBottom: 8,
-    } as TextStyle,
-    subtitleContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        width: '100%',
-    } as ViewStyle,
-    line: {
-        marginTop: 10,
-
-        flex: 1,
-        height: 1.5,
-    } as ViewStyle,
-    subtitle: {
-        fontSize: FontSize.Size.small_2x,
-        fontFamily: FontFamily.INTER.REGULAR,
-        // fontStyle: 'italic',
-        marginHorizontal: 12,
-        textAlign: 'center',
-    } as TextStyle,
-    linesOnlyContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '60%'
-    } as ViewStyle,
-    lineCentered: {
-        flex: 1,
-        height: 1.5,
-    } as ViewStyle,
-    lineSpacer: {
-        width: 20,
-    } as ViewStyle,
-});
 
 export default LineHeading;
