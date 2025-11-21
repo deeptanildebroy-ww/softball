@@ -62,8 +62,9 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
 
   const handleFinish = () => {
     setIsVisible(false);
+    navigation.dispatch(StackActions.replace(Screens.TabScreen));
     // Optional: Navigate after tutorial
-    // navigation.dispatch(StackActions.replace(Screens.MainScreen));
+
   };
 
   const currentStep = steps[currentStepIndex];
@@ -129,8 +130,8 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
                 labelStyle={{
                   fontFamily: FontFamily.OSWALD.MEDIUM,
                   fontSize: FontSize.Size.small_4x,
-                  fontWeight:500,
-                  textAlign:'left'
+                  fontWeight: 500,
+                  textAlign: 'left'
                 }}
                 type="filled"
                 size="medium"

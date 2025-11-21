@@ -7,7 +7,7 @@ import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelec
 import { ColorName, useColor } from '../../../model';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { ScreenParamList } from '../../../types';
+import { ScreenParamList, Screens } from '../../../types';
 import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import { AnimatedFile, ImageName } from '../../../assets';
@@ -15,6 +15,7 @@ import LottieView from 'lottie-react-native';
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
 import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
+import AddPlayerSheet from '../../sections/AddPlayerSheet/AddPlayerSheet';
 
 
 const PLAYERS = [
@@ -176,28 +177,11 @@ export default function CreateGameLines() {
                     </WWAnimatedView>
                 </WWView>
 
-
-                <WWActionSheet ref={sheetRef} >
-                    <ModalHeader
-                        title="Add  Player"
-                        // showCloseButton={true}
-                        onClose={() => sheetRef.current?.hide()}
-                    />
-
-                    <WWView style={styles.inputGroup}>
-                        <WWView>
-                            <WWText>Player Name </WWText>
-                            <WWTextInput placeholder='Type Player Name' />
-                        </WWView>
-
-                        <WWView>
-                            <WWText>Fielding Position </WWText>
-                            <WWBlankSpace height={hp(0.7)} />
-                            <WWSingleSelectDropdown placeholder='Select Fielding Position' items={dropdownItems}
-                                containerStyle={{ borderColor: "#DFE2F3", height: 50 }} />
-                        </WWView>
-                    </WWView>
-                </WWActionSheet>
+                <AddPlayerSheet
+                    ref={sheetRef}
+                    dropdownItems={dropdownItems}
+                    onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
+                />
             </WWView>
 
             <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >

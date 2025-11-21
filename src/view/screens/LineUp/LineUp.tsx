@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { PageBackground } from '../../sections';
-import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWTextInput, WWView } from '../../components';
+import { WWActionSheetRef, WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { hp, useStylesheet } from '../../../controller';
 import { LineUpStyles } from './Style';
@@ -12,13 +12,25 @@ import LottieView from 'lottie-react-native';
 import { ScreenParamList, Screens } from '../../../types';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import AddPlayerSheet from '../../sections/AddPlayerSheet/AddPlayerSheet';
 
+const dropdownItems = [
+  { label: "A", value: "item1" },
+  { label: "B", value: "item2" },
+  { label: "H", value: "item3" },
+  { label: "GHH", value: "item4" },
+  { label: "Item 5", value: "item5" },
+  { label: "Item 6", value: "item6" },
 
+]
 const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [name, setname] = useState('')
+  const sheetRef = useRef<WWActionSheetRef>(null);
+
+
   return (
     <>
       <PageBackground ballImage={false}>
@@ -59,20 +71,27 @@ const CreateLineUp = () => {
                     label="SAVE LINE UP"
                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
                     // onPress={()=>{}}
-                    onPress={() => navigation.navigate(Screens.TabScreen)} // tab navigation is not working due to some issue
+                    onPress={() => navigation.navigate(Screens.CreateGameLinesUp)} // tab navigation is not working due to some issue
                   />
                   <WWBlankSpace height={10} />
                   <WWButton
                     type='secondary'
                     label="ADD PLAYER"
                     rightIcon={<WWImage source={ImageName.add} height={30} width={30} />}
-                    onPress={() => navigation.navigate(Screens.CreateGameLinesUp)}
+                    onPress={() => sheetRef.current?.show()}
                   />
                 </WWView>
               </WWView>
             </WWView>
           </WWAnimatedView>
         </WWView>
+
+
+        <AddPlayerSheet
+          ref={sheetRef}
+          dropdownItems={dropdownItems}
+          onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
+        />
       </PageBackground>
     </>
   );
