@@ -22,13 +22,16 @@ export interface ReusableModalProps {
   headerTitle: string;
   headerSubtitle?: string;
   children?: React.ReactNode;
-  type?: 'cancelConfirm' | 'confirm' | 'singleButton'; // modal type to control buttons
+  type?: 'cancelConfirm' | 'confirm' | 'singleButton' | 'backCancel'; // Added 'backCancel'
   confirmText?: string;
   cancelText?: string;
+  backText?: string;
   confirmType?: 'primary' | 'secondary' | 'danger';
   cancelType?: 'primary' | 'secondary' | 'danger';
+  backType?: 'primary' | 'secondary' | 'danger';
   onConfirm?: () => void;
   onCancel?: () => void;
+  onBack?: () => void;
   confirmDisabled?: boolean;
   modalHeight?: ViewStyle['minHeight'];
 }
@@ -49,7 +52,7 @@ const getButtonProps = (
     case 'secondary':
       return { type: 'outline', color: color?.[ColorName.primaryIndigo70] || undefined };
     case 'danger':
-      return { type: 'danger' }; // Assuming WWButton supports 'danger' type
+      return { type: 'danger' };
     default:
       return { type: 'outline' };
   }
@@ -72,9 +75,11 @@ const ReusableModal = forwardRef<ReusableModalRef, ReusableModalProps>((props, r
   // Default button labels
   const confirmLabel = props.confirmText || 'CONFIRM';
   const cancelLabel = props.cancelText || 'CANCEL';
+  const backLabel = props.backText || 'BACK';
 
   const confirmBtnProps = getButtonProps(props.confirmType, color);
   const cancelBtnProps = getButtonProps(props.cancelType, color);
+  const backBtnProps = getButtonProps(props.backType, color);
 
   return (
     <WWModal
@@ -124,13 +129,68 @@ const ReusableModal = forwardRef<ReusableModalRef, ReusableModalProps>((props, r
 
             {/* Button area based on modal type */}
             <WWView style={styles.actionContainer}>
+              {/* Back + Cancel Type */}
+              {modalType === 'backCancel' && (
+                <>
+                  <WWView style={{ flex: 1, alignSelf: 'center' }}>
+                    <WWButton
+                      label={backLabel}
+                      {...backBtnProps}
+                      size="medium"
+                      type='outline'
+                      style={styles.backContainer}
+                      onPress={props.onBack}
+                      rightIcon={
+                        backBtnProps.type !== 'danger' ? (
+                          <LottieView
+                            style={styles.lottieContainer}
+                            source={AnimatedFile.BlueArrow}
+                            autoPlay
+                            loop
+                          />
+                        ) : null
+                      }
+                    />
+                  </WWView>
+                  <WWView style={{ width: wp(2) }} />
+                  <WWView style={{ flex: 1 }}>
+                    <WWButton
+                      label={cancelLabel}
+                      {...cancelBtnProps}
+                      size="medium"
+                      type='secondary'
+                      style={styles.cancelCOntainer}
+                      onPress={props.onCancel}
+                      rightIcon={
+                        cancelBtnProps.type !== 'danger' ? (
+                          <LottieView
+                            style={styles.lottieContainer}
+                            source={AnimatedFile.WhiteArrow}
+                            autoPlay
+                            loop
+                          />
+                        ) : null
+                      }
+                    />
+                  </WWView>
+                </>
+              )}
+
+              {/* CancelConfirm or SingleButton */}
               {(modalType === 'cancelConfirm' || modalType === 'singleButton') && (
-                <WWView style={{ flex: 1, alignSelf: 'center' }}>
+                <WWView style={[
+                  { flex: 1, alignSelf: 'center' },
+                  modalType === 'singleButton' && styles.singleButtonStyle
+                ]}>
                   <WWButton
                     label={cancelLabel}
+                    {...cancelBtnProps}
                     type='secondary'
                     size="medium"
-                    style={styles.cancelButton}
+                    style={[
+                      styles.cancelButton,
+                      modalType === 'singleButton' && styles.singleButtonStyle // set width for single button
+                    ]}
                     onPress={props.onCancel}
                     rightIcon={
                       cancelBtnProps.type !== 'danger' ? (
@@ -153,6 +213,7 @@ const ReusableModal = forwardRef<ReusableModalRef, ReusableModalProps>((props, r
                   <WWView style={{ flex: 1 }}>
                     <WWButton
                       label={confirmLabel}
+                      {...confirmBtnProps}
                       type='outline'
                       size="medium"
                       style={styles.confirmButton}

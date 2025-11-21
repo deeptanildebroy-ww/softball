@@ -167,4 +167,36 @@ export const substitutionModalStyles = createStyle(({ wp, hp, colors, fontSize, 
      fontFamily:FontFamily.OSWALD.BOLD,
     // paddingVertical:hp(2)
   },
+  backContainer:{
+    // backgroundColor: 'rgba(245, 82, 60, 1)',
+    fontFamily:FontFamily.OSWALD.BOLD,
+    color:'#ffff',
+    borderRadius: wp(3.5),
+    shadowColor: 'transparent',
+    elevation: 0,
+    textAlign:'left',
+    width: wp(41),
+    height: hp(6),
+    
+  },
+  cancelCOntainer:{
+    backgroundColor: 'rgba(245, 82, 60, 1)',
+    fontFamily:FontFamily.OSWALD.BOLD,
+    borderRadius: wp(3.5),
+    shadowColor: 'transparent',
+    elevation: 0,
+    textAlign:'left',
+    width: wp(41),
+    height: hp(6),
+  },
+  singleButtonStyle:{
+    backgroundColor: 'rgba(245, 82, 60, 1)',
+    fontFamily:FontFamily.OSWALD.BOLD,
+    borderRadius: wp(3.5),
+    shadowColor: 'transparent',
+    elevation: 0,
+    textAlign:'left',
+    width: wp(40),
+    height: hp(6),
+  }
 }));

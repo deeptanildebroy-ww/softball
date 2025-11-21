@@ -93,7 +93,7 @@ const Welcome = () => {
         ref={modalRef}
         headerTitle="My Modal Title"
         headerSubtitle="Optional subtitle here"
-        type="cancelConfirm" // or 'confirm' or 'singleButton'
+        type="singleButton" // or 'backCancel' or 'singleButton cancelConfirm// '
         confirmText="OK"
         cancelText="Cancel"
         confirmType="primary" // 'primary' | 'secondary' | 'danger'
