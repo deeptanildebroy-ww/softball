@@ -26,7 +26,8 @@ export { default as Ellipes } from './Ellipes';
 export {default as Home} from './HomeIcon';
 export {default as Setting}from './SettingIcon';
 export {default as Gamelog} from './GameLogIcon';
-
+export {default as BluecardsvgIcon} from './BluecardsvgIcon';
 export {default as HeaderCurve } from './HeaderCurve';
 export { default as HeaderPick } from './HeaderPick';
 export { default as FilterIcon } from './FilterIcon';
+export { default as BlueRightArrow } from './BlueRightArrow';

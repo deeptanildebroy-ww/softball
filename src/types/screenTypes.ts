@@ -8,7 +8,7 @@ export enum Screens {
   Home='Home',
   Settings='Settings',
   Gamelog='Gamelog',
-  TabScreen = 'TabScreen'
+  TabScreen = 'TabScreen',
 
 };
 
