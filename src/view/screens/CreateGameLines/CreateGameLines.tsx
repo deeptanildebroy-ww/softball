@@ -2,7 +2,7 @@ import { View, Text, FlatList } from 'react-native'
 import React, { useRef, useState } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
-import { Header, PageBackground } from '../../sections';
+import { Header, ModalHeader, PageBackground } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelectDropdown, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { useNavigation } from '@react-navigation/native';
@@ -13,7 +13,6 @@ import { FontFamily } from '../../../assets/fonts';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
-import ModalHeader from '../../sections/BottomSheetHeader/BottomSheetHeader';
 import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 
@@ -181,7 +180,7 @@ export default function CreateGameLines() {
                 <WWActionSheet ref={sheetRef} >
                     <ModalHeader
                         title="Add  Player"
-                        showCloseButton={true}
+                        // showCloseButton={true}
                         onClose={() => sheetRef.current?.hide()}
                     />
 
@@ -204,7 +203,7 @@ export default function CreateGameLines() {
             <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
                 <ModalHeader
                     title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
-                    showCloseButton={false}
+                    // showCloseButton={false}
                     onClose={() => setPreGamePlateModal(false)}
                 />
 
@@ -230,9 +229,9 @@ export default function CreateGameLines() {
 
                 <ModalHeader
                     title="No RF is chosen"
-                    showCloseButton={true}
-                    centerText={true}
-                    onClose={() => setPreGamePlateModal(false)}
+                    // showCloseButton={true}
+                    // centerText={true}
+                    onClose={() => setNoRFModal(false)}
                 />
                 <WWView style={{
                     backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(10), borderBottomLeftRadius: 16,
