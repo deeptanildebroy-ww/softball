@@ -131,9 +131,9 @@ export default function CreateGameLines() {
 
     return (
         <>
-            <Header title={"Create Line-up"} />
-            <PageBackground ballImage={false}>
-                <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
+            <WWView style={{ flex: 1, backgroundColor: "white" }}>
+                <Header title={"Create Line-up"} />
+                <WWView safeArea={{ bottom: true }} style={styles.container}>
                     <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                         <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
                             Create Your Game Line-Up
@@ -198,7 +198,7 @@ export default function CreateGameLines() {
                         </WWView>
                     </WWView>
                 </WWActionSheet>
-            </PageBackground>
+            </WWView>
 
             <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
                 <ModalHeader
