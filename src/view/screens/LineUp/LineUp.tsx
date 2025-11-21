@@ -37,9 +37,9 @@ const CreateLineUp = () => {
               <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
                 You haven’t added any members yet. Click below to add a new players to your Team.
               </WWText>
-              <WWBlankSpace height={50} />
+              <WWBlankSpace height={30} />
               <WWView style={{
-                backgroundColor: '#fff', width: '100%', height: '36%', borderRadius: 25, shadowColor: '#000',
+                backgroundColor: '#fff', width: '100%', height: '40%', borderRadius: 25, shadowColor: '#000',
                 shadowOffset: { width: 0, height: 8 },
                 shadowOpacity: 0.09,
                 shadowRadius: 20,
