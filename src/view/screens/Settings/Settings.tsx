@@ -8,19 +8,20 @@ import { ColorName, useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import CardWithIcon from '../../sections/CardWithIcon/SettingsCardComponent'
 import { useNavigation } from '@react-navigation/native'
+import { ScreenParamList, Screens } from '../../../types'
+import { StackNavigationProp } from '@react-navigation/stack'
 
 const settingsData = [
-  { id: '1', text: 'Game Log History', screen: 'Gamelog' },
-  { id: '2', text: 'Rules & Premise of Flex/DP', screen: 'Rules' },
+  { id: '1', text: 'Game Log History', screen: Screens.Gamelog },
+  { id: '2', text: 'Rules & Premise of Flex/DP', screen: Screens.Rules },
   { id: '3', text: 'View Strategy Videos', screen: 'SettingsScreen' },
 ];
 
 const Settings = () => {
   const styles = useStylesheet(SettingsStyles);
   const color = useColor();
-  const navigation = useNavigation();
-
-  const renderItem = ({ item }: { item: { text: string, screen: string } }) => (
+  const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
+  const renderItem = ({ item }: { item: { text: string, screen: Screens } }) => (
     <CardWithIcon
       text={item.text}
       onPress={() => navigation.navigate(item.screen)}
