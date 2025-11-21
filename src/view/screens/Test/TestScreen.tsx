@@ -1,12 +1,16 @@
 import { View, Text, Alert } from 'react-native'
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import GradientCard from '../../sections/Card/GradientCard'
 import { BlueInfoCard, LineHeading, ToolTipButton } from '../../sections'
 import SubstitutionModal, { SubstitutionModalRef } from '../../sections/SubstitutionModal/SubstitutionModal'
-import { WWBlankSpace } from '../../components'
+import { WWBlankSpace, WWModal, WWView } from '../../components'
+import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
+import ModalHeader from '../../sections/BottomSheetHeader/BottomSheetHeader'
 
 const TestScreen = () => {
   const subModalRef = useRef<SubstitutionModalRef>(null)
+  const customModalRef = useRef<CustomModalRef>(null)
+  const [preGamePlateModal, setPreGamePlateModal] = useState(false);
   return (
     <View style={{ flex: 1, justifyContent: "center", padding: 20, backgroundColor: "white" }}>
       <Text onPress={() => subModalRef?.current?.open({ mode: "substitution" })}>TestScreen</Text>
@@ -29,24 +33,63 @@ const TestScreen = () => {
       /> */}
       {/* <LineHeading title='Hero' subtitle='XXXX'/> */}
 
-      <BlueInfoCard
-        bulletPoints={["Bullet Point 1", "Bullet Point 2", "Bullet Point 3"]}
-        heading='lkfjsdelfklfsdlskksdfsdfjsdflkjsdfsdjfsdklfjd '
-      />
+      <CustomModal
+        ref={customModalRef}
+        position="middle"
+      // onOpen={() => { Alert.alert("Blue Mango") }}
+      // onClose={() => { customModalRef?.current?.close() }}
+      >
+
+        <WWView>
+
+          <BlueInfoCard
+            bulletPoints={["Bullet Point 1", "Bullet Point 2", "Bullet Point 3"]}
+            heading='lkfjsdelfklfsdlskksdfsdfjsdflkjsdfsdjfsdklfjd '
+          />
+        </WWView>
+      </CustomModal>
 
       <WWBlankSpace height={20} />
       <ToolTipButton
-        label="Blue"
+        label="Open Modal"
         type="blue"
-        onPress={() => { Alert.alert("Blue Mango")}}
+        onPress={() => { customModalRef?.current?.open() }}
       />
       <WWBlankSpace height={20} />
       <ToolTipButton
         label="Blue"
         type="grey"
-        onPress={() => { Alert.alert("Blue Mango")}}
+        onPress={() => { setPreGamePlateModal(true) }}
       />
 
+
+
+      <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
+        <ModalHeader
+          title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
+          onClose={() => setPreGamePlateModal(false)}
+        />
+
+        <WWView style={{
+          flex:1,
+          backgroundColor:'white',
+          padding:20,
+        }}>
+          <Text>Hiii</Text>
+          {/* <WWRadioGroup
+                        options={[
+                            { label: 'Option 1', value: '1' },
+                            { label: 'Option 2', value: '2' },
+                            { label: 'Option 3', value: '3' },
+                        ]}
+                        selectedValue={"1"}
+                        onValueChange={() => { }}
+                        direction="vertical"
+                        spacing={12}
+                    /> */}
+
+        </WWView>
+      </WWModal>
     </View>
   )
 }

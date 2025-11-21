@@ -1,7 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from "react-native";
 import { IconComponent } from "../../../assets";
-import { WWText } from "../../components";
+import { WWBlankSpace, WWText } from "../../components";
 import { ColorName, useColor } from "../../../model";
 import { FontSize } from "../../../constants";
 
@@ -13,7 +13,6 @@ interface Props {
     onClose?: () => void;
     backgroundColor?: string;
     textColor?: string;
-    showCloseButton?: boolean;
     centerText?: boolean;
     containerStyle?: ViewStyle;
 }
@@ -24,17 +23,12 @@ export default function ModalHeader({
     onClose,
     backgroundColor = "#2F66F6",
     textColor,
-    showCloseButton,
     centerText,
     containerStyle,
 }: Props) {
     const color = useColor();
     const defaultTextColor = textColor || color?.[ColorName.white];
 
-    // Auto-configure based on type
-    const shouldShowCloseButton = showCloseButton !== undefined
-        ? showCloseButton
-        : type === 'modal';
 
     const shouldCenterText = centerText !== undefined
         ? centerText
@@ -42,8 +36,17 @@ export default function ModalHeader({
 
     return (
         <View style={[styles.container, { backgroundColor }, containerStyle]}>
+            {onClose && (
+                <>
+                    <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+
+                        <IconComponent.CrossIcon stroke={"white"} />
+                    </TouchableOpacity>
+                    <WWBlankSpace height={10} />
+                </>
+            )}
+
             {/* Empty space for alignment when centered */}
-            {shouldCenterText && shouldShowCloseButton && <View style={styles.placeholder} />}
 
             <WWText
                 color={defaultTextColor}
@@ -53,13 +56,7 @@ export default function ModalHeader({
                 {title}
             </WWText>
 
-            {shouldShowCloseButton && onClose ? (
-                <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                    <IconComponent.CrossIcon stroke={"white"} />
-                </TouchableOpacity>
-            ) : (
-                shouldCenterText && <View style={styles.placeholder} />
-            )}
+
         </View>
     );
 }
@@ -71,13 +68,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         borderTopLeftRadius: 16,
         borderTopRightRadius: 16,
-        flexDirection: "row",
+        flexDirection: "column",
         justifyContent: "space-between",
         alignItems: "center",
         position: "relative",
     },
     centeredText: {
         flex: 1,
+        width: "80%",
         textAlign: "center",
     } as TextStyle,
     placeholder: {
@@ -86,8 +84,12 @@ const styles = StyleSheet.create({
     closeBtn: {
         padding: 5,
         backgroundColor: "#FFFFFF1A",
+        // backgroundColor: 'red',
         width: 25,
         height: 25,
+        position: 'absolute',
+        right: 10,
+        top: 10,
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 100,
