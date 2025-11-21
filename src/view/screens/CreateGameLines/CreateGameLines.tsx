@@ -101,6 +101,7 @@ export default function CreateGameLines() {
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
     const sheetRef = useRef<WWActionSheetRef>(null);
     const [preGamePlateModal, setPreGamePlateModal] = useState(false);
+    const [noRFModal, setNoRFModal] = useState(false);
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -168,7 +169,7 @@ export default function CreateGameLines() {
                                     type='secondary'
                                     label="Submit"
                                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={() => setPreGamePlateModal(true)}
+                                    onPress={() => setNoRFModal(true)}
                                     style={styles.Bottombutton}
                                 />
                             </WWView>
@@ -207,21 +208,51 @@ export default function CreateGameLines() {
                     onClose={() => setPreGamePlateModal(false)}
                 />
 
-                <WWView>
-                    {/* <WWRadioGroup
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                }}>
+                    <WWRadioGroup
                         options={[
-                            { label: 'Option 1', value: '1' },
-                            { label: 'Option 2', value: '2' },
-                            { label: 'Option 3', value: '3' },
+                            { label: 'Yes', value: 'yes' },
+                            { label: 'No', value: 'no' },
                         ]}
-                        selectedValue={"1"}
+                        selectedValue={"yes"}
                         onValueChange={() => { }}
-                        direction="vertical"
-                        spacing={12}
-                    /> */}
+                        spacing={40}
+                    />
+
 
                 </WWView>
             </WWModal>
+
+            <WWModal isVisible={noRFModal} onRequestClose={() => setNoRFModal(false)}>
+
+                <ModalHeader
+                    title="No RF is chosen"
+                    showCloseButton={true}
+                    centerText={true}
+                    onClose={() => setPreGamePlateModal(false)}
+                />
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(10), borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                }}>
+
+                    <WWView style={{ flex: 1 }}>
+                        <WWButton
+                            type="themed-outline"
+                            label="Select Player"
+                            onPress={() => { }}
+                            style={{ width: "40%", margin: "auto", borderColor: "#2B42D4" }}
+                        />
+                    </WWView>
+
+                </WWView>
+            </WWModal>
+
+
+
         </>
 
     )
