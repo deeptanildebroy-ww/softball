@@ -26,7 +26,7 @@ export const CreateGameLinesUpStyles = createStyle(({ wp, hp, colors }) => ({
 
     inputGroup: {
         paddingHorizontal: 16,
-        paddingVertical: 16
+        paddingVertical: 30
     }
 
 
