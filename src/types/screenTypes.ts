@@ -4,6 +4,7 @@ export enum Screens {
   Splash = 'Splash',
   Welcome = 'Welcome',
   CreateLineUp = 'CreateLineUp',
+  TestScreen='TestScreen',
   Rules = 'Rules',
   Home = 'Home',
   Settings = 'Settings',
@@ -17,6 +18,7 @@ export enum Screens {
 export type ScreenParamList = {
   [Screens.Splash]: undefined;
   [Screens.Welcome]: undefined;
+  [Screens.TestScreen]:undefined;
   [Screens.CreateLineUp]: undefined;
   [Screens.Rules]: undefined;
   [Screens.Gamelog]: undefined;
