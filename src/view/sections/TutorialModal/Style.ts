@@ -10,13 +10,19 @@ export const tutorialModalStyles = createStyle(({ wp, hp, colors, fontSize, dime
     borderRadius: 24,
     backgroundColor: colors?.[ColorName.white],
     alignSelf: 'center',
-    padding: 0
+    padding: 0,
+     height: dimension?.isPortrait ? '50%' : '75%',
   },
   container: {
     flex: 1,
     backgroundColor: colors?.[ColorName.white],
     borderRadius: 24,
     overflow: 'hidden',
+  },
+  lottieContainer: {
+    height: 25,
+    width: 25,
+   
   },
 
   // Image section with gradient
@@ -67,6 +73,6 @@ export const tutorialModalStyles = createStyle(({ wp, hp, colors, fontSize, dime
     alignItems: 'center'
   },
   navButton: {
-    width : '40%',
+    width: '45%',
   },
 }));

@@ -3,8 +3,6 @@ import { Header, PageBackground } from '../../sections';
 import { WWBlankSpace, WWButton, WWImage, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
-import { FontSize } from '../../../constants';
-import { ColorName } from '../../../model';
 import { hp, useStylesheet } from '../../../controller';
 import { welcomeStyles } from './Style';
 import TutorialModal, { TutorialModalRef, TutorialStep } from '../../sections/TutorialModal/TutorialModal';
