@@ -10,6 +10,7 @@ import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
+import { Modal } from 'react-native/types_generated/index'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -32,6 +33,8 @@ const Home = () => {
 
   const [changePositionFirst, setChangePositionFirst] = useState(false)
   const [changePositionSecond, setChangePositionSecond] = useState(false)
+
+  const [showDpTaIkeField, setShowDpTakeField] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
 
@@ -90,7 +93,7 @@ const Home = () => {
       <Header
 
         isHeaderPickShow
-        onClickFilter={() => { setChangePositionFirst(true) }}
+        onClickFilter={() => { setShowDpTakeField(true) }}
       />
 
       <WWView
@@ -338,6 +341,165 @@ const Home = () => {
           </WWView>
 
         </WWModal>
+        {/* change position second modal */}
+        <WWModal
+          isVisible={changePositionSecond}
+          onRequestClose={() => setChangePositionSecond(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+
+          <ModalHeader
+            title="Change Positions"
+            onClose={() => setChangePositionSecond(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+
+            <BlueInfoCard
+              heading='Sarah Jones currently plays 1B. Change positions with:'
+            />
+
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: 100
+              }}
+              data={Array(10).fill(1)}
+              renderItem={({ item, index }) =>
+                <>
+                  <GradientCard
+                    variant={"white"}
+                    showKebabIcon={false}
+                    showButton={true}
+                    buttonText='Click'
+                    // buttonColor="#FF8017"
+                    buttonVariant='orange'
+                    showNumber={true}
+                    number={index + 1}
+                    showAvatar={false}
+
+
+                  />
+                </>
+              }
+              keyExtractor={(_, index) => index.toString()}
+              ListFooterComponent={() =>
+
+                <WWView style={{
+                  // flex: 1,
+                  flexDirection: "row",
+                  marginTop: 20,
+
+                }}>
+                  <WWView style={{
+                    flex: 1
+                  }}>
+
+                    <WWButton
+                      label='Back'
+                      type='outline'
+                      // backgroundColor="#F5523C"
+                      rightIcon={<LottieView style={{
+                        height: 30,
+                        width: 40
+                      }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                      onPress={() => { setChangePositionSecond(false) }}
+                    />
+                  </WWView>
+                  <WWBlankSpace width={wp(2)} />
+                  <WWView style={{
+                    flex: 1
+                  }}>
+
+                    <WWButton
+                      label='Cancel'
+                      type='filled'
+                      backgroundColor="#F5523C"
+                      rightIcon={<LottieView style={{
+                        height: 30,
+                        width: 40
+                      }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                      onPress={() => { setChangePositionSecond(false) }}
+                    />
+                  </WWView>
+                </WWView>
+
+              }
+
+            />
+
+
+
+          </WWView>
+
+        </WWModal>
+
+
+        {/* dp takes field */}
+
+
+        <WWModal
+          isVisible={showDpTaIkeField}
+          onRequestClose={() => setShowDpTakeField(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+          <ModalHeader
+            title="DP Takes Field "
+            onClose={() => setShowDpTakeField(false)}
+          />
+          <WWView style={{
+            padding: 20, backgroundColor: "white",
+            borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+
+          }}>
+
+            <FlatList
+              ListHeaderComponent={
+                <BlueInfoCard
+                  heading='DP Takes Field'
+                  bulletPoints={[
+                    "DP keeps batting spot #7.",
+                    "Player whose fielding position the DP takes becomes the OP and is hitting only",
+                    "The OP can swap positions with any fielder, under “Position Changes”"
+                  ]}
+                />
+              }
+              showsVerticalScrollIndicator={false}
+              data={Array(10).fill(1)}
+              contentContainerStyle={{
+                paddingBottom: 100
+              }}
+              renderItem={({ item }) => {
+                return <GradientCard
+                  variant="white"
+                  showKebabIcon={false}
+                  showButton={true}
+                  buttonText='Move'
+                  showNumber={false}
+                  buttonVariant='orange'
+                />
+              }}
+              keyExtractor={(_, index) => index.toString()}
+
+              ListFooterComponent={() => {
+                return <WWButton
+                  label='Cancel'
+                  type='filled'
+                  backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setShowDpTakeField(false) }}
+                />
+              }}
+            />
+
+
+          </WWView>
+        </WWModal>
+
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 

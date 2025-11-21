@@ -34,6 +34,7 @@ interface GradientCardProps {
     buttonVariant?: ButtonVariant;
     onEdit?: () => void;
     onDelete?: () => void;
+    showAvatar?: boolean;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -83,6 +84,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     onButtonPress = () => { },
     onEdit,
     onDelete,
+    showAvatar = true,
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
 
@@ -150,14 +152,14 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                     <View style={[styles.content, whiteVariantBorder]}>
                         {/* Left Section - Avatar */}
-                        <View style={styles.leftSection}>
+                      {showAvatar &&  <View style={styles.leftSection}>
                             <View style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
                                 <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
                                     {showNumber ? number : getInitial()}
                                 </Text>
                             </View>
                         </View>
-
+}
                         {/* Middle Section - Info */}
                         <View style={styles.middleSection}>
                             <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
