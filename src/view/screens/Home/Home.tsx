@@ -1,7 +1,7 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
-import { WWBlankSpace, WWButton, WWModal, WWView } from '../../components'
+import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
 import { ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
@@ -9,6 +9,7 @@ import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomMo
 import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
+import { FontSize } from '../../../constants'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -28,6 +29,9 @@ const Home = () => {
   const [openEdit, setOpenEdit] = useState(false)
   const [openSubstitution, setOpenSubstitution] = useState(false)
   const [reinstateFlexModal, setReinstateFlexModal] = useState(false)
+
+  const [changePositionFirst, setChangePositionFirst] = useState(false)
+  const [changePositionSecond, setChangePositionSecond] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
 
@@ -86,7 +90,7 @@ const Home = () => {
       <Header
 
         isHeaderPickShow
-        onClickFilter={() => { setReinstateFlexModal(true) }}
+        onClickFilter={() => { setChangePositionFirst(true) }}
       />
 
       <WWView
@@ -233,7 +237,8 @@ const Home = () => {
             onClose={() => setReinstateFlexModal(false)}
           />
 
-          <WWView style={{ padding: 20, backgroundColor: "white" ,
+          <WWView style={{
+            padding: 20, backgroundColor: "white",
             borderBottomLeftRadius: 16,
             borderBottomRightRadius: 16,
 
@@ -278,7 +283,61 @@ const Home = () => {
 
         </WWModal>
 
+        {/* change position first modal */}
+        <WWModal
+          isVisible={changePositionFirst}
+          onRequestClose={() => setChangePositionFirst(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
 
+          <ModalHeader
+            title="Change Positions"
+            onClose={() => setChangePositionFirst(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+            <LineHeading title='Select who Blake Martinez will replace' fontSize={FontSize.Size.small_2x} />
+
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: 50
+              }}
+              data={Array(10).fill(1)}
+              renderItem={({ item, index }) =>
+                <>
+                  <GradientCard
+                    variant={"white"}
+                    showKebabIcon={false}
+                    showButton={true}
+                    buttonText='Change'
+                    // buttonColor="#FF8017"
+                    buttonVariant='orange'
+                    showNumber={true}
+                    number={index + 1}
+
+                  />
+                </>
+              }
+              keyExtractor={(_, index) => index.toString()}
+              ListFooterComponent={() => <WWButton
+                label="Cancel"
+                type="filled"
+                backgroundColor={"#F5523C"}
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={() => { setOpenEdit(false) }}
+              />}
+
+            />
+
+
+
+          </WWView>
+
+        </WWModal>
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 

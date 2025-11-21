@@ -14,6 +14,7 @@ interface LineHeadingProps {
     subtitleColor?: string;
     lineStartColor?: string;
     lineEndColor?: string;
+    fontSize?: number;
 }
 
 const LineHeading: React.FC<LineHeadingProps> = ({
@@ -23,6 +24,7 @@ const LineHeading: React.FC<LineHeadingProps> = ({
     subtitleColor = '#6B7280',
     lineStartColor = '#233ACC',
     lineEndColor = '#FFFFFF',
+    fontSize = FontSize.Size.medium_3x,
 }) => {
     const hasSubtitle = Boolean(subtitle);
     const styles = useStylesheet(lineHeadingStyles)
@@ -46,7 +48,7 @@ const LineHeading: React.FC<LineHeadingProps> = ({
                 {/* Subtitle Text */}
                 <WWView style={{ flexDirection: "column", justifyContent: "center", backgroundColor: "", marginHorizontal: 10 }}>
 
-                    <WWText style={[styles.title, { color: titleColor }]}>{title}</WWText>
+                    <WWText style={[styles.title, { color: titleColor, fontSize }]}>{title}</WWText>
 
                     {hasSubtitle && <WWText style={[styles.subtitle, { color: subtitleColor }]}>
                         {subtitle}
