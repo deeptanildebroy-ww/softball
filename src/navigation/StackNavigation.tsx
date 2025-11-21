@@ -1,8 +1,9 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ScreenParamList, Screens } from '../types';
-import { CreateLineUp, Gamelog, Home, Rules, Settings, Splash, Welcome, } from '../view/screens';
+import { CreateLineUp, Gamelog, Home, Rules, Settings, Splash, TestScreen, Welcome, } from '../view/screens';
 import TabNavigation from './TabNavigation';
+import CreateGameLines from '../view/screens/CreateGameLines/CreateGameLines';
 
 const Stack = createNativeStackNavigator<ScreenParamList>();
 
@@ -19,6 +20,8 @@ export const StackNavigation = (): React.JSX.Element => {
       <Stack.Screen name={Screens.Settings} component={Settings} />
       <Stack.Screen name={Screens.TabScreen} component={TabNavigation} />
       <Stack.Screen name={Screens.Gamelog} component={Gamelog} />
+      <Stack.Screen name={Screens.TestScreen} component={TestScreen} />
+      <Stack.Screen name={Screens.CreateGameLinesUp} component={CreateGameLines} />
     </Stack.Navigator>
   );
 };

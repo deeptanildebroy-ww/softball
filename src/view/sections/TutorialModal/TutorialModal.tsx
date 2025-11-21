@@ -10,7 +10,8 @@ import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { useDimensions, useFontSize } from '../../../hooks';
 import { ImageStyle, StyleProp, ViewStyle } from 'react-native';
-import { IconComponent } from '../../../assets';
+import { AnimatedFile, IconComponent } from '../../../assets';
+import LottieView from 'lottie-react-native';
 
 // --- Types ---
 export type TutorialStep = {
@@ -32,7 +33,7 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
 
   const styles = useStylesheet(tutorialModalStyles);
   const color = useColor();
-  const {isPortrait , isTablet} = useDimensions();
+  const { isPortrait, isTablet } = useDimensions();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
 
   // --- Imperative API ---
@@ -78,68 +79,69 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
   }
 
   return (
-    <WWModal isVisible={isVisible} onRequestClose={handleSkip} additionalStyles={[styles.modalStyles,getCurrentStepDynamicHeight()]}>
+    <WWModal isVisible={isVisible} onRequestClose={handleSkip} additionalStyles={[styles.modalStyles, getCurrentStepDynamicHeight()]}>
       {/* <WWScrollView style={{flex : 1}}> */}
-        <WWAnimatedView style={styles.container}>
-          <WWView flex={1}>
-            <WWLinearGradient
-              colors={[
-                color?.[ColorName.primaryIndigo100],
-                color?.[ColorName.primaryIndigo70],
-                color?.[ColorName.primaryIndigo30]
-              ]}
-              style={styles.imageContainer}
-            >
-              <WWView style={{ position: 'absolute', top: 8, right: 12 }}>
-                <WWPressable style={styles.closeIconContainer} onPress={handleSkip}>
-                  <IconComponent.CrossIcon width={20} height={20} stroke={color?.[ColorName.white]} />
-                </WWPressable>
-              </WWView>
-              {currentStep && (
-                <WWImage
-                  source={currentStep.imageSource}
-                  style={[styles.stepImage, getCurrentStepImageHeight()] as ImageStyle}
-                  resizeMode="contain"
-                // style={styles.stepImage}
-                />
-              )}
-            </WWLinearGradient>
+      <WWAnimatedView style={styles.container}>
+        <WWView flex={1}>
+          <WWLinearGradient
+            colors={[
+              color?.[ColorName.primaryIndigo100],
+              color?.[ColorName.primaryIndigo70],
+              color?.[ColorName.primaryIndigo30]
+            ]}
+            style={styles.imageContainer}
+          >
+            <WWView style={{ position: 'absolute', top: 8, right: 12 }}>
+              <WWPressable style={styles.closeIconContainer} onPress={handleSkip}>
+                <IconComponent.CrossIcon width={20} height={20} stroke={color?.[ColorName.white]} />
+              </WWPressable>
+            </WWView>
+            {currentStep && (
+              <WWImage
+                source={currentStep.imageSource}
+                style={[styles.stepImage, getCurrentStepImageHeight()] as ImageStyle}
+                resizeMode="contain"
+              // style={styles.stepImage}
+              />
+            )}
+          </WWLinearGradient>
 
-            {/* Content Section */}
-            <WWView flex={1} style={styles.contentContainer}>
-              <WWText
-                size={FontSize.Size.small_5x}
-                color={color?.[ColorName.primaryIndigo100]}
-              >
-                {currentStep?.title}
-              </WWText>
-              <WWBlankSpace height={hp(2)} />
-              <WWText
-                size={FontSize.Size.small_3x}
-                color={color?.[ColorName?.grey1]}
-                family={FontFamily.INTER.REGULAR}
-              >
-                {currentStep?.description}
-              </WWText>
-              <WWBlankSpace height={hp(2)} />
-              <WWView flex={1}>
-                <WWButton
-                  label="GOT IT"
-                  labelStyle={{
-                    fontFamily: FontFamily.OSWALD.MEDIUM,
-                    fontSize: FontSize.Size.small_4x,
-                    fontWeight: "500"
-                  }}
-                  type="filled"
-                  size="medium"
-                  style={styles.navButton}
-                  rightIcon={<IconComponent.ThreeArrowIcon />}
-                  onPress={handleNext}
-                />
-              </WWView>
+          {/* Content Section */}
+          <WWView flex={1} style={styles.contentContainer}>
+            <WWText
+              size={FontSize.Size.small_5x}
+              color={color?.[ColorName.primaryIndigo100]}
+            >
+              {currentStep?.title}
+            </WWText>
+            <WWBlankSpace height={hp(0.5)} />
+            <WWText
+              size={FontSize.Size.small_3x}
+              color={color?.[ColorName?.grey1]}
+              family={FontFamily.INTER.REGULAR}
+            >
+              {currentStep?.description}
+            </WWText>
+            <WWBlankSpace height={hp(1)} />
+            <WWView flex={1}>
+              <WWButton
+                label="GOT IT"
+                labelStyle={{
+                  fontFamily: FontFamily.OSWALD.MEDIUM,
+                  fontSize: FontSize.Size.small_4x,
+                  fontWeight:500,
+                  textAlign:'left'
+                }}
+                type="filled"
+                size="medium"
+                style={styles.navButton}
+                rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={handleNext}
+              />
             </WWView>
           </WWView>
-        </WWAnimatedView>
+        </WWView>
+      </WWAnimatedView>
       {/* </WWScrollView> */}
     </WWModal>
   );
