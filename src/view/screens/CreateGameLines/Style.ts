@@ -12,7 +12,7 @@ export const CreateGameLinesUpStyles = createStyle(({ wp, hp, colors }) => ({
     bottomButtomConatainer: {
         flexDirection: "row",
         gap: wp(1),
-        marginTop: hp(2)
+        marginVertical: hp(2)
         // position:"absolute",
 
     },
