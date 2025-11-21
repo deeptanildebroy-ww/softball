@@ -32,3 +32,4 @@ export {default as HeaderCurve } from './HeaderCurve';
 export { default as HeaderPick } from './HeaderPick';
 export { default as FilterIcon } from './FilterIcon';
 export { default as BlueRightArrow } from './BlueRightArrow';
+export { default as SettingsBgsvg } from './SettingsBgsvg';
