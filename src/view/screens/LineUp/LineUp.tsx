@@ -66,7 +66,7 @@ const CreateLineUp = () => {
                     type='secondary'
                     label="ADD PLAYER"
                     rightIcon={<WWImage source={ImageName.add} height={30} width={30} />}
-                    onPress={() => { }}
+                    onPress={() => navigation.navigate(Screens.CreateGameLinesUp)}
                   />
                 </WWView>
               </WWView>
