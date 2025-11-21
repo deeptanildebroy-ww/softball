@@ -47,8 +47,8 @@ const GRADIENTS: Record<CardVariant, string[]> = {
 const TEXT_COLORS: Record<CardVariant, string> = {
     blue: '#FFFFFF',
     orange: '#FFFFFF',
-    white: '#233ACC',
-    grey: '#1F2937',
+    white: '#3544A7',
+    grey: '#3544A7',
     green: '#FFFFFF',
 };
 

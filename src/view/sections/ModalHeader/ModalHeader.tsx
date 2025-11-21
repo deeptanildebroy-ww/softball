@@ -70,13 +70,13 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 16,
         flexDirection: "column",
         justifyContent: "space-between",
-        alignItems: "center",
+        // alignItems: "center",
         position: "relative",
     },
     centeredText: {
         flex: 1,
         width: "80%",
-        textAlign: "center",
+        // textAlign: "center",
     } as TextStyle,
     placeholder: {
         width: 25,

@@ -2,8 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { FontFamily } from '../../../assets/fonts';
 import { CardTriangle } from '../../../assets/iconsComponents';
-import { WWView } from '../../components';
+import { WWBlankSpace, WWView } from '../../components';
 import CardTriangleBlue from '../../../assets/iconsComponents/CardTriangleBlue';
+import { hp } from '../../../controller';
 
 export interface BlueInfoCardProps {
     heading?: string;
@@ -17,7 +18,8 @@ export const BlueInfoCard: React.FC<BlueInfoCardProps> = ({
     containerStyle,
 }) => {
     return (
-        <View style={[styles.container, containerStyle]}>
+        <View style={[styles.container,
+            containerStyle]}>
             <WWView style={{
                 position: "absolute",
                 top: -60,
@@ -32,6 +34,9 @@ export const BlueInfoCard: React.FC<BlueInfoCardProps> = ({
             </WWView>
             {heading ? <Text style={styles.heading}>{heading}</Text> : null}
 
+            {bulletPoints.length > 0 && (
+                <WWBlankSpace height={hp(1)} />
+            )}
             {bulletPoints.length > 0 &&
                 bulletPoints.map((item, index) => (
                     <View key={index} style={styles.bulletRow}>
@@ -48,24 +53,26 @@ const styles = StyleSheet.create({
         width: '100%',
         backgroundColor: 'rgba(183, 224, 255, 0.3)', // Light blue background
         borderRadius: 16,
-        paddingHorizontal: 20,
-        paddingVertical: 20,
+        paddingHorizontal: 15,
+        paddingVertical: 10,
         position: "relative",
         overflow: "hidden",
         borderWidth: 1,
         borderColor: "#B7E0FF",
     },
     heading: {
-        fontSize: 22,
+        fontSize: 15,
         // fontWeight: '700',
         fontFamily: FontFamily.OSWALD.BOLD,
         color: '#1A4CA3', // Deep blue heading
-        marginBottom: 14,
+        // marginBottom: 14,
     },
     bulletRow: {
+        // marginTop:10,
         flexDirection: 'row',
         alignItems: 'flex-start',
         marginBottom: 10,
+        justifyContent: "center",
     },
     bulletDot: {
         width: 8,
@@ -77,7 +84,7 @@ const styles = StyleSheet.create({
     },
     bulletText: {
         flex: 1,
-        fontSize: 16,
+        fontSize: 14,
         color: '#7F7F7F',
         lineHeight: 22,
         fontFamily: FontFamily.INTER.REGULAR,

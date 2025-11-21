@@ -13,7 +13,7 @@ export const lineHeadingStyles = createStyle(({ wp, hp, colors, fontSize, dimens
         justifyContent: "center",
     } as ViewStyle,
     title: {
-        fontSize: FontSize.Size.large_2x,
+        fontSize: FontSize.Size.medium_3x,
         fontFamily: FontFamily.OSWALD.BOLD,
         // fontStyle: 'italic',
         textAlign: 'center',

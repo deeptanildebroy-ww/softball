@@ -1,8 +1,8 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useRef, useState } from 'react'
-import { useStylesheet } from '../../../controller'
+import { hp, useStylesheet, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWModal, WWView } from '../../components'
-import { GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
+import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
 import { ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
@@ -27,6 +27,7 @@ const Home = () => {
   const colors = useColor()
   const [openEdit, setOpenEdit] = useState(false)
   const [openSubstitution, setOpenSubstitution] = useState(false)
+  const [reinstateFlexModal, setReinstateFlexModal] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
 
@@ -85,13 +86,13 @@ const Home = () => {
       <Header
 
         isHeaderPickShow
-        onClickFilter={() => { setOpenSubstitution(true) }}
+        onClickFilter={() => { setReinstateFlexModal(true) }}
       />
 
       <WWView
         style={{ flex: 1 }}
       >
-        
+
         {/* edit modal */}
         <WWModal
           isVisible={openEdit}
@@ -155,21 +156,129 @@ const Home = () => {
 
         </WWModal>
 
-        
+
         {/* substitution modal */}
-        <WWModal 
+        <WWModal
           isVisible={openSubstitution}
           onRequestClose={() => setOpenSubstitution(false)}
           additionalStyles={{ maxHeight: "90%" }}
         >
           <ModalHeader
             title="Substitutions & line-up changes."
-          onClose={() => setOpenSubstitution(false)}
+            onClose={() => setOpenSubstitution(false)}
           />
+
+          <WWView style={{ padding: 20, backgroundColor: "white" }}>
+            <BlueInfoCard
+              heading='Flex Bats for DP'
+              bulletPoints={[
+                "Cameron Carver (Flex) will take Casey Weiss’s batting spot #7, Casey Weiss leaves the game.",
+                "Team drops to 9 (temporarily removing the flex)"
+
+
+              ]}
+            />
+            <WWView style={{
+              // flex: 1,
+              flexDirection: "row",
+              marginTop: 20,
+
+            }}>
+              <WWView style={{
+                flex: 1
+              }}>
+
+                <WWButton
+                  label='Cancel'
+                  type='filled'
+                  backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setOpenSubstitution(false) }}
+                />
+              </WWView>
+              <WWBlankSpace width={wp(2)} />
+              <WWView style={{
+                flex: 1
+              }}>
+
+                <WWButton
+                  label='Confirm'
+                  type='outline'
+                  // backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                  onPress={() => { setOpenSubstitution(false) }}
+                />
+              </WWView>
+            </WWView>
+          </WWView>
+
         </WWModal>
 
 
-        
+        {/* reinstate flex modal */}
+        <WWModal
+          isVisible={reinstateFlexModal}
+          onRequestClose={() => setReinstateFlexModal(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+          <ModalHeader
+            centerText={false}
+            title={`Re-instate Flex/DP\n(return to 10 players)`}
+            onClose={() => setReinstateFlexModal(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white" ,
+            borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+
+
+          }}>
+            <BlueInfoCard
+              heading='Option 1: Casey Weiss (Original DP) Re-enters'
+
+            />
+            <WWBlankSpace height={hp(1)} />
+            <BlueInfoCard
+              heading='Option 2: Bench Player Becomes New DP'
+            />
+
+            <LineHeading title='Select Bench Players' />
+
+            <FlatList
+              data={Array(3).fill(1)}
+              renderItem={({ item }) => {
+                return <GradientCard
+                  variant="grey"
+                  showKebabIcon={false}
+                  showButton={true}
+                  buttonText='Click DP'
+                  showNumber={false}
+                />
+              }}
+              keyExtractor={(_, index) => index.toString()}
+            />
+            <WWBlankSpace height={hp(1)} />
+            <WWButton
+              label="Cancel"
+              type="filled"
+              backgroundColor={"#F5523C"}
+              rightIcon={<LottieView style={{
+                height: 30,
+                width: 40
+              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+              onPress={() => { setOpenEdit(false) }}
+            />
+          </WWView>
+
+        </WWModal>
+
+
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
