@@ -1,8 +1,8 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react'
 import { useStylesheet } from '../../../controller'
-import { WWView } from '../../components'
-import { GradientCard, Header, LineHeading, PageBackground } from '../../sections'
+import { WWModal, WWView } from '../../components'
+import { GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
 import { ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
 
@@ -20,6 +20,8 @@ const Home = () => {
     }
   }
 
+  const [openFilter, setOpenFilter] = useState(false)
+
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
       <Header
@@ -27,10 +29,16 @@ const Home = () => {
         isHeaderPickShow
         onClickFilter={() => { }}
       />
-      <WWView
-      style={{flex:1}}
-      >
 
+      <WWView
+        style={{ flex: 1 }}
+      >
+        <WWModal isVisible={openFilter} onRequestClose={() => setOpenFilter(false)}>
+          <ModalHeader
+            title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
+            onClose={() => setOpenFilter(false)}
+          />
+        </WWModal>
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
 
@@ -53,7 +61,7 @@ const Home = () => {
                   showKebabIcon={true}
                   showNumber={true}
                   number={index + 1}
-                  
+
                 />
               </>
             }
