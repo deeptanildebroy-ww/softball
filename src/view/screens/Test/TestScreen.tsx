@@ -1,13 +1,17 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import { View, Text, Alert } from 'react-native'
+import React, { useRef } from 'react'
 import GradientCard from '../../sections/Card/GradientCard'
-import { LineHeading } from '../../sections'
+import { BlueInfoCard, LineHeading, ToolTipButton } from '../../sections'
+import SubstitutionModal, { SubstitutionModalRef } from '../../sections/SubstitutionModal/SubstitutionModal'
+import { WWBlankSpace } from '../../components'
 
 const TestScreen = () => {
+  const subModalRef = useRef<SubstitutionModalRef>(null)
   return (
     <View style={{ flex: 1, justifyContent: "center", padding: 20, backgroundColor: "white" }}>
-      <Text>TestScreen</Text>
-      <GradientCard
+      <Text onPress={() => subModalRef?.current?.open({ mode: "substitution" })}>TestScreen</Text>
+
+      {/* <GradientCard
         number={10}
         title="Casey Weiss"
         playingPosition="Playing: DP"
@@ -22,8 +26,27 @@ const TestScreen = () => {
       // buttonColor='red'
       // buttonText='Blue kfjsdkflsdfjlkfjdskfds '
       // onMenuPress={() => {}}
+      /> */}
+      {/* <LineHeading title='Hero' subtitle='XXXX'/> */}
+
+      <BlueInfoCard
+        bulletPoints={["Bullet Point 1", "Bullet Point 2", "Bullet Point 3"]}
+        heading='lkfjsdelfklfsdlskksdfsdfjsdflkjsdfsdjfsdklfjd '
       />
-      <LineHeading title='Hero' subtitle='XXXX'/>
+
+      <WWBlankSpace height={20} />
+      <ToolTipButton
+        label="Blue"
+        type="blue"
+        onPress={() => { Alert.alert("Blue Mango")}}
+      />
+      <WWBlankSpace height={20} />
+      <ToolTipButton
+        label="Blue"
+        type="grey"
+        onPress={() => { Alert.alert("Blue Mango")}}
+      />
+
     </View>
   )
 }
