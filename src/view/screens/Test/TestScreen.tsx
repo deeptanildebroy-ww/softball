@@ -35,17 +35,21 @@ const TestScreen = () => {
 
       <CustomModal
         ref={customModalRef}
-        position="middle"
+        position="top"
       // onOpen={() => { Alert.alert("Blue Mango") }}
       // onClose={() => { customModalRef?.current?.close() }}
       >
 
         <WWView>
 
+          
+        <Text>Jooo</Text>
           <BlueInfoCard
             bulletPoints={["Bullet Point 1", "Bullet Point 2", "Bullet Point 3"]}
             heading='lkfjsdelfklfsdlskksdfsdfjsdflkjsdfsdjfsdklfjd '
           />
+
+
         </WWView>
       </CustomModal>
 

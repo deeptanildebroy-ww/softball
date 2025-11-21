@@ -381,6 +381,7 @@ const styles = StyleSheet.create({
         opacity: 0.8,
     } as ViewStyle,
     buttonText: {
+        textAlign:"center",
         fontSize: FontSize.Size.small_1x,
         fontFamily: FontFamily.INTER.BOLD,
     } as TextStyle,

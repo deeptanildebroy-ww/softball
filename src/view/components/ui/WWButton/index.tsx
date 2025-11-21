@@ -270,7 +270,8 @@ const styles = StyleSheet.create({
     // textAlign: 'center',
     fontFamily: Fonts.FontFamily.OSWALD.BOLD,
     fontWeight: '700',
-    flex:1
+    flex:1,
+    textTransform:"uppercase",
   },
   disabledText: {
     color: '#A0A0A0',

@@ -203,13 +203,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     modalContent: {
-        backgroundColor: 'white',
+        // backgroundColor: 'red',
         borderRadius: 14,
         // padding: 16,
-        elevation: 5,
+        // elevation: 5,
         shadowColor: '#000',
         shadowOpacity: 0.2,
         shadowRadius: 8,
         maxWidth: '90%',
+        maxHeight: "80%",
     },
 });

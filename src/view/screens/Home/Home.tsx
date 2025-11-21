@@ -1,10 +1,14 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useStylesheet } from '../../../controller'
-import { WWModal, WWView } from '../../components'
+import { WWBlankSpace, WWButton, WWModal, WWView } from '../../components'
 import { GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
 import { ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
+import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
+import LottieView from 'lottie-react-native'
+import { AnimatedFile } from '../../../assets'
+import { useColor } from '../../../model'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -20,7 +24,60 @@ const Home = () => {
     }
   }
 
-  const [openFilter, setOpenFilter] = useState(false)
+  const colors = useColor()
+  const [openEdit, setOpenEdit] = useState(false)
+  const benchPlayer = true
+  const editModalref = useRef<CustomModalRef>(null)
+
+  const startingPlayers = Array(9).fill({ type: 'starting' });
+  const flexPlayers = Array(3).fill({ type: 'flex' });
+  const benchPlayers = Array(3).fill({ type: 'bench' });
+
+  const listData = [
+    { type: 'heading', title: 'Current Lineup' },
+    ...startingPlayers.map((_, i) => ({
+      type: 'player',
+      position: i + 1,
+      variant: i + 1 === 7 ? 'blue' : i + 1 === 10 ? 'orange' : 'white'
+    })),
+
+    { type: 'heading', title: 'Flex Players' },
+    ...flexPlayers.map((_, i) => ({
+      type: 'player',
+      position: 10 + i,
+      variant: 'white'
+    })),
+
+    { type: 'heading', title: 'Available Bench' },
+    ...benchPlayers.map((_) => ({
+      type: 'bench'
+    })),
+  ];
+
+  console.log(listData)
+
+  const renderPlayers = () => {
+    return <FlatList
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingBottom: 200
+      }}
+      data={Array(10).fill(1)}
+      renderItem={({ item, index }) =>
+        <>
+          {index + 1 === 10 && <LineHeading title='Flex Players' />}
+          <GradientCard
+            variant={cardVariant(index)}
+            showKebabIcon={true}
+            showNumber={true}
+            number={index + 1}
+
+          />
+        </>
+      }
+
+    />
+  }
 
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
@@ -33,40 +90,78 @@ const Home = () => {
       <WWView
         style={{ flex: 1 }}
       >
-        <WWModal isVisible={openFilter} onRequestClose={() => setOpenFilter(false)}>
+        {/* <CustomModal ref={editModalref} position='top'> */}
+        <WWModal
+          isVisible={openEdit}
+          onRequestClose={() => setOpenEdit(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
           <ModalHeader
-            title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
-            onClose={() => setOpenFilter(false)}
+            title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
+          // onClose={() => setOpenEdit(false)}
           />
+          <WWView style={{ padding: 10, backgroundColor: "white" }}>
+            <FlatList
+              data={listData}
+              keyExtractor={(_, index) => index.toString()}
+              showsVerticalScrollIndicator={false}
+              // style={{flex:1}}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+              renderItem={({ item }) => {
+                if (item.type === 'heading') {
+                  return <LineHeading title={item.title} />;
+                }
+
+                if (item.type === 'player') {
+                  return (
+                    <GradientCard
+                      variant={item.variant}
+                      showKebabIcon={true}
+                      showNumber={true}
+                      number={item.position}
+                    />
+                  );
+                }
+
+                if (item.type === 'bench') {
+                  return (
+                    <GradientCard
+                      variant="grey"
+                      showKebabIcon={false}
+                      showButton={true}
+                      buttonText='Add to starting line-up'
+                      showNumber={false}
+                    />
+                  );
+                }
+
+                return null;
+              }}
+              ListFooterComponent={() => <WWButton
+                label="Cancel"
+                type="filled"
+                backgroundColor={"#F5523C"}
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={() => { setOpenEdit(false) }}
+              />}
+            />
+
+          </WWView>
+
         </WWModal>
+        {/* </CustomModal> */}
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
 
           <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
           <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1 }}>
 
-            <WWEditButton onPress={() => { }} />
+            <WWEditButton onPress={() => { setOpenEdit(true) }} />
           </WWView>
-          <FlatList
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingBottom: 200
-            }}
-            data={Array(10).fill(1)}
-            renderItem={({ item, index }) =>
-              <>
-                {index + 1 === 10 && <LineHeading title='Flex Players' />}
-                <GradientCard
-                  variant={cardVariant(index)}
-                  showKebabIcon={true}
-                  showNumber={true}
-                  number={index + 1}
-
-                />
-              </>
-            }
-
-          />
+          {renderPlayers()}
 
         </WWView>
       </WWView>
