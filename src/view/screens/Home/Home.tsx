@@ -27,7 +27,8 @@ const Home = () => {
         isHeaderPickShow
         onClickFilter={() => { }}
       />
-      <PageBackground
+      <WWView
+      style={{flex:1}}
       >
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
@@ -60,7 +61,7 @@ const Home = () => {
           />
 
         </WWView>
-      </PageBackground>
+      </WWView>
     </WWView>
   )
 }

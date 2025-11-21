@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
     },
     backgroundContainer: {
         flex: 1,
+        // backgroundColor:"blue"
     },
     safeArea: {
         flex: 1,
