@@ -131,75 +131,75 @@ export default function CreateGameLines() {
     );
 
     return (
-        <>
+        <WWView style={{ flex: 1, backgroundColor: "white" }}>
             <Header title={"Create Line-up"} />
-            <PageBackground ballImage={false}>
-                <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
-                    <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
-                        <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
-                            Create Your Game Line-Up
-                        </WWText>
-                        <WWBlankSpace height={hp(1)} />
-                        <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
-                            Hold and drag your player’s name to move their spot in the batting order, or to the bench.
-                        </WWText>
 
-                        <FlatList
-                            data={PLAYERS}
-                            renderItem={renderCard}
-                            keyExtractor={(item) => item.id}
-                            showsVerticalScrollIndicator={false}
-                        />
+            <WWView style={styles.container}>
+                <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
+                    <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
+                        Create Your Game Line-Up
+                    </WWText>
+                    <WWBlankSpace height={hp(1)} />
+                    <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
+                        Hold and drag your player’s name to move their spot in the batting order, or to the bench.
+                    </WWText>
 
-
-                        <WWView style={styles.bottomButtomConatainer}>
-                            <WWView style={{ flex: 1 }}>
-                                <WWButton
-                                    type="themed-outline"
-                                    label="ADD PLAYER"
-                                    rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor={"blue"} />}
-                                    onPress={() => sheetRef.current?.show()}
-                                    style={styles.Bottombutton}
-
-                                />
-                            </WWView>
-
-                            <WWView style={{ flex: 1 }}>
-                                <WWButton
-                                    type='secondary'
-                                    label="Submit"
-                                    rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={() => setNoRFModal(true)}
-                                    style={styles.Bottombutton}
-                                />
-                            </WWView>
-                        </WWView>
-                    </WWAnimatedView>
-                </WWView>
-
-
-                <WWActionSheet ref={sheetRef} >
-                    <ModalHeader
-                        title="Add  Player"
-                        showCloseButton={true}
-                        onClose={() => sheetRef.current?.hide()}
+                    <FlatList
+                        data={PLAYERS}
+                        renderItem={renderCard}
+                        keyExtractor={(item) => item.id}
+                        showsVerticalScrollIndicator={false}
                     />
 
-                    <WWView style={styles.inputGroup}>
-                        <WWView>
-                            <WWText>Player Name </WWText>
-                            <WWTextInput placeholder='Type Player Name' />
+
+                    <WWView style={styles.bottomButtomConatainer}>
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                type="themed-outline"
+                                label="ADD PLAYER"
+                                rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor={"blue"} />}
+                                onPress={() => sheetRef.current?.show()}
+                                style={styles.Bottombutton}
+
+                            />
                         </WWView>
 
-                        <WWView>
-                            <WWText>Fielding Position </WWText>
-                            <WWBlankSpace height={hp(0.7)} />
-                            <WWSingleSelectDropdown placeholder='Select Fielding Position' items={dropdownItems}
-                                containerStyle={{ borderColor: "#DFE2F3", height: 50 }} />
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                type='secondary'
+                                label="Submit"
+                                rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={() => setNoRFModal(true)}
+                                style={styles.Bottombutton}
+                            />
                         </WWView>
                     </WWView>
-                </WWActionSheet>
-            </PageBackground>
+                </WWAnimatedView>
+            </WWView>
+
+
+            <WWActionSheet ref={sheetRef} >
+                <ModalHeader
+                    title="Add  Player"
+                    showCloseButton={true}
+                    onClose={() => sheetRef.current?.hide()}
+                />
+
+                <WWView style={styles.inputGroup}>
+                    <WWView>
+                        <WWText>Player Name </WWText>
+                        <WWTextInput placeholder='Type Player Name' />
+                    </WWView>
+
+                    <WWView>
+                        <WWText>Fielding Position </WWText>
+                        <WWBlankSpace height={hp(0.7)} />
+                        <WWSingleSelectDropdown placeholder='Select Fielding Position' items={dropdownItems}
+                            containerStyle={{ borderColor: "#DFE2F3", height: 50 }} />
+                    </WWView>
+                </WWView>
+            </WWActionSheet>
+
 
             <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
                 <ModalHeader
@@ -232,7 +232,7 @@ export default function CreateGameLines() {
                     title="No RF is chosen"
                     showCloseButton={true}
                     centerText={true}
-                    onClose={() => setPreGamePlateModal(false)}
+                    onClose={() => setNoRFModal(false)}
                 />
                 <WWView style={{
                     backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(10), borderBottomLeftRadius: 16,
@@ -252,8 +252,10 @@ export default function CreateGameLines() {
             </WWModal>
 
 
+        </WWView>
 
-        </>
+
+
 
     )
 }
