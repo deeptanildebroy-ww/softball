@@ -10,7 +10,7 @@ import CardWithIcon from '../../sections/CardWithIcon/SettingsCardComponent'
 import { useNavigation } from '@react-navigation/native'
 
 const settingsData = [
-  { id: '1', text: 'Game Log History', screen: 'HistoryScreen' },
+  { id: '1', text: 'Game Log History', screen: 'Gamelog' },
   { id: '2', text: 'Rules & Premise of Flex/DP', screen: 'Rules' },
   { id: '3', text: 'View Strategy Videos', screen: 'SettingsScreen' },
 ];
