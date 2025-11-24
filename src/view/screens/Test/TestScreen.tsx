@@ -10,7 +10,6 @@ import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup'
 import { FontSize } from '../../../constants'
 import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
-import WWActionSheetProvider from '../../components/ui/WWActionSheet/WWActionSheetProvider'
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
 
 const TestScreen = () => {
@@ -132,99 +131,96 @@ const TestScreen = () => {
 
 
       {/* --------------------------------------------- */}
+      <WWActionSheet ref={actionSheetRef}>
+        <ModalHeader
+          title="Substitutions & line-up changes"
+          onClose={() => actionSheetRef?.current?.hide()}
+        />
 
-      <WWActionSheetProvider>
-        <WWActionSheet ref={actionSheetRef}>
-          <ModalHeader
-            title="Substitutions & line-up changes"
-            onClose={() => actionSheetRef?.current?.hide()}
-          />
-
-          <WWView safeArea={{ bottom: true }} style={{
-            padding: 10,
-            backgroundColor: "white",
-            justifyContent: 'space-between',
-            gap: 20
-          }}>
-            <WWView style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <WWView style={{ gap: 12 }}>
-                <ToolTipButton
-                  label="FLEX/DP CHANGES"
-                  type={activeButton === 'FLEX/DP CHANGES' ? 'blue' : 'grey'}
-                  onPress={() => setActiveButton('FLEX/DP CHANGES')}
-                />
-                <ToolTipButton
-                  label="POSITION CHANGES"
-                  type={activeButton === 'POSITION CHANGES' ? 'blue' : 'grey'}
-                  onPress={() => setActiveButton('POSITION CHANGES')}
-                />
-                <ToolTipButton
-                  label="BENCH SUBSTITUTIONS"
-                  type={activeButton === 'BENCH SUBSTITUTIONS' ? 'blue' : 'grey'}
-                  onPress={() => setActiveButton('BENCH SUBSTITUTIONS')}
-                />
-              </WWView>
-
-              {activeButton === 'FLEX/DP CHANGES' && (
-                <WWView style={{ flex: 1, gap: 12, }}>
-                  <WWButton
-                    labelStyle={{ textAlign: 'center' }}
-                    label="Flex bats for dp"
-                    type="outline"
-                  />
-                  <WWButton
-                    labelStyle={{ textAlign: 'center' }}
-                    label={`Re-instate Flex/DP\n(return to 10 players)`}
-                    type="secondary"
-                  // backgroundColor='#7B7C7F'
-                  />
-                </WWView>
-              )}
-
-              {activeButton === 'POSITION CHANGES' && (
-                <WWView style={{ flex: 1, gap: 12 }}>
-                  <WWButton
-                    labelStyle={{ textAlign: 'center', }}
-                    label="CHANGE POSITION"
-                    type="outline"
-                  />
-                  <WWButton
-                    labelStyle={{ textAlign: 'center' }}
-                    label="DP TAKES FIELD"
-                    type="filled"
-                  />
-                </WWView>
-              )}
-
-              {activeButton === 'BENCH SUBSTITUTIONS' && (
-                <WWView style={{ flex: 1, gap: 12 }}>
-                  <WWButton
-                    labelStyle={{ textAlign: 'center' }}
-                    label="BENCH SUB"
-                    type="outline"
-                  />
-                  <WWButton
-                    labelStyle={{ textAlign: 'center' }}
-                    label="RE-ENTRY"
-                    type="filled"
-                  />
-                </WWView>
-              )}
+        <WWView safeArea={{ bottom: true }} style={{
+          padding: 10,
+          backgroundColor: "white",
+          justifyContent: 'space-between',
+          gap: 20
+        }}>
+          <WWView style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <WWView style={{ gap: 12 }}>
+              <ToolTipButton
+                label="FLEX/DP CHANGES"
+                type={activeButton === 'FLEX/DP CHANGES' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('FLEX/DP CHANGES')}
+              />
+              <ToolTipButton
+                label="POSITION CHANGES"
+                type={activeButton === 'POSITION CHANGES' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('POSITION CHANGES')}
+              />
+              <ToolTipButton
+                label="BENCH SUBSTITUTIONS"
+                type={activeButton === 'BENCH SUBSTITUTIONS' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('BENCH SUBSTITUTIONS')}
+              />
             </WWView>
 
-            <WWButton
-              label="APPLY"
-              type="filled"
-              backgroundColor={"#FF8017"}
-              rightIcon={<LottieView style={{
-                height: 30,
-                width: 40
-              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { actionSheetRef?.current?.hide() }}
-            />
+            {activeButton === 'FLEX/DP CHANGES' && (
+              <WWView style={{ flex: 1, gap: 12, }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="Flex bats for dp"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label={`Re-instate Flex/DP\n(return to 10 players)`}
+                  type="secondary"
+                // backgroundColor='#7B7C7F'
+                />
+              </WWView>
+            )}
+
+            {activeButton === 'POSITION CHANGES' && (
+              <WWView style={{ flex: 1, gap: 12 }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center', }}
+                  label="CHANGE POSITION"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="DP TAKES FIELD"
+                  type="filled"
+                />
+              </WWView>
+            )}
+
+            {activeButton === 'BENCH SUBSTITUTIONS' && (
+              <WWView style={{ flex: 1, gap: 12 }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="BENCH SUB"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="RE-ENTRY"
+                  type="filled"
+                />
+              </WWView>
+            )}
           </WWView>
-        </WWActionSheet>
-      </WWActionSheetProvider>
+
+          <WWButton
+            label="APPLY"
+            type="filled"
+            backgroundColor={"#FF8017"}
+            rightIcon={<LottieView style={{
+              height: 30,
+              width: 40
+            }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+            onPress={() => { actionSheetRef?.current?.hide() }}
+          />
+        </WWView>
+      </WWActionSheet>
       {/* --------------------------------------------- */}
 
 
