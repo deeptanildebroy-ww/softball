@@ -15,6 +15,8 @@ import {
     BackHandler,
     KeyboardAvoidingView,
     Platform,
+    ViewStyle,
+    StyleProp,
 } from 'react-native';
 
 export type ModalPosition = 'top' | 'middle' | 'bottom';
@@ -128,7 +130,7 @@ const CustomModal = forwardRef<CustomModalRef, CustomModalProps>(
         }[position];
 
         // ➤ Width presets
-        const widthStyle =
+        const widthStyle : StyleProp<Pick<ViewStyle,'width'>> =
             width === 'full'
                 ? { width: '100%' }
                 : width === 'auto'

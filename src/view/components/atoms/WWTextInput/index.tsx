@@ -66,7 +66,7 @@ export const WWTextInput: React.FC<InputFieldProps> = ({
   const animatedBorderStyle = {
     borderColor: borderAnim.interpolate({
       inputRange: [0, 1, 2],
-      outputRange: ["#e0e0e0", "#15AE99", "#ff4444"],
+      outputRange: ["#e0e0e0", "#3850E4", "#ff4444"],
     }),
     borderWidth: borderAnim.interpolate({
       inputRange: [0, 1, 2],
