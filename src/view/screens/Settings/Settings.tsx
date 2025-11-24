@@ -14,7 +14,12 @@ import { StackNavigationProp } from '@react-navigation/stack'
 const settingsData = [
   { id: '1', text: 'Game Log History', screen: Screens.Gamelog },
   { id: '2', text: 'Rules & Premise of Flex/DP', screen: Screens.Rules },
-  { id: '3', text: 'View Strategy Videos', screen: 'SettingsScreen' },
+  {
+    id: '3',
+    text: 'View Strategy Videos',
+    // screen: 'SettingsScreen' 
+    screen: Screens.TestScreen  // This is for testing purpose
+  },
 ];
 
 const Settings = () => {
