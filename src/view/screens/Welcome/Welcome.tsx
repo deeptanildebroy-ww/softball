@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { PageBackground } from '../../sections';
-import { WWBlankSpace, WWButton, WWScrollView, WWText, WWView } from '../../components';
+import { GradientCard, LineHeading, ModalHeader, PageBackground } from '../../sections';
+import { WWBlankSpace, WWButton, WWModal, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
 import { hp, useStylesheet } from '../../../controller';
@@ -10,6 +10,10 @@ import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
+import { FlatList } from 'react-native';
+
+
+
 
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
@@ -17,6 +21,7 @@ const Welcome = () => {
   const tutorialRef = useRef<TutorialModalRef>(null);
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
+  const [openMockUpModal, setOpenMockUpModal] = useState(false);
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -36,6 +41,30 @@ const Welcome = () => {
     }
   ];
 
+  const startingPlayers = Array(9).fill({ type: 'starting' });
+  const flexPlayers = Array(3).fill({ type: 'flex' });
+  const benchPlayers = Array(3).fill({ type: 'bench' });
+
+  const listData = [
+    { type: 'heading', title: 'Current Lineup' },
+    ...startingPlayers.map((_, i) => ({
+      type: 'player',
+      position: i + 1,
+      variant: i + 1 === 7 ? 'blue' : i + 1 === 10 ? 'orange' : 'white'
+    })),
+
+    { type: 'heading', title: 'Flex Players' },
+    ...flexPlayers.map((_, i) => ({
+      type: 'player',
+      position: 10 + i,
+      variant: 'white'
+    })),
+
+    { type: 'heading', title: 'Available Bench' },
+    ...benchPlayers.map((_) => ({
+      type: 'bench'
+    })),
+  ];
 
   return (
     <>
@@ -64,15 +93,15 @@ const Welcome = () => {
                 label="USE MOCK LINE UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
                 onPress={() => {
-                    
-                 }}
+                  setOpenMockUpModal(true)
+                }}
               />
               <WWBlankSpace height={hp(2)} />
               <WWButton
                 label="LOAD A PREVIOUS SAVE LINE-UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
-                 modalRef.current?.open();
+                  modalRef.current?.open();
                 }}
               />
               <WWBlankSpace height={hp(2)} />
@@ -98,7 +127,7 @@ const Welcome = () => {
         cancelText="Cancel"
         confirmType="primary" // 'primary' | 'secondary' | 'danger'
         cancelType="secondary"
-        
+
         onConfirm={() => {
           console.log('Confirmed');
           modalRef.current?.close();
@@ -111,8 +140,72 @@ const Welcome = () => {
         modalHeight="50%" // optional, default is 40%
       >
         {/* Content inside the modal */}
-     <WWText>Hello World</WWText>
+        <WWText>Hello World</WWText>
       </ReusableModal>
+
+
+
+      <WWModal
+        isVisible={openMockUpModal}
+        onRequestClose={() => setOpenMockUpModal(false)}
+        additionalStyles={{ maxHeight: "90%" }}
+      >
+        <ModalHeader
+          title="Mock Line-up"
+          subHeading='Hold and drag your player’s name to move their spot in the batting order, or to the bench.'
+        />
+        <WWView style={{ padding: 10, backgroundColor: "white" }}>
+          <FlatList
+            data={listData}
+            keyExtractor={(_, index) => index.toString()}
+            showsVerticalScrollIndicator={false}
+            // style={{flex:1}}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+            renderItem={({ item }) => {
+              // if (item.type === 'heading') {
+              //   return <LineHeading title={item.title} />;
+              // }
+
+              if (item.type === 'player') {
+                return (
+                  <GradientCard
+                    variant={item.variant}
+                    showKebabIcon={true}
+                    showNumber={true}
+                    number={item.position}
+                  />
+                );
+              }
+
+              if (item.type === 'bench') {
+                return (
+                  <GradientCard
+                    variant="grey"
+                    showKebabIcon={false}
+                    showButton={true}
+                    buttonText='Add to starting line-up'
+                    showNumber={false}
+                  />
+                );
+              }
+
+              return null;
+            }}
+            ListFooterComponent={() => <WWButton
+              label="Cancel"
+              type="filled"
+              backgroundColor={"#F5523C"}
+              rightIcon={<LottieView style={{
+                height: 30,
+                width: 40
+              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+              onPress={() => { setTutorialModalOpen(false) }}
+            />}
+          />
+
+        </WWView>
+
+      </WWModal>
     </>
   );
 };

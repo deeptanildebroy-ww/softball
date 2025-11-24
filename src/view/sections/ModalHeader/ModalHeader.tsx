@@ -10,6 +10,7 @@ type HeaderType = 'modal' | 'bottomSheet';
 interface Props {
     title: string;
     type?: HeaderType;
+    subHeading?: string;
     onClose?: () => void;
     backgroundColor?: string;
     textColor?: string;
@@ -24,6 +25,7 @@ export default function ModalHeader({
     backgroundColor = "#2F66F6",
     textColor,
     centerText,
+    subHeading,
     containerStyle,
 }: Props) {
     const color = useColor();
@@ -50,11 +52,20 @@ export default function ModalHeader({
 
             <WWText
                 color={defaultTextColor}
-                size={FontSize.Size.medium_1x}
+                size={FontSize.Size.medium_2x}
                 style={shouldCenterText && styles.centeredText}
             >
                 {title}
             </WWText>
+
+
+            {subHeading && <WWText
+                color={defaultTextColor}
+                size={FontSize.Size.small_3x}
+                style={shouldCenterText && styles.centeredText}
+            >
+                {subHeading}
+            </WWText>}
 
 
         </View>
