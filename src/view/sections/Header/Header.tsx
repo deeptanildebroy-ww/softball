@@ -128,7 +128,7 @@ const Header: React.FC<HeaderProps> = ({
         )}
       </LinearGradient>
 
-      <WWView style={{ marginHorizontal: 30, top: -19 }}>
+      <WWView style={{ marginHorizontal: 30, top: -18 }}>
         {/* <IconComponent.HeaderCurve width={dimension.screenWidth - 60} /> */}
         <Image
           source={ImageName.HeaderCurve}
