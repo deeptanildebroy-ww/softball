@@ -16,6 +16,8 @@ const Welcome = () => {
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const tutorialRef = useRef<TutorialModalRef>(null);
   const modalRef = useRef<ReusableModalRef>(null);
+
+  const [openEdit, setOpenEdit] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
 
   const tutorialSteps: TutorialStep[] = [
@@ -72,7 +74,7 @@ const Welcome = () => {
                 label="LOAD A PREVIOUS SAVE LINE-UP"
                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
-                 modalRef.current?.open();
+                //  modalRef.current?.open();
                 }}
               />
               <WWBlankSpace height={hp(2)} />
@@ -113,6 +115,8 @@ const Welcome = () => {
         {/* Content inside the modal */}
      <WWText>Hello World</WWText>
       </ReusableModal>
+
+      
     </>
   );
 };
