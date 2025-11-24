@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, { useRef, useState } from 'react';
 import { PageBackground } from '../../sections';
 import { WWActionSheetRef, WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWTextInput, WWView } from '../../components';
@@ -13,6 +14,8 @@ import { ScreenParamList, Screens } from '../../../types';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import AddPlayerSheet from '../../sections/AddPlayerSheet/AddPlayerSheet';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 
 const dropdownItems = [
   { label: "A", value: "item1" },
@@ -29,6 +32,19 @@ const CreateLineUp = () => {
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [name, setname] = useState('')
   const sheetRef = useRef<WWActionSheetRef>(null);
+
+  const formik=useFormik({
+    initialValues:{
+      playerName:'',
+    },
+    validationSchema: Yup.object().shape({
+      playerName: Yup.string().required('**Player name is required'),
+    }),
+    onSubmit(values){
+      console.log(values)
+      navigation.navigate(Screens.CreateGameLinesUp)
+    }
+  });
 
 
   return (
@@ -62,8 +78,10 @@ const CreateLineUp = () => {
                     Line-up Name
                   </WWText>
                   <WWTextInput placeholder='Enter player name'
-                    value={name}
-                    onChangeText={setname}
+                    value={formik.values.playerName}
+                    onChangeText={formik.handleChange('playerName')}
+                    onBlur={formik.handleBlur('playerName')}
+                    error={formik.touched.playerName ? formik.errors.playerName : undefined}
                   />
                   <WWBlankSpace height={5} />
                   <WWButton
@@ -71,7 +89,7 @@ const CreateLineUp = () => {
                     label="SAVE LINE UP"
                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
                     // onPress={()=>{}}
-                    onPress={() => navigation.navigate(Screens.CreateGameLinesUp)} // tab navigation is not working due to some issue
+                   onPress={() => formik.handleSubmit()}
                   />
                   <WWBlankSpace height={10} />
                   <WWButton
@@ -85,13 +103,6 @@ const CreateLineUp = () => {
             </WWView>
           </WWAnimatedView>
         </WWView>
-
-
-        <AddPlayerSheet
-          ref={sheetRef}
-          dropdownItems={dropdownItems}
-          onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
-        />
       </PageBackground>
     </>
   );
