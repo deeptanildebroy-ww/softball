@@ -12,7 +12,7 @@ import LottieView from 'lottie-react-native';
 import { ScreenParamList, Screens } from '../../../types';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import AddPlayerSheet from '../../sections/AddPlayerSheet/AddPlayerSheet';
+import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 
 const dropdownItems = [
   { label: "A", value: "item1" },
