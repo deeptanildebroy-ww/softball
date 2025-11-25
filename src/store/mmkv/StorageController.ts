@@ -1,125 +1,202 @@
 import { createMMKV } from 'react-native-mmkv';
 import { PersistanceStorageKey } from './PersistanceStorageKey';
-// Assuming Logger is available:
-// import { Logger } from '../../Utils/logger';
 
-// Initialize MMKV once for a single, shared, high-performance instance
+// Initialize MMKV instance
 export const mmkvStorage = createMMKV();
 
-class PersistanceStorage {
+// Type for supported values
+type StorageValue = string | number | boolean | object | null;
 
+class PersistanceStorage {
     /**
      * Stores data synchronously in MMKV.
-     * Objects are automatically JSON.stringify'd.
-     * @param key The storage key (from the PersistanceStorageKey enum).
-     * @param value The value to store (string, number, boolean, or object).
+     * - Objects are JSON.stringify'd and stored as strings
+     * - Primitives (string, number, boolean) are stored directly
      */
     public SET_DATA = (
         key: PersistanceStorageKey,
-        value: object | string | number | boolean | any,
+        value: StorageValue,
     ): void => {
         const keyString = key.toString();
+
         try {
-            if (typeof value === 'object' && value !== null) {
-                // MMKV's set method handles various types. For objects, we stringify explicitly.
-                mmkvStorage.set(keyString, JSON.stringify(value));
-            } else {
-                // Direct set for primitives (string, number, boolean)
-                mmkvStorage.set(keyString, value);
+            if (value === null || value === undefined) {
+                // Remove key if value is null/undefined
+                mmkvStorage.remove(keyString);
+                return;
             }
-            // Logger.success("SET_DATA", { key, value }); // Use your logger if available
+
+            if (typeof value === 'object') {
+                // Objects/Arrays → stringify and store as string
+                mmkvStorage.set(keyString, JSON.stringify(value));
+            } else if (typeof value === 'boolean') {
+                // Boolean → store directly
+                mmkvStorage.set(keyString, value);
+            } else if (typeof value === 'number') {
+                // Number → store directly
+                mmkvStorage.set(keyString, value);
+            } else {
+                // String → store directly
+                mmkvStorage.set(keyString, String(value));
+            }
+
+            console.log(`✅ SET_DATA [${keyString}]:`, value, `(${typeof value})`);
         } catch (err) {
-            console.error(`MMKV SET_DATA error for key ${keyString}:`, err);
-            // Re-throw or handle as per app error policy
+            console.error(`❌ MMKV SET_DATA error for key ${keyString}:`, err);
         }
     };
 
     /**
-     * Retrieves data synchronously from MMKV and casts it to the expected type T.
-     * Automatically attempts to parse JSON for stored objects.
-     * @param key The storage key.
-     * @returns The retrieved value of type T, or null if the key is not found or retrieval fails.
+     * Retrieves data synchronously from MMKV.
+     * Automatically detects the stored type and returns correctly typed value.
      */
-    public GET_DATA = <T>(key: PersistanceStorageKey): T | null => {
+    public GET_DATA = <T = StorageValue>(key: PersistanceStorageKey): T | null => {
         const keyString = key.toString();
-        try {
-            // Attempt to retrieve the value as a string
-            const value = mmkvStorage.getString(keyString);
 
-            if (value === null || value === undefined) {
-                // Return null if key is not found
+        try {
+            // Check if key exists first
+            if (!mmkvStorage.contains(keyString)) {
                 return null;
             }
 
-            // 1. Try to parse as JSON (for objects)
-            try {
-                const parsedValue = JSON.parse(value);
-                // If successful, return the parsed object/array
-                return parsedValue as T;
-            } catch (e) {
-                // 2. If JSON parsing fails, it's a primitive stored as a string.
-                // MMKV.get methods handle type casting, but we stick to getString
-                // and rely on manual type conversion for robustness.
+            // Try each type in order of likelihood
 
-                // Return the raw string value (which TypeScript assumes is T)
-                // This covers plain strings and string representations of primitives
-                return value as T;
+            // 1. Try as Boolean first
+            const boolValue = mmkvStorage.getBoolean(keyString);
+            if (boolValue !== undefined) {
+                console.log(`✅ GET_DATA [${keyString}]:`, boolValue, '(boolean)');
+                return boolValue as T;
             }
+
+            // 2. Try as Number
+            const numValue = mmkvStorage.getNumber(keyString);
+            if (numValue !== undefined) {
+                console.log(`✅ GET_DATA [${keyString}]:`, numValue, '(number)');
+                return numValue as T;
+            }
+
+            // 3. Try as String (and check if it's JSON)
+            const stringValue = mmkvStorage.getString(keyString);
+            if (stringValue !== undefined) {
+                // Attempt to parse as JSON (for stored objects/arrays)
+                try {
+                    const parsed = JSON.parse(stringValue);
+                    console.log(`✅ GET_DATA [${keyString}]:`, parsed, '(parsed object)');
+                    return parsed as T;
+                } catch {
+                    // Not JSON, return as plain string
+                    console.log(`✅ GET_DATA [${keyString}]:`, stringValue, '(string)');
+                    return stringValue as T;
+                }
+            }
+
+            return null;
         } catch (err) {
-            console.error(`MMKV GET_DATA error for key ${keyString}:`, err);
-            return null; // Return null on error
+            console.error(`❌ MMKV GET_DATA error for key ${keyString}:`, err);
+            return null;
         }
     };
 
     /**
-     * Retrieves all keys currently stored in MMKV synchronously.
-     * @returns An array of strings representing all stored keys.
+     * Get data with explicit type hint for better type safety
+     */
+    public GET_BOOLEAN = (key: PersistanceStorageKey): boolean | null => {
+        const keyString = key.toString();
+        try {
+            const value = mmkvStorage.getBoolean(keyString);
+            return value !== undefined ? value : null;
+        } catch (err) {
+            console.error(`❌ MMKV GET_BOOLEAN error for key ${keyString}:`, err);
+            return null;
+        }
+    };
+
+    public GET_NUMBER = (key: PersistanceStorageKey): number | null => {
+        const keyString = key.toString();
+        try {
+            const value = mmkvStorage.getNumber(keyString);
+            return value !== undefined ? value : null;
+        } catch (err) {
+            console.error(`❌ MMKV GET_NUMBER error for key ${keyString}:`, err);
+            return null;
+        }
+    };
+
+    public GET_STRING = (key: PersistanceStorageKey): string | null => {
+        const keyString = key.toString();
+        try {
+            const value = mmkvStorage.getString(keyString);
+            return value !== undefined ? value : null;
+        } catch (err) {
+            console.error(`❌ MMKV GET_STRING error for key ${keyString}:`, err);
+            return null;
+        }
+    };
+
+    public GET_OBJECT = <T = object>(key: PersistanceStorageKey): T | null => {
+        const keyString = key.toString();
+        try {
+            const value = mmkvStorage.getString(keyString);
+            if (value !== undefined) {
+                return JSON.parse(value) as T;
+            }
+            return null;
+        } catch (err) {
+            console.error(`❌ MMKV GET_OBJECT error for key ${keyString}:`, err);
+            return null;
+        }
+    };
+
+    /**
+     * Retrieves all keys currently stored in MMKV
      */
     public GET_ALL_KEYS = (): string[] => {
         try {
             return mmkvStorage.getAllKeys();
         } catch (err) {
-            console.error("MMKV GET_ALL_KEYS error:", err);
-            return []; // Return an empty array on failure
+            console.error('❌ MMKV GET_ALL_KEYS error:', err);
+            return [];
         }
     };
 
     /**
-     * Removes a specific item synchronously from MMKV.
+     * Removes a specific item from MMKV
      */
     public REMOVE_DATA = (key: PersistanceStorageKey): void => {
         const keyString = key.toString();
         try {
             mmkvStorage.remove(keyString);
-            console.log(`Data for key ${keyString} removed from MMKV.`);
+            console.log(`🗑️ Removed key: ${keyString}`);
         } catch (err) {
-            console.error(`MMKV REMOVE_DATA error for key ${keyString}:`, err);
+            console.error(`❌ MMKV REMOVE_DATA error for key ${keyString}:`, err);
         }
     };
 
     /**
-     * Clears all data synchronously from MMKV.
+     * Clears all data from MMKV
      */
     public CLEAR_ALL = (): void => {
         try {
             mmkvStorage.clearAll();
-            console.log('All data cleared from MMKV storage');
+            console.log('🗑️ All MMKV data cleared');
         } catch (err) {
-            console.error('Error clearing all data from MMKV:', err);
+            console.error('❌ Error clearing all data from MMKV:', err);
         }
     };
 
-    // checks if value exits on keys or not 
+    /**
+     * Checks if a key exists in storage
+     */
     public CHECK_KEY = (key: PersistanceStorageKey): boolean => {
         const keyString = key.toString();
         try {
             return mmkvStorage.contains(keyString);
         } catch (err) {
-            console.error(`MMKV CHECK_KEY error for key ${keyString}:`, err);
+            console.error(`❌ MMKV CHECK_KEY error for key ${keyString}:`, err);
             return false;
         }
     };
 }
 
-// Export a single, ready-to-use instance (Singleton)
+// Export singleton instance
 export const StorageController = new PersistanceStorage();

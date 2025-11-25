@@ -13,7 +13,7 @@ const Splash = () => {
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
     const dispatch = useAppDispatch();
 
-    
+
     useEffect(() => {
         const timeout = setTimeout(async () => {
             navigationToScreen(Screens.Welcome);

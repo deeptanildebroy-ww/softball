@@ -1,0 +1,51 @@
+import { StorageController } from './PersistanceStorage';
+import { PersistanceStorageKey } from './PersistanceStorageKey';
+
+// ========================================
+// BOOLEAN
+// ========================================
+StorageController.SET_DATA(PersistanceStorageKey.IS_LOGGED_IN, true);
+
+const isLoggedIn = StorageController.GET_DATA<boolean>(PersistanceStorageKey.IS_LOGGED_IN);
+console.log(isLoggedIn);        // true (boolean, NOT "true" string)
+console.log(typeof isLoggedIn); // "boolean"
+
+// Or use type-specific getter
+const isLoggedIn2 = StorageController.GET_BOOLEAN(PersistanceStorageKey.IS_LOGGED_IN);
+
+// ========================================
+// NUMBER
+// ========================================
+StorageController.SET_DATA(PersistanceStorageKey.USER_AGE, 25);
+
+const age = StorageController.GET_DATA<number>(PersistanceStorageKey.USER_AGE);
+console.log(age);        // 25 (number, NOT "25" string)
+console.log(typeof age); // "number"
+
+// ========================================
+// STRING
+// ========================================
+StorageController.SET_DATA(PersistanceStorageKey.USER_NAME, "John");
+
+const name = StorageController.GET_DATA<string>(PersistanceStorageKey.USER_NAME);
+console.log(name);        // "John"
+console.log(typeof name); // "string"
+
+// ========================================
+// OBJECT
+// ========================================
+const user = { id: 1, name: "John", active: true };
+StorageController.SET_DATA(PersistanceStorageKey.USER_DATA, user);
+
+const userData = StorageController.GET_DATA<typeof user>(PersistanceStorageKey.USER_DATA);
+console.log(userData);        // { id: 1, name: "John", active: true }
+console.log(typeof userData); // "object"
+
+// ========================================
+// ARRAY
+// ========================================
+const items = [1, 2, 3, 4, 5];
+StorageController.SET_DATA(PersistanceStorageKey.ITEMS, items);
+
+const storedItems = StorageController.GET_DATA<number[]>(PersistanceStorageKey.ITEMS);
+console.log(storedItems); // [1, 2, 3, 4, 5]
