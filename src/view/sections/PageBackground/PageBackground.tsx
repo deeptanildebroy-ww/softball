@@ -101,10 +101,10 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
 }) => {
     const resolvedSource = source || isHeadreFooterImage ? defaultSource : ImageName.PageBackground;
     // As Directed by Sukanta Da for the Ball Overlaping Problem I have the replace SafeAreaView from React Native safe area content to SafeAreaView from React Native
-    const Wrapper = useSafeArea ? SafeAreaView : View;
+    const Wrapper = useSafeArea ? View : View;
 
     return (
-        <WWView style={[styles.container, pageStyle]} safeArea={{top:false}}>
+        <WWView style={[styles.container, pageStyle]} safeArea={{ top: false }}>
             {/* <StatusBar
                 barStyle={statusBarStyle}
                 hidden={hideStatusBar}
@@ -129,17 +129,17 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
                 {/* Ball Image - Bottom Right */}
                 {ballImage && (
                     <WWAnimatedView>
-                    <WWImage
-                        source={ImageName.Ball}
-                        width={ballSize}
-                        height={ballSize}
-                        containerStyle={{
-                            position: 'absolute',
-                            bottom: ballBottom,
-                            right: ballRight
-                        }}
-                        resizeMode="contain"
-                    />
+                        <WWImage
+                            source={ImageName.Ball}
+                            width={ballSize}
+                            height={ballSize}
+                            containerStyle={{
+                                position: 'absolute',
+                                bottom: ballBottom,
+                                right: ballRight
+                            }}
+                            resizeMode="contain"
+                        />
                     </WWAnimatedView>
                 )}
             </WWImageBackground>

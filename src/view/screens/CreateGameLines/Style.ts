@@ -17,7 +17,7 @@ export const CreateGameLinesUpStyles = createStyle(({ wp, hp, colors }) => ({
 
     },
     lottieContainer: {
-        height: 30,
+        height: 25,
         width: 40
     },
     Bottombutton: {

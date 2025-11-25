@@ -10,7 +10,7 @@ import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
-import { Modal } from 'react-native/types_generated/index'
+// import { Modal } from 'react-native/types_generated/index'
 import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
 
@@ -71,6 +71,48 @@ const Home = () => {
 
   console.log(listData)
 
+  const [players, setPlayers] = useState<any>([
+    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
+    { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
+    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
+    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
+    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
+    { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
+    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
+    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
+    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
+    { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
+  ]);
+
+  const handleSwap = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+
+    setPlayers((prevPlayers: any[]) => {
+      const newPlayers = [...prevPlayers];
+
+      // Log before swap
+      console.log(`🔄 SWAPPING:`);
+      console.log(`   From [${fromIndex}]: ${newPlayers[fromIndex].title}`);
+      console.log(`   To [${toIndex}]: ${newPlayers[toIndex].title}`);
+
+      // Swap using temp variable (clearest method)
+      const temp = newPlayers[fromIndex];
+      newPlayers[fromIndex] = newPlayers[toIndex];
+      newPlayers[toIndex] = temp;
+
+      // Update positions
+      newPlayers[fromIndex].position = fromIndex + 1;
+      newPlayers[toIndex].position = toIndex + 1;
+
+      // Log after swap
+      console.log(`✅ RESULT:`);
+      console.log(`   [${fromIndex}]: ${newPlayers[fromIndex].title}`);
+      console.log(`   [${toIndex}]: ${newPlayers[toIndex].title}`);
+
+      return newPlayers;
+    });
+  };
+
   const renderPlayers = () => {
     return <FlatList
       showsVerticalScrollIndicator={false}
@@ -94,27 +136,53 @@ const Home = () => {
     />
   }
 
+  console.log('>>>>>>>>>>>>>>>', players);
+
+
   const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
     return (
+      // <ScaleDecorator>
+      //   <GradientCard
+      //     title={item.title}
+      //     playingPosition={item.playingPosition}
+      //     originalPosition={item.originalPosition}
+      //     number={item.number}
+      //     variant={item.variant}
+      //     showKebabIcon={true}
+      //     showButton={false}
+      //     showAvatar={true}
+      //     onEdit={() => {}}
+      //     onDelete={() => {}}
+      //     // Add long press to the entire card for dragging
+      //     onLongPress={drag}
+      //     isActive={isActive}
+      //   />
+      // </ScaleDecorator>
       <ScaleDecorator>
         <GradientCard
           title={item.title}
-          playingPosition={item.playingPosition}
-          originalPosition={item.originalPosition}
-          number={item.number}
+          playingPosition={`Pos ${item.position}`}
+          originalPosition={`Pos ${item.position}`}
+          number={item.position}
           variant={item.variant}
           showKebabIcon={true}
           showButton={false}
           showAvatar={true}
-          onEdit={() => {}}
-          onDelete={() => {}}
+          onEdit={() => { }}
+          onDelete={() => { }}
           // Add long press to the entire card for dragging
           onLongPress={drag}
           isActive={isActive}
+          onLongPress={drag}
+          onEdit={() => console.log('Edit:', item.id)}
+          onDelete={() => console.log('Delete:', item.id)}
         />
       </ScaleDecorator>
     );
   };
+
+
+
 
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
@@ -134,11 +202,11 @@ const Home = () => {
           onRequestClose={() => setOpenEdit(false)}
           additionalStyles={{ maxHeight: "90%" }}
         >
-            <ModalHeader
-              title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
-            // onClose={() => setOpenEdit(false)}
-            />
-            {/* <WWView style={{ padding: 10, backgroundColor: "white" }}>
+          <ModalHeader
+            title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
+          // onClose={() => setOpenEdit(false)}
+          />
+          {/* <WWView style={{ padding: 10, backgroundColor: "white" }}>
               <FlatList
               data={listData}
               keyExtractor={(_, index) => index.toString()}
@@ -187,19 +255,40 @@ const Home = () => {
               />}
             />
             </WWView> */}
-          <GestureHandlerRootView style={{ height: '80%'}}>
+          <GestureHandlerRootView style={{ height: '80%' }}>
             <DraggableFlatList
-              data={listData}
-              keyExtractor={(item, index) => `${index + 1}`}
+              key={players.map((p: any) => p.id).join('-')}
+              data={players}
+              keyExtractor={(item) => item.id}
               renderItem={renderItem}
+              onDragEnd={({ data, from, to }) => {
+                if (from === to) return;
+                // Get the original array before library's reorder
+                // We need to perform a SWAP, not a reorder
+                const newPlayers = [...players];
+
+                // Swap using temp variable
+                const temp = newPlayers[from];
+                newPlayers[from] = newPlayers[to];
+                newPlayers[to] = temp;
+
+                // Update positions
+                newPlayers[from] = { ...newPlayers[from], position: from + 1 };
+                newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+
+                setPlayers(newPlayers);
+              }}
+              extraData={players}
               showsVerticalScrollIndicator={false}
-              onDragEnd={({ data }) => { console.log('saff') }}
+              activationDistance={120}
+              autoscrollThreshold={100}
+              autoscrollSpeed={200}
               contentContainerStyle={{
                 paddingHorizontal: 16,
                 paddingVertical: 8,
                 backgroundColor: '#fff',
-                borderBottomLeftRadius : 25,
-                borderBottomRightRadius : 25
+                borderBottomLeftRadius: 25,
+                borderBottomRightRadius: 25
               }}
             />
           </GestureHandlerRootView>
@@ -593,7 +682,7 @@ const Home = () => {
                   type='filled'
                   backgroundColor="#F5523C"
                   rightIcon={<LottieView style={{
-                    height: 30,
+                    height: 25,
                     width: 40
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => { setBenchSubstitutionFirst(false) }}
@@ -658,7 +747,7 @@ const Home = () => {
                       type='outline'
                       // backgroundColor="#F5523C"
                       rightIcon={<LottieView style={{
-                        height: 30,
+                        height: 25,
                         width: 40
                       }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                       onPress={() => { setBenchSubstitutionSecond(false) }}
@@ -676,7 +765,7 @@ const Home = () => {
                       type='filled'
                       backgroundColor="#F5523C"
                       rightIcon={<LottieView style={{
-                        height: 30,
+                        height: 25,
                         width: 40
                       }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                       onPress={() => { setBenchSubstitutionSecond(false) }}

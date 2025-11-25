@@ -157,7 +157,7 @@ export default function CreateGameLines() {
                                 <WWButton
                                     type="themed-outline"
                                     label="ADD PLAYER"
-                                    rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor={"blue"} />}
+                                    rightIcon={<WWImage source={ImageName.add} height={25} width={30} tintColor={"blue"} />}
                                     onPress={() => sheetRef.current?.show()}
                                     style={styles.Bottombutton}
 
