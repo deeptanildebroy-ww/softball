@@ -47,6 +47,19 @@ const Welcome = () => {
   const flexPlayers = Array(3).fill({ type: 'flex' });
   const benchPlayers = Array(3).fill({ type: 'bench' });
 
+  // const styles = useStylesheet()
+  const cardVariant = (index: number) => {
+    if (index + 1 === 7) {
+      return 'blue'
+    }
+    if (index + 1 === 10) {
+      return 'orange'
+    }
+    else {
+      return 'white'
+    }
+  }
+
   const listData = [
     { type: 'heading', title: 'Current Lineup' },
     ...startingPlayers.map((_, i) => ({
@@ -67,6 +80,34 @@ const Welcome = () => {
       type: 'bench'
     })),
   ];
+
+
+  const renderPlayers = () => {
+    return <FlatList
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingBottom: 200
+      }}
+      data={Array(10).fill(1)}
+      renderItem={({ item, index }) =>
+        <>
+          {index + 1 === 10 && <LineHeading title='Flex Players' />}
+          <GradientCard
+            variant={cardVariant(index)}
+            showKebabIcon={true}
+            showNumber={true}
+            number={index + 1}
+
+          />
+        </>
+      }
+
+    />
+  }
+
+
+
+
 
   return (
     <>
@@ -157,53 +198,7 @@ const Welcome = () => {
           subHeading='Hold and drag your player’s name to move their spot in the batting order, or to the bench.'
         />
         <WWView style={{ padding: 10, backgroundColor: "white" }}>
-          <FlatList
-            data={listData}
-            keyExtractor={(_, index) => index.toString()}
-            showsVerticalScrollIndicator={false}
-            // style={{flex:1}}
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
-            renderItem={({ item }) => {
-              // if (item.type === 'heading') {
-              //   return <LineHeading title={item.title} />;
-              // }
-
-              if (item.type === 'player') {
-                return (
-                  <GradientCard
-                    variant={item.variant}
-                    showKebabIcon={true}
-                    showNumber={true}
-                    number={item.position}
-                  />
-                );
-              }
-
-              if (item.type === 'bench') {
-                return (
-                  <GradientCard
-                    variant="grey"
-                    showKebabIcon={false}
-                    showButton={true}
-                    buttonText='Add to starting line-up'
-                    showNumber={false}
-                  />
-                );
-              }
-
-              return null;
-            }}
-            ListFooterComponent={() => <WWButton
-              label="Cancel"
-              type="filled"
-              backgroundColor={"#F5523C"}
-              rightIcon={<LottieView style={{
-                height: 30,
-                width: 40
-              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { setTutorialModalOpen(false) }}
-            />}
-          />
+          {renderPlayers()}
 
         </WWView>
 
