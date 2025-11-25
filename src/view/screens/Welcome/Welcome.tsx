@@ -79,16 +79,12 @@ const Welcome = () => {
       <>
         {/* Show "Flex Players" heading when index === 9 */}
         {index === 9 && (
-
           <LineHeading title='Flex Players' />
-
         )}
 
         {/* Show "Bench Players" heading when index === 10 */}
         {index === 10 && (
-
           <LineHeading title='Bench Players' />
-
         )}
 
         {/* Only the card is draggable */}
