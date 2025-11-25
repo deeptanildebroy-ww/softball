@@ -1,58 +1,143 @@
+const softballLineup = {
+  // Batting order (1-9) + Flex (10)
+  lineup: [
+    {
+      battingOrder: 1,
+      player: "Sarah Johnson",
+      position: "LF",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 2,
+      player: "Mike Chen",
+      position: "SS",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 3,
+      player: "Lisa Martinez",
+      position: "CF",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 4,
+      player: "Emma Davis",
+      position: "1B",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 5,
+      player: "Jake Wilson",
+      position: "2B",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 6,
+      player: "Anna Rodriguez",
+      position: "3B",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 7,
+      player: "Casey Thompson",
+      position: null,
+      starter: true,
+      batting: true,
+      fielding: false,
+      type: "DP"  // Designated Player - bats only
+    },
+    {
+      battingOrder: 8,
+      player: "Tom Anderson",
+      position: "RF",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 9,
+      player: "Zoe Parker",
+      position: "P",
+      starter: true,
+      batting: true,
+      fielding: true,
+      type: "regular"
+    },
+    {
+      battingOrder: 10,
+      player: "Cameron Lee",
+      position: "C",
+      starter: true,
+      batting: false,
+      fielding: true,
+      type: "FLEX"  // Flex Player - fields only
+    }
+  ],
 
-type FieldConfig = {
-
-}
-
-interface PlayerInfo<T> {
-  id : number | string,
-  name : string,
-  fielding_position : string,
-  status : 0 | 1
-}
-
-
-const dummyLineup = {
-  // Batting lineup: 9 regular spots + Flex (10)
-  lineup: {
-    1: { player: "Sarah", position: "LF", starter: true, batting: true, fielding: true },
-    2: { player: "Mike", position: "SS", starter: true, batting: true, fielding: true },
-    3: { player: "Lisa", position: "CF", starter: true, batting: true, fielding: true },
-    4: { player: "Emma", position: "1B", starter: true, batting: true, fielding: true },
-    5: { player: "Jake", position: "2B", starter: true, batting: true, fielding: true },
-    6: { player: "Anna", position: "3B", starter: true, batting: true, fielding: true },
-    7: { player: "Casey", dp: true, starter: true, batting: true, fielding: false }, // DP bats only
-    8: { player: "Tom", position: "RF", starter: true, batting: true, fielding: true },
-    9: { player: "Zoe", position: "P", starter: true, batting: true, fielding: true },
-    10: { player: "Cameron", flex: true, starter: true, batting: false, fielding: true } // Flex fields only
-  },
-
-  // Current field positions (always 9)
+  // Field positions (always 9 players)
   fieldPositions: {
-    P: "Zoe",
-    C: "Cameron",  // Flex at Catcher
-    "1B": "Emma",
-    "2B": "Jake",
-    "3B": "Anna",
-    SS: "Mike",
-    LF: "Sarah",
-    CF: "Lisa",
-    RF: "Tom"
+    P: "Zoe Parker",
+    C: "Cameron Lee",      // Flex player at Catcher
+    "1B": "Emma Davis",
+    "2B": "Jake Wilson",
+    "3B": "Anna Rodriguez",
+    SS: "Mike Chen",
+    LF: "Sarah Johnson",
+    CF: "Lisa Martinez",
+    RF: "Tom Anderson"
   },
 
-  // Bench players (unlimited but sub limit applies)
+  // Bench players
   bench: [
-    "Bench1-Jack",
-    "Bench2-Kelly",
-    "Bench3-Ryan"
+    { name: "Jack Miller", starter: false, subsUsed: 0 },
+    { name: "Kelly Brown", starter: false, subsUsed: 0 },
+    { name: "Ryan White", starter: false, subsUsed: 0 },
+    { name : "David Williams",starter: false, subsUsed: 0 }
   ],
 
   // Game status tracking
   status: {
-    reentries: { "Sarah": 0, "Mike": 0, "Lisa": 1, "Casey": 0, "Cameron": 0 }, // Lisa used re-entry
-    subsUsed: { "Bench1-Jack": 0, "Bench2-Kelly": 1 }, // Kelly used sub
-    flexInField: true,    // Cameron fielding at C
-    dpInField: false,     // Casey batting only (spot 7)
-    ops: []               // No OPs yet
+    reentries: {
+      "Sarah Johnson": 0,
+      "Mike Chen": 0,
+      "Lisa Martinez": 0,
+      "Emma Davis": 0,
+      "Jake Wilson": 0,
+      "Anna Rodriguez": 0,
+      "Casey Thompson": 0,    // DP
+      "Tom Anderson": 0,
+      "Zoe Parker": 0,
+      "Cameron Lee": 0        // Flex
+    },
+    subsUsed: {
+      "Jack Miller": 0,
+      "Kelly Brown": 0,
+      "Ryan White": 0
+    },
+    flexInField: true,      // Cameron Lee is fielding
+    dpInField: false,       // Casey Thompson is batting only
+    ops: [],                // No offensive-only players yet
+    currentInning: 1,
+    activePlayerCount: 10   // 9 regular + 1 Flex
   }
 };
-0
+
