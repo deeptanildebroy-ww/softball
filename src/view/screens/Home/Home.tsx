@@ -10,7 +10,7 @@ import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
-import { Modal } from 'react-native/types_generated/index'
+// import { Modal } from 'react-native/types_generated/index'
 import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
 
@@ -106,8 +106,8 @@ const Home = () => {
           showKebabIcon={true}
           showButton={false}
           showAvatar={true}
-          onEdit={() => {}}
-          onDelete={() => {}}
+          onEdit={() => { }}
+          onDelete={() => { }}
           // Add long press to the entire card for dragging
           onLongPress={drag}
           isActive={isActive}
@@ -134,11 +134,11 @@ const Home = () => {
           onRequestClose={() => setOpenEdit(false)}
           additionalStyles={{ maxHeight: "90%" }}
         >
-            <ModalHeader
-              title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
-            // onClose={() => setOpenEdit(false)}
-            />
-            {/* <WWView style={{ padding: 10, backgroundColor: "white" }}>
+          <ModalHeader
+            title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
+          // onClose={() => setOpenEdit(false)}
+          />
+          {/* <WWView style={{ padding: 10, backgroundColor: "white" }}>
               <FlatList
               data={listData}
               keyExtractor={(_, index) => index.toString()}
@@ -187,7 +187,7 @@ const Home = () => {
               />}
             />
             </WWView> */}
-          <GestureHandlerRootView style={{ height: '80%'}}>
+          <GestureHandlerRootView style={{ height: '80%' }}>
             <DraggableFlatList
               data={listData}
               keyExtractor={(item, index) => `${index + 1}`}
@@ -198,8 +198,8 @@ const Home = () => {
                 paddingHorizontal: 16,
                 paddingVertical: 8,
                 backgroundColor: '#fff',
-                borderBottomLeftRadius : 25,
-                borderBottomRightRadius : 25
+                borderBottomLeftRadius: 25,
+                borderBottomRightRadius: 25
               }}
             />
           </GestureHandlerRootView>
@@ -593,7 +593,7 @@ const Home = () => {
                   type='filled'
                   backgroundColor="#F5523C"
                   rightIcon={<LottieView style={{
-                    height: 30,
+                    height: 25,
                     width: 40
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => { setBenchSubstitutionFirst(false) }}
@@ -658,7 +658,7 @@ const Home = () => {
                       type='outline'
                       // backgroundColor="#F5523C"
                       rightIcon={<LottieView style={{
-                        height: 30,
+                        height: 25,
                         width: 40
                       }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                       onPress={() => { setBenchSubstitutionSecond(false) }}
@@ -676,7 +676,7 @@ const Home = () => {
                       type='filled'
                       backgroundColor="#F5523C"
                       rightIcon={<LottieView style={{
-                        height: 30,
+                        height: 25,
                         width: 40
                       }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                       onPress={() => { setBenchSubstitutionSecond(false) }}

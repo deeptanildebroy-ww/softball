@@ -6,10 +6,10 @@ import { ColorName } from "../../../model";
 export const LineUpStyles = createStyle(({ wp, hp, colors }) => ({
     container: {
         flex: 1,
-        zIndex:1
+        zIndex: 1
     },
-    lottieContainer:{
-        height: 30,
-    width: 40
+    lottieContainer: {
+        height: 25,
+        width: 40
     }
 }));

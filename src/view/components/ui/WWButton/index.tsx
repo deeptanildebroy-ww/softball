@@ -159,9 +159,9 @@ export const WWButton: React.FC<ButtonProps> = ({
         android_ripple={
           Platform.OS === 'android'
             ? {
-                color: rippleConfig?.color ?? 'rgba(255,255,255,0.15)',
-                borderless: rippleConfig?.borderless ?? false,
-              }
+              color: rippleConfig?.color ?? 'rgba(255,255,255,0.15)',
+              borderless: rippleConfig?.borderless ?? false,
+            }
             : undefined
         }
         onPressIn={animateIn}
@@ -239,9 +239,9 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     // backgroundColor: '#15AE99',
-    backgroundColor:'#7B7C7F',
+    backgroundColor: '#7B7C7F',
     // borderColor: '#15AE99',
-    borderColor:'#7B7C7F'
+    borderColor: '#7B7C7F'
   },
   dangerButton: {
     backgroundColor: '#D32F2F',
@@ -270,8 +270,8 @@ const styles = StyleSheet.create({
     // textAlign: 'center',
     fontFamily: Fonts.FontFamily.OSWALD.BOLD,
     fontWeight: '700',
-    flex:1,
-    textTransform:"uppercase",
+    flex: 1,
+    textTransform: "uppercase",
   },
   disabledText: {
     color: '#A0A0A0',

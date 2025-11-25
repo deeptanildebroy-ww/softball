@@ -6,34 +6,34 @@ import { ColorName } from "../../../model";
 export const welcomeStyles = createStyle(({ wp, hp, colors }) => ({
     container: {
         flex: 1,
-        zIndex:1
+        zIndex: 1
     },
-    itemContainer:{
+    itemContainer: {
         paddingLeft: "5%",
         paddingRight: "7%",
         paddingVertical: "2%",
-        justifyContent:'center',
+        justifyContent: 'center',
     },
-    headreText:{
+    headreText: {
         fontSize: FontSize.Size.extraLarge_1x,
         color: colors?.[ColorName.primaryIndigo100]
     },
-    bodyContainer:{
+    bodyContainer: {
         paddingRight: "15%",
     },
-    bodyText:{
+    bodyText: {
         fontSize: FontSize.Size.small_3x,
         color: colors?.[ColorName.grey4]
     },
-    bottomText:{
+    bottomText: {
         fontSize: FontSize.Size.small_4x,
         color: colors?.[ColorName.primaryIndigo100],
         fontFamily: FontFamily.OSWALD.MEDIUM,
-        textTransform:'uppercase',
-        textDecorationLine:'underline'
+        textTransform: 'uppercase',
+        textDecorationLine: 'underline'
     },
     lottieContainer: {
-    height: 30,
-    width: 40
+        height: 25,
+        width: 40
     }
 }));

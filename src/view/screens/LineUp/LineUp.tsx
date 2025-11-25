@@ -77,41 +77,27 @@ const CreateLineUp = () => {
                   <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
                     You haven’t added any members yet. Click below to add a new players to your Team.
                   </WWText>
-                  <WWBlankSpace height={30} />
-                  <WWView style={{
-                    backgroundColor: '#fff', width: '100%', height: '40%', borderRadius: 25, shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 8 },
-                    shadowOpacity: 0.09,
-                    shadowRadius: 20,
-                    elevation: 9,
-                  }}>
-                    <WWView style={{ paddingHorizontal: 18 }}>
-                      <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 18 }}>
-                        Line-up Name
-                      </WWText>
-                      <WWTextInput placeholder='Enter player name'
-                        value={formik.values.playerName}
-                        onChangeText={formik.handleChange('playerName')}
-                        onBlur={formik.handleBlur('playerName')}
-                        error={formik.touched.playerName ? formik.errors.playerName : undefined}
-                      />
-                      <WWBlankSpace height={5} />
-                      <WWButton
-                        type='outline'
-                        label="SAVE LINE UP"
-                        rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                        // onPress={()=>{}}
-                        onPress={() => formik.handleSubmit()}
-                      />
-                      <WWBlankSpace height={10} />
-                      <WWButton
-                        type='secondary'
-                        label="ADD PLAYER"
-                        rightIcon={<WWImage source={ImageName.add} height={30} width={30} />}
-                        onPress={() => sheetRef.current?.show()}
-                      />
-                    </WWView>
-                  </WWView>
+                  <WWTextInput placeholder='Enter player name'
+                    value={formik.values.playerName}
+                    onChangeText={formik.handleChange('playerName')}
+                    onBlur={formik.handleBlur('playerName')}
+                    error={formik.touched.playerName ? formik.errors.playerName : undefined}
+                  />
+                  <WWBlankSpace height={5} />
+                  <WWButton
+                    type='outline'
+                    label="SAVE LINE UP"
+                    rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                    // onPress={()=>{}}
+                    onPress={() => formik.handleSubmit()}
+                  />
+                  <WWBlankSpace height={10} />
+                  <WWButton
+                    type='secondary'
+                    label="ADD PLAYER"
+                    rightIcon={<WWImage source={ImageName.add} height={25} width={30} />}
+                    onPress={() => sheetRef.current?.show()}
+                  />
                 </WWView>
               </WWAnimatedView>
             </WWView>

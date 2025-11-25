@@ -12,7 +12,7 @@ import { Fonts } from '../../../../assets';
 interface WWTextProps extends TextProps {
     size?: number;
     weight?: 'normal' | 'bold' | '500' | '600' | '700' | '800' | '900';
-    family? : string | undefined
+    family?: string | undefined
     color?: string;
     align?: 'left' | 'center' | 'right' | 'justify';
     style?: StyleProp<TextStyle>;
