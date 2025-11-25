@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
@@ -71,6 +71,48 @@ const Home = () => {
 
   console.log(listData)
 
+  const [players, setPlayers] = useState<any>([
+    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
+    { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
+    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
+    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
+    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
+    { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
+    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
+    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
+    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
+    { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
+  ]);
+
+  const handleSwap = useCallback((fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+
+    setPlayers((prevPlayers: any[]) => {
+      const newPlayers = [...prevPlayers];
+
+      // Log before swap
+      console.log(`🔄 SWAPPING:`);
+      console.log(`   From [${fromIndex}]: ${newPlayers[fromIndex].title}`);
+      console.log(`   To [${toIndex}]: ${newPlayers[toIndex].title}`);
+
+      // Swap using temp variable (clearest method)
+      const temp = newPlayers[fromIndex];
+      newPlayers[fromIndex] = newPlayers[toIndex];
+      newPlayers[toIndex] = temp;
+
+      // Update positions
+      newPlayers[fromIndex].position = fromIndex + 1;
+      newPlayers[toIndex].position = toIndex + 1;
+
+      // Log after swap
+      console.log(`✅ RESULT:`);
+      console.log(`   [${fromIndex}]: ${newPlayers[fromIndex].title}`);
+      console.log(`   [${toIndex}]: ${newPlayers[toIndex].title}`);
+
+      return newPlayers;
+    });
+  }, []);
+
   const renderPlayers = () => {
     return <FlatList
       showsVerticalScrollIndicator={false}
@@ -94,27 +136,49 @@ const Home = () => {
     />
   }
 
+  console.log('>>>>>>>>>>>>>>>',players);
+
+
   const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
     return (
+      // <ScaleDecorator>
+      //   <GradientCard
+      //     title={item.title}
+      //     playingPosition={item.playingPosition}
+      //     originalPosition={item.originalPosition}
+      //     number={item.number}
+      //     variant={item.variant}
+      //     showKebabIcon={true}
+      //     showButton={false}
+      //     showAvatar={true}
+      //     onEdit={() => {}}
+      //     onDelete={() => {}}
+      //     // Add long press to the entire card for dragging
+      //     onLongPress={drag}
+      //     isActive={isActive}
+      //   />
+      // </ScaleDecorator>
       <ScaleDecorator>
         <GradientCard
           title={item.title}
-          playingPosition={item.playingPosition}
-          originalPosition={item.originalPosition}
-          number={item.number}
+          playingPosition={`Pos ${item.position}`}
+          originalPosition={`Pos ${item.position}`}
+          number={item.position}
           variant={item.variant}
           showKebabIcon={true}
           showButton={false}
           showAvatar={true}
-          onEdit={() => {}}
-          onDelete={() => {}}
-          // Add long press to the entire card for dragging
-          onLongPress={drag}
           isActive={isActive}
+          onLongPress={drag}
+          onEdit={() => console.log('Edit:', item.id)}
+          onDelete={() => console.log('Delete:', item.id)}
         />
       </ScaleDecorator>
     );
   };
+
+
+
 
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
@@ -187,19 +251,22 @@ const Home = () => {
               />}
             />
             </WWView> */}
-          <GestureHandlerRootView style={{ height: '80%'}}>
+          <GestureHandlerRootView style={{ height: '80%' }}>
             <DraggableFlatList
-              data={listData}
-              keyExtractor={(item, index) => `${index + 1}`}
+              data={players}
+              keyExtractor={(item) => item.id}  // ✅ FIXED: Use item.id
               renderItem={renderItem}
+              onDragEnd={({ from, to }) => handleSwap(from, to)}  // ✅ FIXED: Only from/to
               showsVerticalScrollIndicator={false}
-              onDragEnd={({ data }) => { console.log('saff') }}
+              activationDistance={120}
+              autoscrollThreshold={100}
+              autoscrollSpeed={200}
               contentContainerStyle={{
                 paddingHorizontal: 16,
                 paddingVertical: 8,
                 backgroundColor: '#fff',
-                borderBottomLeftRadius : 25,
-                borderBottomRightRadius : 25
+                borderBottomLeftRadius: 25,
+                borderBottomRightRadius: 25
               }}
             />
           </GestureHandlerRootView>
