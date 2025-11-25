@@ -5,9 +5,9 @@ import { NavigationContainers } from './src/navigation/NavigationContainers';
 
 function App(): React.JSX.Element {
   return (
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <NavigationContainers />
-      </GestureHandlerRootView>
+    <GestureHandlerRootView>
+      <NavigationContainers />
+    </GestureHandlerRootView>
   );
 }
 

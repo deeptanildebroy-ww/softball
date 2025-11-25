@@ -18,8 +18,8 @@ type HeaderProps = {
   onClickFilter?: () => void;
   filterBoxText?: string;
   isBack?: boolean;
-  selectedTabData? : string
-  onTabPress? : (tab : string) => void
+  selectedTabData?: string
+  onTabPress?: (tab: string) => void
 };
 
 const Header: React.FC<HeaderProps> = ({
@@ -28,7 +28,7 @@ const Header: React.FC<HeaderProps> = ({
   onClickFilter,
   filterBoxText = "Substitutions & line-up changes",
   isBack = false,
-  selectedTabData='activeLineUp',
+  selectedTabData = 'activeLineUp',
   onTabPress
 }) => {
   const styles = useStylesheet(headerStyles);
@@ -58,14 +58,15 @@ const Header: React.FC<HeaderProps> = ({
         angle={90}
         angleCenter={{ x: 0.5, y: 0.5 }}
         style={{
-          paddingTop: hp(7),
-          paddingBottom: hp(5),
+          // paddingTop: hp(7),
+          // paddingBottom: hp(5),
           justifyContent: "center",
           alignItems: 'center',
           borderBottomLeftRadius: 30,
           borderBottomRightRadius: 30
         }}
       >
+        <WWView style={{ height: hp(6) }} />
         {isHeaderPickShow && (
           <WWView style={{ position: 'absolute', right: '30%' }}>
             <IconComponent.HeaderPick />
@@ -184,6 +185,7 @@ const Header: React.FC<HeaderProps> = ({
           </WWView>
         )}
         <TabBar />
+        <WWView style={{ height: hp(4) }} />
       </LinearGradient>
 
       <WWView style={{ marginHorizontal: 30, top: -18 }}>

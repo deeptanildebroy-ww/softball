@@ -107,7 +107,7 @@ const CreateLineUp = () => {
                       <WWButton
                         type='secondary'
                         label="ADD PLAYER"
-                        rightIcon={<WWImage source={ImageName.add} height={30} width={30} />}
+                        rightIcon={<WWImage source={ImageName.add} height={25} width={30} />}
                         onPress={() => sheetRef.current?.show()}
                       />
                     </WWView>
