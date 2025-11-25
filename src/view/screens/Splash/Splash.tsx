@@ -7,11 +7,13 @@ import { StorageData } from '../../../constants';
 import { setUser } from '../../../store/redux/sliceStore/authSlice';
 import { WWImageBackground } from '../../components';
 import { ImageName } from '../../../assets';
+import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 
 const Splash = () => {
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
     const dispatch = useAppDispatch();
 
+    
     useEffect(() => {
         const timeout = setTimeout(async () => {
             navigationToScreen(Screens.Welcome);
