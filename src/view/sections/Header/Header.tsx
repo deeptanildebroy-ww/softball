@@ -95,7 +95,7 @@ const Header: React.FC<HeaderProps> = ({
             <WWView style={{ flex: 1, justifyContent: 'center', alignItems: "center" }}>
               <WWText
                 style={{
-                  fontSize: FontSize.Size.extraLarge_1x,
+                  fontSize: FontSize.Size.large_1x,
                   color: colors?.white,
                   fontFamily: FontFamily.OSWALD.SEMI_BOLD
                 }}
