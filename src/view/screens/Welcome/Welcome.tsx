@@ -11,6 +11,8 @@ import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
 import { FlatList } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 
 
 
@@ -24,6 +26,31 @@ const Welcome = () => {
   const [openEdit, setOpenEdit] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
+  const cardVariant = (index: number) => {
+    if (index + 1 === 7) {
+      return 'blue'
+    }
+    if (index + 1 === 10) {
+      return 'orange'
+    }
+    else {
+      return 'white'
+    }
+  }
+
+  const [players, setPlayers] = useState<any>([
+    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
+    { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
+    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
+    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
+    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
+    { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
+    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
+    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
+    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
+    { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
+    { id: '11', title: 'James Wilson', variant: 'blue', position: 11 },
+  ]);
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -43,67 +70,49 @@ const Welcome = () => {
     }
   ];
 
-  const startingPlayers = Array(9).fill({ type: 'starting' });
-  const flexPlayers = Array(3).fill({ type: 'flex' });
-  const benchPlayers = Array(3).fill({ type: 'bench' });
-
-  // const styles = useStylesheet()
-  const cardVariant = (index: number) => {
-    if (index + 1 === 7) {
-      return 'blue'
-    }
-    if (index + 1 === 10) {
-      return 'orange'
-    }
-    else {
-      return 'white'
-    }
-  }
-
-  const listData = [
-    { type: 'heading', title: 'Current Lineup' },
-    ...startingPlayers.map((_, i) => ({
-      type: 'player',
-      position: i + 1,
-      variant: i + 1 === 7 ? 'blue' : i + 1 === 10 ? 'orange' : 'white'
-    })),
-
-    { type: 'heading', title: 'Flex Players' },
-    ...flexPlayers.map((_, i) => ({
-      type: 'player',
-      position: 10 + i,
-      variant: 'white'
-    })),
-
-    { type: 'heading', title: 'Available Bench' },
-    ...benchPlayers.map((_) => ({
-      type: 'bench'
-    })),
-  ];
 
 
-  const renderPlayers = () => {
-    return <FlatList
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingBottom: 200
-      }}
-      data={Array(10).fill(1)}
-      renderItem={({ item, index }) =>
-        <>
-          {index + 1 === 10 && <LineHeading title='Flex Players' />}
-          <GradientCard
-            variant={cardVariant(index)}
-            showKebabIcon={true}
-            showNumber={true}
-            number={index + 1}
+  const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<any>) => {
+    const index = getIndex(); // This gets the current index from DraggableFlatList
 
-          />
-        </>
-      }
+    return (
+      <>
+        {/* Show "Flex Players" heading when index === 9 */}
+        {index === 9 && (
 
-    />
-  }
+          <LineHeading title='Flex Players' />
+
+        )}
+
+        {/* Show "Bench Players" heading when index === 10 */}
+        {index === 10 && (
+
+          <LineHeading title='Bench Players' />
+
+        )}
+
+        {/* Only the card is draggable */}
+        <ScaleDecorator>
+          <WWView>
+            <GradientCard
+              title={item.title}
+              playingPosition={`Pos ${item.position}`}
+              originalPosition={`Pos ${item.position}`}
+              number={item.position}
+              variant={item.variant}
+              showKebabIcon={true}
+              showButton={false}
+              showAvatar={true}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onLongPress={drag}
+              isActive={isActive}
+            />
+          </WWView>
+        </ScaleDecorator>
+      </>
+    );
+  };
 
 
 
@@ -197,10 +206,43 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag your player’s name to move their spot in the batting order, or to the bench.'
         />
-        <WWView style={{ padding: 10, backgroundColor: "white" }}>
-          {renderPlayers()}
+        <GestureHandlerRootView style={{ height: '80%' }}>
+          <DraggableFlatList
+            key={players.map((p: any) => p.id).join('-')}
+            data={players}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            onDragEnd={({ data, from, to }) => {
+              if (from === to) return;
+              // Get the original array before library's reorder
+              // We need to perform a SWAP, not a reorder
+              const newPlayers = [...players];
 
-        </WWView>
+              // Swap using temp variable
+              const temp = newPlayers[from];
+              newPlayers[from] = newPlayers[to];
+              newPlayers[to] = temp;
+
+              // Update positions
+              newPlayers[from] = { ...newPlayers[from], position: from + 1 };
+              newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+
+              setPlayers(newPlayers);
+            }}
+            extraData={players}
+            showsVerticalScrollIndicator={false}
+            activationDistance={120}
+            autoscrollThreshold={100}
+            autoscrollSpeed={200}
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              backgroundColor: '#fff',
+              borderBottomLeftRadius: 25,
+              borderBottomRightRadius: 25
+            }}
+          />
+        </GestureHandlerRootView>
 
       </WWModal>
     </PageBackground>
