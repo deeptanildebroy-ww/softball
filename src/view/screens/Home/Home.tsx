@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
@@ -84,7 +84,7 @@ const Home = () => {
     { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
   ]);
 
-  const handleSwap = useCallback((fromIndex: number, toIndex: number) => {
+  const handleSwap = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
 
     setPlayers((prevPlayers: any[]) => {
@@ -111,7 +111,7 @@ const Home = () => {
 
       return newPlayers;
     });
-  }, []);
+  };
 
   const renderPlayers = () => {
     return <FlatList
@@ -136,7 +136,7 @@ const Home = () => {
     />
   }
 
-  console.log('>>>>>>>>>>>>>>>',players);
+  console.log('>>>>>>>>>>>>>>>', players);
 
 
   const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
@@ -257,10 +257,28 @@ const Home = () => {
             </WWView> */}
           <GestureHandlerRootView style={{ height: '80%' }}>
             <DraggableFlatList
+              key={players.map((p: any) => p.id).join('-')}
               data={players}
-              keyExtractor={(item) => item.id}  // ✅ FIXED: Use item.id
+              keyExtractor={(item) => item.id}
               renderItem={renderItem}
-              onDragEnd={({ from, to }) => handleSwap(from, to)}  // ✅ FIXED: Only from/to
+              onDragEnd={({ data, from, to }) => {
+                if (from === to) return;
+                // Get the original array before library's reorder
+                // We need to perform a SWAP, not a reorder
+                const newPlayers = [...players];
+
+                // Swap using temp variable
+                const temp = newPlayers[from];
+                newPlayers[from] = newPlayers[to];
+                newPlayers[to] = temp;
+
+                // Update positions
+                newPlayers[from] = { ...newPlayers[from], position: from + 1 };
+                newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+
+                setPlayers(newPlayers);
+              }}
+              extraData={players}
               showsVerticalScrollIndicator={false}
               activationDistance={120}
               autoscrollThreshold={100}
