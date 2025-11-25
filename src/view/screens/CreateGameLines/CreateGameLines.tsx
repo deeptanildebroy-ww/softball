@@ -15,7 +15,7 @@ import LottieView from 'lottie-react-native';
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
 import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
-import AddPlayerSheet from '../../sections/AddPlayerSheet/AddPlayerSheet';
+import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 
 
 const PLAYERS = [

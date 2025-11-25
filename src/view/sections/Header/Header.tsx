@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { headerStyles } from './Style';
-import { WWPressable, WWText, WWView } from '../../components';
+import { WWAnimatedView, WWBlankSpace, WWButton, WWPressable, WWText, WWView } from '../../components';
 import { IconComponent, ImageName } from '../../../assets';
-import { hp, useStylesheet } from '../../../controller';
+import { hp, useStylesheet, wp } from '../../../controller';
 import { useColor } from '../../../model';
 import { useDimensions } from '../../../hooks';
 import LinearGradient from 'react-native-linear-gradient';
@@ -10,6 +10,7 @@ import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import { useNavigation } from '@react-navigation/native';
 import { Image } from 'react-native';
+import TabBar from '../../components/ui/WWTopBar';
 
 type HeaderProps = {
   title?: string;
@@ -17,6 +18,8 @@ type HeaderProps = {
   onClickFilter?: () => void;
   filterBoxText?: string;
   isBack?: boolean;
+  selectedTabData? : string
+  onTabPress? : (tab : string) => void
 };
 
 const Header: React.FC<HeaderProps> = ({
@@ -24,12 +27,28 @@ const Header: React.FC<HeaderProps> = ({
   isHeaderPickShow = false,
   onClickFilter,
   filterBoxText = "Substitutions & line-up changes",
-  isBack = false
+  isBack = false,
+  selectedTabData='activeLineUp',
+  onTabPress
 }) => {
   const styles = useStylesheet(headerStyles);
   const colors = useColor();
   const dimension = useDimensions();
   const navigation = useNavigation();
+
+  const [selectedTabDataLoc, setSelectedTabDataLoc] = useState(selectedTabData);
+
+  useEffect(() => {
+    setSelectedTabDataLoc(selectedTabData);
+  }, [selectedTabData]);
+
+  // for apply tab
+  const onApplyTab = (type: string) => {
+    setSelectedTabDataLoc(type);
+    if (onTabPress) {
+      onTabPress(type);
+    }
+  }
 
   return (
     <WWView style={styles.container}>
@@ -87,6 +106,44 @@ const Header: React.FC<HeaderProps> = ({
           {isBack && <WWView style={{ flex: 0.15 }} />}
         </WWView>
 
+        {onTabPress && (
+          <WWView
+            style={{
+              paddingVertical: 10,
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              paddingHorizontal: 10,
+              borderRadius: 20,
+              flexDirection: 'row',
+              marginHorizontal: '5%',
+              marginTop: 10
+            }}
+          >
+            <WWView style={{ flex: 1 }}>
+              <WWAnimatedView>
+                <WWButton
+                  label='ACTIVE LINE-UP'
+                  type={selectedTabDataLoc === 'activeLineUp' ? 'filled' : 'transparent'}
+                  style={selectedTabDataLoc === 'activeLineUp' ? { backgroundColor: '#ffffff', borderColor: "#ffffff" } : {}}
+                  labelStyle={{ color: selectedTabDataLoc === 'activeLineUp' ? '#5166EA' : '#FFFFFF', textAlign: 'center' }}
+                  onPress={() => onApplyTab('activeLineUp')}
+                />
+              </WWAnimatedView>
+            </WWView>
+            <WWBlankSpace width={wp(2)} />
+            <WWView style={{ flex: 1 }}>
+              <WWAnimatedView>
+                <WWButton
+                  label='HISTORY'
+                  type={selectedTabDataLoc === 'history' ? 'filled' : 'transparent'}
+                  style={selectedTabDataLoc === 'history' ? { backgroundColor: '#ffffff', borderColor: "#ffffff" } : {}}
+                  labelStyle={{ color: selectedTabDataLoc === 'history' ? '#5166EA' : '#FFFFFF', textAlign: 'center' }}
+                  onPress={() => onApplyTab('history')}
+                />
+              </WWAnimatedView>
+            </WWView>
+          </WWView>
+        )}
+
         {onClickFilter && (
           <WWView
             style={{
@@ -126,6 +183,7 @@ const Header: React.FC<HeaderProps> = ({
             </WWView>
           </WWView>
         )}
+        <TabBar />
       </LinearGradient>
 
       <WWView style={{ marginHorizontal: 30, top: -18 }}>
@@ -142,7 +200,7 @@ const Header: React.FC<HeaderProps> = ({
 export default Header;
 
 
-// usage 
+// usage
 
 {/* <Header
   title={"Create Line-Up"}

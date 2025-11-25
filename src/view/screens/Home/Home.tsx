@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
-import { ScrollView } from 'react-native-gesture-handler'
+import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
 import LottieView from 'lottie-react-native'
@@ -11,6 +11,8 @@ import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import { Modal } from 'react-native/types_generated/index'
+import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
+import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -92,6 +94,28 @@ const Home = () => {
     />
   }
 
+  const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
+    return (
+      <ScaleDecorator>
+        <GradientCard
+          title={item.title}
+          playingPosition={item.playingPosition}
+          originalPosition={item.originalPosition}
+          number={item.number}
+          variant={item.variant}
+          showKebabIcon={true}
+          showButton={false}
+          showAvatar={true}
+          onEdit={() => {}}
+          onDelete={() => {}}
+          // Add long press to the entire card for dragging
+          onLongPress={drag}
+          isActive={isActive}
+        />
+      </ScaleDecorator>
+    );
+  };
+
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
       <Header
@@ -110,12 +134,12 @@ const Home = () => {
           onRequestClose={() => setOpenEdit(false)}
           additionalStyles={{ maxHeight: "90%" }}
         >
-          <ModalHeader
-            title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
-          // onClose={() => setOpenEdit(false)}
-          />
-          <WWView style={{ padding: 10, backgroundColor: "white" }}>
-            <FlatList
+            <ModalHeader
+              title="Hold and drag your player’s name to move their spot in the batting order, or to the bench."
+            // onClose={() => setOpenEdit(false)}
+            />
+            {/* <WWView style={{ padding: 10, backgroundColor: "white" }}>
+              <FlatList
               data={listData}
               keyExtractor={(_, index) => index.toString()}
               showsVerticalScrollIndicator={false}
@@ -162,9 +186,23 @@ const Home = () => {
                 onPress={() => { setOpenEdit(false) }}
               />}
             />
-
-          </WWView>
-
+            </WWView> */}
+          <GestureHandlerRootView style={{ height: '80%'}}>
+            <DraggableFlatList
+              data={listData}
+              keyExtractor={(item, index) => `${index + 1}`}
+              renderItem={renderItem}
+              showsVerticalScrollIndicator={false}
+              onDragEnd={({ data }) => { console.log('saff') }}
+              contentContainerStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                backgroundColor: '#fff',
+                borderBottomLeftRadius : 25,
+                borderBottomRightRadius : 25
+              }}
+            />
+          </GestureHandlerRootView>
         </WWModal>
 
 

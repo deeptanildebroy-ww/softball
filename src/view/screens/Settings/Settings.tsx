@@ -17,8 +17,8 @@ const settingsData = [
   {
     id: '3',
     text: 'View Strategy Videos',
-    // screen: 'SettingsScreen' 
-    screen: Screens.TestScreen  // This is for testing purpose
+    screen: 'SettingsScreen' 
+    // screen: Screens.TestScreen  // This is for testing purpose
   },
 ];
 

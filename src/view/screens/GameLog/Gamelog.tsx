@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Header } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWScrollView, WWText, WWView } from '../../components';
@@ -8,6 +8,7 @@ import { ColorName, useColor } from '../../../model';
 import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import LogCard, { GameLogItem } from '../../sections/LogCard/LogCard';  // import your extracted component
+import TabBar  from '../../components/ui/WWTopBar';
 
 const gameLogs: GameLogItem[] = [
   {
@@ -45,25 +46,26 @@ const gameLogs: GameLogItem[] = [
 const Gamelog = () => {
   const styles = useStylesheet(GamelogStyles);
   const color = useColor();
-
+  const [tab,setTab] = useState('activeLineUp')
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
-      <Header title="Game Log" isHeaderPickShow={true}/>
+      <Header title="Game Log" isHeaderPickShow={true} onTabPress={(tab) => {setTab(tab)}}/>
       <WWView style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
           <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} >
-            View Game Log
+            {tab === 'activeLineUp' ? `View Game Log` : `View History`}
           </WWText>
           <WWBlankSpace height={10} />
           <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_4x} family={FontFamily.INTER.REGULAR} >
             Track every change you’ve made
           </WWText>
-
           <WWScrollView style={styles.logsContainer} showIndicator={false}>
             {gameLogs.map((item, index) => (
               <LogCard key={index} item={item} index={index} />
             ))}
           </WWScrollView>
+
+
 
         </WWAnimatedView>
       </WWView>

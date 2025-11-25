@@ -76,3 +76,6 @@ yarn-error.log
 test.ts
 .vscode/
 *.bundle
+
+
+.scripts/*
