@@ -8,6 +8,7 @@ import { ColorName, useColor } from '../../../model';
 import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import LogCard, { GameLogItem } from '../../sections/LogCard/LogCard';  // import your extracted component
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const gameLogs: GameLogItem[] = [
   {
@@ -45,6 +46,7 @@ const gameLogs: GameLogItem[] = [
 const Gamelog = () => {
   const styles = useStylesheet(GamelogStyles);
   const color = useColor();
+  const insets = useSafeAreaInsets();
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
       <Header
@@ -59,7 +61,7 @@ const Gamelog = () => {
           <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_4x} family={FontFamily.INTER.REGULAR} >
             Track every change you’ve made
           </WWText>
-          <WWScrollView style={styles.logsContainer} showIndicator={false}>
+          <WWScrollView style={[styles.logsContainer, { marginBottom: insets.bottom }]} showIndicator={false}>
             {gameLogs.map((item, index) => (
               <LogCard key={index} item={item} index={index} />
             ))}
