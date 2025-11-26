@@ -1,15 +1,29 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useRef, useImperativeHandle } from "react";
 import ModalHeader from "../../sections/ModalHeader/ModalHeader";
 import { ImageName } from "../../../assets";
 import {
     WWBlankSpace, WWButton, WWImage,
-    WWSingleSelectDropdown, WWText, WWTextInput, WWView
+    WWSingleSelectDropdown, WWText, WWTextInput, WWView,
+    WWActionSheetRef
 } from "../../components";
 import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
-const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
+interface AddPlayerSheetProps {
+    dropdownItems: { label: string; value: string }[];
+    onSubmit?: (values: { playerName: string; fieldingPosition: string }) => void;
+}
+
+const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit }, ref) => {
+    const internalRef = useRef<WWActionSheetRef>(null);
+
+    useImperativeHandle(ref, () => ({
+        show: () => internalRef.current?.show(),
+        hide: () => internalRef.current?.hide(),
+        setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
+    }));
+
     const formik = useFormik({
         initialValues: {
             playerName: '',
@@ -25,15 +39,15 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
             console.log("Player data submitted:", values);
             onSubmit?.(values);
             formik.resetForm();
-            (sheetRef as any)?.current?.hide();
+            internalRef.current?.hide();
         }
     });
 
     return (
-        <WWActionSheet ref={sheetRef}>
+        <WWActionSheet ref={internalRef}>
             <ModalHeader
                 title="Add Player"
-                onClose={() => sheetRef?.current?.hide()}
+                onClose={() => internalRef.current?.hide()}
             />
 
             <WWView style={{ padding: 16 }}>

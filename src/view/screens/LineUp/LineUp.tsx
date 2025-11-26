@@ -40,6 +40,9 @@ const CreateLineUp = () => {
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
 
+  // State to store players added from AddPlayerSheet
+  const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
+
   const formik = useFormik({
     initialValues: {
       lineupName: '',
@@ -128,7 +131,10 @@ const CreateLineUp = () => {
             <AddPlayerSheet
               ref={sheetRef}
               dropdownItems={dropdownItems}
-              onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
+              onSubmit={(playerData) => {
+                setPlayers(prev => [...prev, playerData]);
+                navigation.navigate(Screens.CreateGameLinesUp);
+              }}
             />
           </ScrollView>
         </KeyboardAvoidingView>
