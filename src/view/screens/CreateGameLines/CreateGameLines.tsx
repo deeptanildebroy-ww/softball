@@ -16,6 +16,8 @@ import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionShe
 import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+import { dropdownItems } from '../LineUp/LineUp';
 
 
 const PLAYERS = [
@@ -85,15 +87,7 @@ const PLAYERS = [
     },
 ];
 
-const dropdownItems = [
-    { label: "A", value: "item1" },
-    { label: "B", value: "item2" },
-    { label: "H", value: "item3" },
-    { label: "GHH", value: "item4" },
-    { label: "Item 5", value: "item5" },
-    { label: "Item 6", value: "item6" },
 
-]
 
 export default function CreateGameLines() {
     const styles = useStylesheet(CreateGameLinesUpStyles);
@@ -102,6 +96,7 @@ export default function CreateGameLines() {
     const sheetRef = useRef<WWActionSheetRef>(null);
     const [preGamePlateModal, setPreGamePlateModal] = useState(false);
     const [noRFModal, setNoRFModal] = useState(false);
+    const { gameState, addPlayer, updatePlayer, deletePlayer } = useSoftballRulesEngine()
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -115,25 +110,35 @@ export default function CreateGameLines() {
 
     const renderCard = ({ item }: { item: typeof PLAYERS[0] }) => (
         <GradientCard
-            title={item.title}
-            playingPosition={item.playingPosition}
-            originalPosition={item.originalPosition}
+            item={item}
+            title={item.player}
+            playingPosition={`Playing: ${item.position}`}
+            originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
-            number={item.number}
-            variant={item.variant}
+            number={item.battingOrder}
+            variant={item.type == "FLEX" ? "orange" : item.type == "DP" ? "blue" : item.type == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             onKebabPress={() => handleKebabPress(item.id)}
             showButton={false}
             buttonText="Edit"
             buttonVariant="white"
             onButtonPress={() => handleButtonPress(item.id)}
+            onDelete={(id) => {
+                console.log(id);
+                
+                deletePlayer(id)}}
+            onEdit={() => {}}
         />
     );
+
+
+    console.log(gameState, "======");
+
 
     return (
         <>
             <WWView style={{ flex: 1, backgroundColor: "white" }}>
-                <Header title={"Create Line-up"} />
+                <Header title={gameState?.name} />
                 <WWView safeArea={{ bottom: true }} style={styles.container}>
                     <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                         <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
@@ -145,7 +150,7 @@ export default function CreateGameLines() {
                         </WWText>
 
                         <FlatList
-                            data={PLAYERS}
+                            data={gameState.lineup}
                             renderItem={renderCard}
                             keyExtractor={(item) => item.id}
                             showsVerticalScrollIndicator={false}
@@ -180,7 +185,7 @@ export default function CreateGameLines() {
                 <AddPlayerSheet
                     ref={sheetRef}
                     dropdownItems={dropdownItems}
-                    onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
+                    onSubmit={(playerData) => { addPlayer(playerData) }}
                 />
             </WWView>
 

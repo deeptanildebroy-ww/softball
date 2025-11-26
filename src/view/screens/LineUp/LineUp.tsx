@@ -19,8 +19,9 @@ import * as Yup from 'yup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 
-const dropdownItems = [
+export const dropdownItems = [
   { label: "1B", value: "1B" },
   { label: "2B", value: "2B" },
   { label: "SS", value: "SS" },
@@ -30,7 +31,9 @@ const dropdownItems = [
   { label: "LF", value: "LF" },
   { label: "CF", value: "CF" },
   { label: "RF", value: "RF" },
-
+  { label: "DP", value: "DP" },
+  { label: "FLEX", value: "FLEX" },
+  { label: "BENCH", value: "BENCH" },
 
 ]
 const CreateLineUp = () => {
@@ -39,6 +42,7 @@ const CreateLineUp = () => {
   const behavior = useBehavior();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
+  const { updateLineupName, gameState, addPlayer } = useSoftballRulesEngine()
 
   // State to store players added from AddPlayerSheet
   const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
@@ -56,6 +60,17 @@ const CreateLineUp = () => {
     }
   });
   const isAddPlayerEnabled = formik.values.lineupName.trim().length > 0;
+
+
+  const handleSubmit = () => {
+    setTimeout(() => {
+      updateLineupName(formik.values.lineupName);
+      addPlayer(players[0])
+      navigation.replace(Screens.CreateGameLinesUp)
+    }, 500)
+  }
+
+
 
   return (
     <>
@@ -133,7 +148,7 @@ const CreateLineUp = () => {
               dropdownItems={dropdownItems}
               onSubmit={(playerData) => {
                 setPlayers(prev => [...prev, playerData]);
-                navigation.navigate(Screens.CreateGameLinesUp);
+                handleSubmit();
               }}
             />
           </ScrollView>

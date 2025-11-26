@@ -26,12 +26,12 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
     const formik = useFormik({
         initialValues: {
-            playerName: '',
-            fieldingPosition: '',
+            player: '',
+            position: '',
         },
         validationSchema: Yup.object().shape({
-            playerName: Yup.string().required('**Player name is required'),
-            fieldingPosition: Yup.string().required('**Fielding position is required'),
+            player: Yup.string().required('**Player name is required'),
+            position: Yup.string().required('**Fielding position is required'),
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
@@ -55,10 +55,10 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                     <WWText>Player Name</WWText>
                     <WWTextInput
                         placeholder="Type Player Name"
-                        value={formik.values.playerName}
-                        onChangeText={formik.handleChange('playerName')}
-                        onBlur={formik.handleBlur('playerName')}
-                        error={formik.touched.playerName ? formik.errors.playerName : undefined}
+                        value={formik.values.player}
+                        onChangeText={formik.handleChange('player')}
+                        onBlur={formik.handleBlur('player')}
+                        error={formik.touched.player ? formik.errors.player : undefined}
                     />
                 </WWView>
 
@@ -70,14 +70,14 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                         placeholder="Select Fielding Position"
                         items={dropdownItems}
                         containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
-                        selectedValue={formik.values.fieldingPosition}
+                        selectedValue={formik.values.position}
                         onSelect={value => {
-                            formik.setFieldValue('fieldingPosition', value.label);
+                            formik.setFieldValue('position', value.label);
                         }}
                     />
-                    {formik.touched.fieldingPosition && formik.errors.fieldingPosition && (
+                    {formik.touched.position && formik.errors.position && (
                         <WWText style={{ color: 'red', fontSize: 9 }}>
-                            {formik.errors.fieldingPosition}
+                            {formik.errors.position}
                         </WWText>
                     )}
                 </WWView>

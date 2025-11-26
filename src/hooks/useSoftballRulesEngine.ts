@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Alert } from 'react-native';
 import { StorageController } from '../store/mmkv/StorageController'; // Your provided file
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
+import { generateUUID } from '../utils/uuid';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
@@ -10,7 +11,6 @@ import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 export interface Player {
   id: string;
   player: string;       // Name
-  number?: string;      // Jersey Number
 
   // Status
   starter: boolean;     // Is in the starting 10?
@@ -22,11 +22,11 @@ export interface Player {
 
   // Positions
   battingOrder: number; // 1-10
-  position: string | null; // Current field position (P, C, 1B...)
+  position: string; // Current field position (P, C, 1B...)
   originalPosition: string; // Saved for reference
 
   // Roles
-  type: 'regular' | 'DP' | 'FLEX' | 'OP' | 'FLEX_BAT' | 'DP_FIELD';
+  type: 'regular' | 'DP' | 'FLEX' | 'OP' | 'FLEX_BAT' | 'DP_FIELD' | 'BENCH';
   originalType: 'regular' | 'DP' | 'FLEX';
 
   // Stat Tracking
@@ -54,8 +54,8 @@ export interface SoftballLineup {
 }
 
 const INITIAL_STATE: SoftballLineup = {
-  id: 'game_1',
-  name: 'New Game',
+  id: generateUUID(),
+  name: '',
   lineup: [],
   fieldPositions: {},
   status: {
@@ -403,6 +403,9 @@ export const useSoftballRulesEngine = () => {
   const saveGame = (newState: SoftballLineup) => {
     setGameState(newState);
     StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, newState);
+
+    console.log("==============", newState);
+
   };
 
   // --- HELPER: Toast/Alert ---
@@ -413,6 +416,23 @@ export const useSoftballRulesEngine = () => {
   // ==========================================
   // 3. CORE FUNCTIONS
   // ==========================================
+
+
+  /**
+ * UPDATE LINEUP NAME
+ * - Updates only the name of the lineup/game.
+ * - Persists immediately to MMKV.
+ */
+  const updateLineupName = useCallback((newName: string) => {
+    saveGame({
+      ...gameState,
+      name: newName
+    });
+
+    console.log(newName);
+
+  }, [gameState]);
+
 
   /**
    * ADD PLAYER
@@ -430,10 +450,14 @@ export const useSoftballRulesEngine = () => {
       ...newPlayer,
       starter: isStarter,
       isBenched: !isStarter,
-      fielding: isStarter ? newPlayer.fielding : false,
-      batting: isStarter ? newPlayer.batting : false,
-      position: isStarter ? newPlayer.position : null,
-      reentriesUsed: 0
+      fielding: false,
+      batting: true,
+      battingOrder: currentCount + 1,
+      position: newPlayer.position,
+      originalPosition: newPlayer.position,
+      reentriesUsed: 0,
+      type: newPlayer.position == "DP" ? "DP" : !isStarter ? "BENCH" : currentCount + 1 == 10 ? "FLEX" : 'regular',
+      originalType: 'regular'
     };
 
     // 3. Validation: Role Constraints (Only for Starters)
@@ -896,13 +920,15 @@ export const useSoftballRulesEngine = () => {
 
   return {
     gameState,
+    updateLineupName,
     addPlayer,
     updatePlayer,
     deletePlayer,
     substitutePlayer,
     dpTakesField,
     flexBats,
-    resetGame
+    resetGame,
+    validateFullLineup
   };
 };
 
