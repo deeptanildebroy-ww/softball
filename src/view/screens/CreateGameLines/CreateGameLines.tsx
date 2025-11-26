@@ -124,8 +124,6 @@ export default function CreateGameLines() {
             buttonVariant="white"
             onButtonPress={() => handleButtonPress(item.id)}
             onDelete={(id) => {
-                console.log(id);
-                
                 deletePlayer(id)}}
             onEdit={() => {}}
         />

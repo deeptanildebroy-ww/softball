@@ -404,8 +404,6 @@ export const useSoftballRulesEngine = () => {
     setGameState(newState);
     StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, newState);
 
-    console.log("==============", newState);
-
   };
 
   // --- HELPER: Toast/Alert ---
@@ -448,6 +446,7 @@ export const useSoftballRulesEngine = () => {
     // 2. Configure Player Object
     const playerToAdd: Player = {
       ...newPlayer,
+      id: generateUUID(),
       starter: isStarter,
       isBenched: !isStarter,
       fielding: false,
@@ -476,7 +475,7 @@ export const useSoftballRulesEngine = () => {
     }
 
     // 4. Validation: Position Uniqueness (Only for Active Fielders)
-    if (playerToAdd.starter && playerToAdd.fielding && playerToAdd.position) {
+    if (playerToAdd.starter && playerToAdd.position) {
       const validPositions = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
 
       if (!validPositions.includes(playerToAdd.position)) {

@@ -46,8 +46,6 @@ const CreateLineUp = () => {
   const sheetRef = useRef<WWActionSheetRef>(null);
   const { updateLineupName, gameState, addPlayer } = useSoftballRulesEngine()
 
-  // State to store players added from AddPlayerSheet
-  const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
 
   const formik = useFormik({
     initialValues: {
@@ -64,13 +62,12 @@ const CreateLineUp = () => {
   const isAddPlayerEnabled = formik.values.lineupName.trim().length > 0;
 
 
-  const handleSubmit = () => {
-    setTimeout(() => {
-      updateLineupName(formik.values.lineupName);
-      addPlayer(players[0])
-      navigation.replace(Screens.CreateGameLinesUp)
-    }, 500)
+  const handleSubmit = (data) => {
+    updateLineupName(formik.values.lineupName);
+    addPlayer(data)
+    navigation.replace(Screens.CreateGameLinesUp)
   }
+
 
 
 
@@ -149,8 +146,7 @@ const CreateLineUp = () => {
               ref={sheetRef}
               dropdownItems={dropdownItems}
               onSubmit={(playerData) => {
-                setPlayers(prev => [...prev, playerData]);
-                handleSubmit();
+                handleSubmit(playerData);
               }}
             />
           </ScrollView>

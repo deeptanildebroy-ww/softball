@@ -527,6 +527,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
         // if (isActive) return;  // Disable during drag
         // setIsMenuVisible(false);
         onEdit?.(item.id);
+        // onEdit?.()
     }, [onEdit, isActive]);
 
     const handleDelete = useCallback(() => {
