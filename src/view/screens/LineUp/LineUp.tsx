@@ -21,12 +21,16 @@ import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
 
 const dropdownItems = [
-  { label: "A", value: "item1" },
-  { label: "B", value: "item2" },
-  { label: "H", value: "item3" },
-  { label: "GHH", value: "item4" },
-  { label: "Item 5", value: "item5" },
-  { label: "Item 6", value: "item6" },
+  { label: "1B", value: "1B" },
+  { label: "2B", value: "2B" },
+  { label: "SS", value: "SS" },
+  { label: "C", value: "C" },
+  { label: "P", value: "P" },
+  { label: "3B", value: "3B" },
+  { label: "LF", value: "LF" },
+  { label: "CF", value: "CF" },
+  { label: "RF", value: "RF" },
+
 
 ]
 const CreateLineUp = () => {
@@ -34,22 +38,24 @@ const CreateLineUp = () => {
   const color = useColor();
   const behavior = useBehavior();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
-  const [name, setname] = useState('')
   const sheetRef = useRef<WWActionSheetRef>(null);
+
+  // State to store players added from AddPlayerSheet
+  const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
 
   const formik = useFormik({
     initialValues: {
-      playerName: '',
+      lineupName: '',
     },
     validationSchema: Yup.object().shape({
-      playerName: Yup.string().required('**Player name is required'),
+      lineupName: Yup.string().required('**Line-up name is required'),
     }),
     onSubmit(values) {
       console.log(values)
       navigation.navigate(Screens.CreateGameLinesUp)
     }
   });
-
+  const isAddPlayerEnabled = formik.values.lineupName.trim().length > 0;
 
   return (
     <>
@@ -79,7 +85,12 @@ const CreateLineUp = () => {
                   </WWText>
                   <WWBlankSpace height={30} />
                   <WWView style={{
-                    backgroundColor: '#fff', width: '100%', height: '40%', borderRadius: 25, shadowColor: '#000',
+                    backgroundColor: '#fff',
+                    width: '100%',
+                    height: '37%',
+                    // height: '40%',
+                    borderRadius: 25,
+                    shadowColor: '#000',
                     shadowOffset: { width: 0, height: 8 },
                     shadowOpacity: 0.09,
                     shadowRadius: 20,
@@ -89,26 +100,28 @@ const CreateLineUp = () => {
                       <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 18 }}>
                         Line-up Name
                       </WWText>
-                      <WWTextInput placeholder='Enter player name'
-                        value={formik.values.playerName}
-                        onChangeText={formik.handleChange('playerName')}
-                        onBlur={formik.handleBlur('playerName')}
-                        error={formik.touched.playerName ? formik.errors.playerName : undefined}
+                      <WWTextInput placeholder='Enter lineup name'
+                        value={formik.values.lineupName}
+                        onChangeText={formik.handleChange('lineupName')}
+                        onBlur={formik.handleBlur('lineupName')}
+                        error={formik.touched.lineupName ? formik.errors.lineupName : undefined}
                       />
-                      <WWBlankSpace height={5} />
+                      {/* <WWBlankSpace height={5} />
                       <WWButton
                         type='outline'
                         label="SAVE LINE UP"
                         rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
                         // onPress={()=>{}}
                         onPress={() => formik.handleSubmit()}
-                      />
+                      /> */}
                       <WWBlankSpace height={10} />
                       <WWButton
                         type='secondary'
                         label="ADD PLAYER"
                         rightIcon={<WWImage source={ImageName.add} height={25} width={30} />}
                         onPress={() => sheetRef.current?.show()}
+                        disabled={!isAddPlayerEnabled}
+                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5 }}
                       />
                     </WWView>
                   </WWView>
@@ -118,7 +131,10 @@ const CreateLineUp = () => {
             <AddPlayerSheet
               ref={sheetRef}
               dropdownItems={dropdownItems}
-              onSubmit={() => { navigation.navigate(Screens.CreateGameLinesUp) }}
+              onSubmit={(playerData) => {
+                setPlayers(prev => [...prev, playerData]);
+                navigation.navigate(Screens.CreateGameLinesUp);
+              }}
             />
           </ScrollView>
         </KeyboardAvoidingView>

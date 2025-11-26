@@ -1,40 +1,53 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useRef, useImperativeHandle } from "react";
 import ModalHeader from "../../sections/ModalHeader/ModalHeader";
 import { ImageName } from "../../../assets";
 import {
     WWBlankSpace, WWButton, WWImage,
-    WWSingleSelectDropdown, WWText, WWTextInput, WWView
+    WWSingleSelectDropdown, WWText, WWTextInput, WWView,
+    WWActionSheetRef
 } from "../../components";
 import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
-const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
+interface AddPlayerSheetProps {
+    dropdownItems: { label: string; value: string }[];
+    onSubmit?: (values: { playerName: string; fieldingPosition: string }) => void;
+}
+
+const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit }, ref) => {
+    const internalRef = useRef<WWActionSheetRef>(null);
+
+    useImperativeHandle(ref, () => ({
+        show: () => internalRef.current?.show(),
+        hide: () => internalRef.current?.hide(),
+        setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
+    }));
+
     const formik = useFormik({
         initialValues: {
             playerName: '',
             fieldingPosition: '',
-            originalPosition: '',
         },
         validationSchema: Yup.object().shape({
             playerName: Yup.string().required('**Player name is required'),
             fieldingPosition: Yup.string().required('**Fielding position is required'),
-            originalPosition: Yup.string().required('**Original position is required'),
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
             console.log("Formik touched:", formik.touched);
-            console.log(values);
-            onSubmit?.();
-            sheetRef?.current?.hide();
+            console.log("Player data submitted:", values);
+            onSubmit?.(values);
+            formik.resetForm();
+            internalRef.current?.hide();
         }
     });
 
     return (
-        <WWActionSheet ref={sheetRef}>
+        <WWActionSheet ref={internalRef}>
             <ModalHeader
                 title="Add Player"
-                onClose={() => sheetRef?.current?.hide()}
+                onClose={() => internalRef.current?.hide()}
             />
 
             <WWView style={{ padding: 16 }}>
@@ -71,7 +84,7 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
 
                 <WWBlankSpace height={10} />
 
-                <WWView>
+                {/* <WWView>
                     <WWText>Original Position</WWText>
                     <WWSingleSelectDropdown
                         placeholder="Select Original Position"
@@ -87,9 +100,9 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
                             {formik.errors.originalPosition}
                         </WWText>
                     )}
-                </WWView>
+                </WWView> */}
 
-                <WWBlankSpace height={25} />
+                <WWBlankSpace height={10} />
 
                 <WWButton
                     type="filled"
