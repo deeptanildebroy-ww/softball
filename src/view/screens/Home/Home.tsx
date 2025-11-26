@@ -10,6 +10,7 @@ import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // import { Modal } from 'react-native/types_generated/index'
 import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
@@ -43,6 +44,7 @@ const Home = () => {
   const [showDpTaIkeField, setShowDpTakeField] = useState(false)
   const benchPlayer = true
   const editModalref = useRef<CustomModalRef>(null)
+  const insets = useSafeAreaInsets();
 
   const startingPlayers = Array(9).fill({ type: 'starting' });
   const flexPlayers = Array(3).fill({ type: 'flex' });
@@ -732,47 +734,47 @@ const Home = () => {
               }}
               keyExtractor={(_, index) => index.toString()}
 
-              // ListFooterComponent={() => {
-              //   return <WWView style={{
-              //     // flex: 1,
-              //     flexDirection: "row",
-              //     marginTop: 20,
+            // ListFooterComponent={() => {
+            //   return <WWView style={{
+            //     // flex: 1,
+            //     flexDirection: "row",
+            //     marginTop: 20,
 
-              //   }}>
-              //     <WWView style={{
-              //       flex: 1
-              //     }}>
-              //       <WWButton
-              //         label='Back'
-              //         type='outline'
-              //         // backgroundColor="#F5523C"
-              //         rightIcon={<LottieView style={{
-              //           height: 25,
-              //           width: 40
-              //         }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-              //         onPress={() => { setBenchSubstitutionSecond(false) }}
-              //       />
+            //   }}>
+            //     <WWView style={{
+            //       flex: 1
+            //     }}>
+            //       <WWButton
+            //         label='Back'
+            //         type='outline'
+            //         // backgroundColor="#F5523C"
+            //         rightIcon={<LottieView style={{
+            //           height: 25,
+            //           width: 40
+            //         }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+            //         onPress={() => { setBenchSubstitutionSecond(false) }}
+            //       />
 
 
-              //     </WWView>
-              //     <WWBlankSpace width={wp(2)} />
-              //     <WWView style={{
-              //       flex: 1
-              //     }}>
+            //     </WWView>
+            //     <WWBlankSpace width={wp(2)} />
+            //     <WWView style={{
+            //       flex: 1
+            //     }}>
 
-              //       <WWButton
-              //         label='Cancel'
-              //         type='filled'
-              //         backgroundColor="#F5523C"
-              //         rightIcon={<LottieView style={{
-              //           height: 25,
-              //           width: 40
-              //         }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              //         onPress={() => { setBenchSubstitutionSecond(false) }}
-              //       />
-              //     </WWView>
-              //   </WWView>
-              // }}
+            //       <WWButton
+            //         label='Cancel'
+            //         type='filled'
+            //         backgroundColor="#F5523C"
+            //         rightIcon={<LottieView style={{
+            //           height: 25,
+            //           width: 40
+            //         }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+            //         onPress={() => { setBenchSubstitutionSecond(false) }}
+            //       />
+            //     </WWView>
+            //   </WWView>
+            // }}
             />
           </WWView>
 
@@ -782,7 +784,7 @@ const Home = () => {
 
 
           <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
-          <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1 }}>
+          <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom }}>
 
             <WWEditButton onPress={() => { setOpenEdit(true) }} />
           </WWView>

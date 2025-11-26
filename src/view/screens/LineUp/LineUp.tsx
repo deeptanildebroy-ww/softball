@@ -52,9 +52,12 @@ const CreateLineUp = () => {
     addPlayer(data, formik.values.lineupName)
     navigation.replace(Screens.CreateGameLinesUp)
 
+<<<<<<< HEAD
   }
 
 
+=======
+>>>>>>> 2cf4ec800652b473325cd489b0b37417395dc703
   return (
     <>
       <PageBackground ballImage={false}>
@@ -85,8 +88,7 @@ const CreateLineUp = () => {
                   <WWView style={{
                     backgroundColor: '#fff',
                     width: '100%',
-                    height: isKeyboardVisible ? '37%' : '27%',
-                    // height: '40%',
+                    paddingBottom: 20,
                     borderRadius: 25,
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 8 },

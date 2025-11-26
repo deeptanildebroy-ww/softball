@@ -1,5 +1,4 @@
 import {
-  Image,
   View,
   Text,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColor } from '../model';
 import { wp, hp } from '../controller';
 import { Screens } from '../types';
@@ -23,12 +23,17 @@ const Bottom = createBottomTabNavigator();
 // Custom TabBar component
 const CustomTabBar = ({ state, descriptors, navigation }: any) => {
   const Colors = useColor();
+  const insets = useSafeAreaInsets();
 
   return (
     <View
       style={[
         styles.tabBar,
-        { backgroundColor: '#FFFFFF', height: hp(8) },
+        {
+          // backgroundColor: '#FFFFFF', 
+          height: hp(8),
+          paddingBottom: insets.bottom + hp(3.5)
+        },
       ]}>
       {state.routes.map((route: any, index: number) => {
         const { options } = descriptors[route.key];
@@ -38,13 +43,13 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
         const icons: any = {
           [Screens.Home]: isFocused
             ? <HomeIcon stroke={'#DE8FFF'} fill={'#DE8FFF'} />
-            : <HomeIcon stroke={'#8B8B8B'}  />,
+            : <HomeIcon stroke={'#8B8B8B'} />,
           [Screens.Gamelog]: isFocused
             ? <GameLogIcon stroke={'#DE8FFF'} fill={'#DE8FFF'} />
             : <GameLogIcon stroke={'#8B8B8B'} />,
           [Screens.Settings]: isFocused
             ? <SettingIcon stroke={'#DE8FFF'} fill={'#DE8FFF'} />
-            : <SettingIcon stroke={'#8B8B8B'}  />,
+            : <SettingIcon stroke={'#8B8B8B'} />,
         };
 
         const source = icons[route.name];
@@ -65,6 +70,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
           <TouchableOpacity
             key={route.key}
             onPress={onPress}
+            activeOpacity={1}
             style={styles.tabItem}>
             {/* Indicator above the icon */}
             <View style={styles.indicatorContainer}>
@@ -93,20 +99,17 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     width: '100%',
-    paddingBottom: 11,
-
+    // paddingBottom: 11,
     // borderTopWidth: 1,
     elevation: 0,
     justifyContent: 'space-around',
     alignItems: 'center',
-    // height: '2100%',
-    // backgroundColor: 'red',
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    // backgroundColor: 'red',
+    backgroundColor: 'white',
     borderTopWidth: 0.3,
     height: 60,
     // elevation:0.1,

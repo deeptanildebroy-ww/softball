@@ -7,6 +7,7 @@ import { tick, exclaimation, box_tick, goal } from '../../../assets/images';
 import { WWText, WWView } from '../../components';
 import { BluecardsvgIcon, CardTriangleOrange } from '../../../assets/iconsComponents';
 import CardTriangleGreen from '../../../assets/iconsComponents/CardTriangleGreen';
+import { hp } from '../../../controller';
 
 type LogType = 'tick' | 'exclaimation' | 'box_tick' | 'goal';
 
@@ -63,9 +64,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 15,
+    // paddingHorizontal: 12,
+    paddingHorizontal: hp(1.5),
+    // paddingVertical: 15,
+    paddingVertical: hp(2),
     marginBottom: 12,
+    gap: 10,
     borderColor: "#B7E0FF",
     borderWidth: 1,
     overflow: "hidden"
@@ -101,7 +105,7 @@ const styles = StyleSheet.create({
     color: "#777",
     fontFamily: FontFamily.INTER.REGULAR,
     fontWeight: 900,
-    alignSelf:"flex-start"
+    alignSelf: "flex-start"
   },
   svgContainer: {
     position: 'absolute',
