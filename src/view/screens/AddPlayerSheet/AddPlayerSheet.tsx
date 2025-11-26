@@ -9,6 +9,7 @@ import {
 import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useKeyboardHeight } from "../../../hooks";
 
 interface AddPlayerSheetProps {
     dropdownItems: { label: string; value: string }[];
@@ -23,6 +24,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         hide: () => internalRef.current?.hide(),
         setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
     }));
+     const keyboardHeight = useKeyboardHeight();
 
     const formik = useFormik({
         initialValues: {
@@ -44,7 +46,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
     });
 
     return (
-        <WWActionSheet ref={internalRef}>
+        <WWActionSheet ref={internalRef} containerStyle={{  marginBottom: keyboardHeight +10 }}>
             <ModalHeader
                 title="Add Player"
                 onClose={() => internalRef.current?.hide()}
