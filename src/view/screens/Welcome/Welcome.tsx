@@ -384,9 +384,7 @@ const Welcome = () => {
               label="USE MOCK LINE UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                setOpenMockUpModal(true)
-                console.log(';dfgjk');
-
+                setOpenMockUpModal(true);
               }
               }
             />
@@ -429,7 +427,7 @@ const Welcome = () => {
       <WWModal
         isVisible={openMockUpModal}
         onRequestClose={() => setOpenMockUpModal(false)}
-        additionalStyles={{ height: "90%" }}
+        additionalStyles={{ maxHeight : "90%" }}
       >
         <ModalHeader
           title="Mock Line-up"
