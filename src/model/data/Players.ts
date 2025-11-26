@@ -1,143 +1,179 @@
-const softballLineup = {
-  // Batting order (1-9) + Flex (10)
+export const dummyGameState = {
+  id: 1,
+  name: 'Elite Softball – Demo',
   lineup: [
     {
+      id: 'p1',
+      player: 'Sarah Johnson',
       battingOrder: 1,
-      player: "Sarah Johnson",
-      position: "LF",
+      position: 'LF',
+      originalPosition: 'LF',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p2',
+      player: 'Emily Carter',
       battingOrder: 2,
-      player: "Mike Chen",
-      position: "SS",
+      position: 'CF',
+      originalPosition: 'CF',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p3',
+      player: 'Olivia Brown',
       battingOrder: 3,
-      player: "Lisa Martinez",
-      position: "CF",
+      position: 'RF',
+      originalPosition: 'RF',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p4',
+      player: 'Chloe Wilson',
       battingOrder: 4,
-      player: "Emma Davis",
-      position: "1B",
+      position: '1B',
+      originalPosition: '1B',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p5',
+      player: 'Grace Miller',
       battingOrder: 5,
-      player: "Jake Wilson",
-      position: "2B",
+      position: '2B',
+      originalPosition: '2B',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p6',
+      player: 'Ava Davis',
       battingOrder: 6,
-      player: "Anna Rodriguez",
-      position: "3B",
+      position: '3B',
+      originalPosition: '3B',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p7',
+      player: 'Casey Thompson',
       battingOrder: 7,
-      player: "Casey Thompson",
-      position: null,
+      position: null,              // DP is bat-only
+      originalPosition: 'DP',
       starter: true,
       batting: true,
       fielding: false,
-      type: "DP"  // Designated Player - bats only
+      type: 'DP',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'DP',
     },
     {
+      id: 'p8',
+      player: 'Zoe Parker',
       battingOrder: 8,
-      player: "Tom Anderson",
-      position: "RF",
+      position: 'SS',
+      originalPosition: 'SS',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
+      id: 'p9',
+      player: 'Lauren King',
       battingOrder: 9,
-      player: "Zoe Parker",
-      position: "P",
+      position: 'C',
+      originalPosition: 'C',
       starter: true,
       batting: true,
       fielding: true,
-      type: "regular"
+      type: 'regular',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'regular',
     },
     {
-      battingOrder: 10,
-      player: "Cameron Lee",
-      position: "C",
+      id: 'p10',
+      player: 'Megan Flores',
+      battingOrder: 10,            // FLEX spot (shares with DP)
+      position: 'P',
+      originalPosition: 'P',
       starter: true,
-      batting: false,
+      batting: false,              // Flex: field only, no bat
       fielding: true,
-      type: "FLEX"  // Flex Player - fields only
-    }
+      type: 'FLEX',
+      reentriesUsed: 0,
+      subsUsed: 0,
+      originalType: 'FLEX',
+    },
   ],
-
-  // Field positions (always 9 players)
   fieldPositions: {
-    P: "Zoe Parker",
-    C: "Cameron Lee",      // Flex player at Catcher
-    "1B": "Emma Davis",
-    "2B": "Jake Wilson",
-    "3B": "Anna Rodriguez",
-    SS: "Mike Chen",
-    LF: "Sarah Johnson",
-    CF: "Lisa Martinez",
-    RF: "Tom Anderson"
+    P: 'Megan Flores',
+    C: 'Lauren King',
+    '1B': 'Chloe Wilson',
+    '2B': 'Grace Miller',
+    '3B': 'Ava Davis',
+    SS: 'Zoe Parker',
+    LF: 'Sarah Johnson',
+    CF: 'Emily Carter',
+    RF: 'Olivia Brown',
   },
-
-  // Bench players
-  bench: [
-    { name: "Jack Miller", starter: false, subsUsed: 0 },
-    { name: "Kelly Brown", starter: false, subsUsed: 0 },
-    { name: "Ryan White", starter: false, subsUsed: 0 },
-    { name : "David Williams",starter: false, subsUsed: 0 }
-  ],
-
-  // Game status tracking
   status: {
     reentries: {
-      "Sarah Johnson": 0,
-      "Mike Chen": 0,
-      "Lisa Martinez": 0,
-      "Emma Davis": 0,
-      "Jake Wilson": 0,
-      "Anna Rodriguez": 0,
-      "Casey Thompson": 0,    // DP
-      "Tom Anderson": 0,
-      "Zoe Parker": 0,
-      "Cameron Lee": 0        // Flex
+      'Sarah Johnson': 0,
+      'Emily Carter': 0,
+      'Olivia Brown': 0,
+      'Chloe Wilson': 0,
+      'Grace Miller': 0,
+      'Ava Davis': 0,
+      'Casey Thompson': 0,
+      'Zoe Parker': 0,
+      'Lauren King': 0,
+      'Megan Flores': 0,
     },
     subsUsed: {
-      "Jack Miller": 0,
-      "Kelly Brown": 0,
-      "Ryan White": 0
+      'Tina Gomez': 0,
+      'Hannah Patel': 0,
     },
-    flexInField: true,      // Cameron Lee is fielding
-    dpInField: false,       // Casey Thompson is batting only
-    ops: [],                // No offensive-only players yet
-    currentInning: 1,
-    activePlayerCount: 10   // 9 regular + 1 Flex
-  }
+    flexInField: true,     // FLEX currently fielding
+    dpInField: false,      // DP is bat-only right now
+    ops: [],               // No OP yet
+    activePlayerCount: 10, // 9 fielders + FLEX/DP pair
+  },
 };
-
