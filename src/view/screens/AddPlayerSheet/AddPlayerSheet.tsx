@@ -71,7 +71,7 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
 
                 <WWBlankSpace height={10} />
 
-                <WWView>
+                {/* <WWView>
                     <WWText>Original Position</WWText>
                     <WWSingleSelectDropdown
                         placeholder="Select Original Position"
@@ -87,9 +87,9 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
                             {formik.errors.originalPosition}
                         </WWText>
                     )}
-                </WWView>
+                </WWView> */}
 
-                <WWBlankSpace height={25} />
+                <WWBlankSpace height={10} />
 
                 <WWButton
                     type="filled"

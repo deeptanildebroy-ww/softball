@@ -79,7 +79,12 @@ const CreateLineUp = () => {
                   </WWText>
                   <WWBlankSpace height={30} />
                   <WWView style={{
-                    backgroundColor: '#fff', width: '100%', height: '40%', borderRadius: 25, shadowColor: '#000',
+                    backgroundColor: '#fff',
+                    width: '100%',
+                    height: '30%',
+                    // height: '40%', 
+                    borderRadius: 25,
+                    shadowColor: '#000',
                     shadowOffset: { width: 0, height: 8 },
                     shadowOpacity: 0.09,
                     shadowRadius: 20,
@@ -95,14 +100,14 @@ const CreateLineUp = () => {
                         onBlur={formik.handleBlur('playerName')}
                         error={formik.touched.playerName ? formik.errors.playerName : undefined}
                       />
-                      <WWBlankSpace height={5} />
+                      {/* <WWBlankSpace height={5} />
                       <WWButton
                         type='outline'
                         label="SAVE LINE UP"
                         rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
                         // onPress={()=>{}}
                         onPress={() => formik.handleSubmit()}
-                      />
+                      /> */}
                       <WWBlankSpace height={10} />
                       <WWButton
                         type='secondary'
