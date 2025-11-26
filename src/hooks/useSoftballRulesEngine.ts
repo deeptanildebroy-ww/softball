@@ -503,12 +503,14 @@ export const useSoftballRulesEngine = () => {
     });
 
 
-    if (lineupname) {
-      saveGame({
-        ...gameState,
-        name: lineupname
-      });
-    }
+    setTimeout(() => {
+      if (lineupname) {
+        saveGame({
+          ...gameState,
+          name: lineupname
+        });
+      }
+    }, 500)
 
 
   }, [gameState]);
@@ -520,27 +522,27 @@ export const useSoftballRulesEngine = () => {
  * - Validates Position uniqueness if the position is changed.
  * - Syncs changes with the visual field map.
  */
- const updatePlayer = useCallback((
-  playerId: string,
-  updates: { name?: string; position?: string }
-) => {
-  const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
-  if (playerIndex === -1) return toastError("Update Error", "Player not found.");
+  const updatePlayer = useCallback((
+    playerId: string,
+    updates: { name?: string; position?: string }
+  ) => {
+    const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
+    if (playerIndex === -1) return toastError("Update Error", "Player not found.");
 
-  const updatedLineup = [...gameState.lineup];
+    const updatedLineup = [...gameState.lineup];
 
-  updatedLineup[playerIndex] = {
-    ...updatedLineup[playerIndex],
-    ...(updates.name && { player: updates.name }),
-    ...(updates.position && { position: updates.position }),
-  };
+    updatedLineup[playerIndex] = {
+      ...updatedLineup[playerIndex],
+      ...(updates.name && { player: updates.name }),
+      ...(updates.position && { position: updates.position }),
+    };
 
-  saveGame({
-    ...gameState,
-    lineup: updatedLineup
-  });
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup
+    });
 
-}, [gameState]);
+  }, [gameState]);
 
 
 
