@@ -32,6 +32,8 @@ const CreateLineUp = () => {
   const sheetRef = useRef<WWActionSheetRef>(null);
   const { gameState, addPlayer,getAvailablePositions } = useSoftballRulesEngine()
 
+  const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
+
 
   const formik = useFormik({
     initialValues: {
@@ -51,13 +53,7 @@ const CreateLineUp = () => {
   const handleSubmit = (data) => {
     addPlayer(data, formik.values.lineupName)
     navigation.replace(Screens.CreateGameLinesUp)
-
-<<<<<<< HEAD
   }
-
-
-=======
->>>>>>> 2cf4ec800652b473325cd489b0b37417395dc703
   return (
     <>
       <PageBackground ballImage={false}>
@@ -88,7 +84,8 @@ const CreateLineUp = () => {
                   <WWView style={{
                     backgroundColor: '#fff',
                     width: '100%',
-                    paddingBottom: 20,
+                    height: isKeyboardVisible ? '37%' : '27%',
+                    // height: '40%',
                     borderRadius: 25,
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 8 },

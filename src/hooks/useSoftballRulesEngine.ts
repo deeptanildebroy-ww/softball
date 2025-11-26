@@ -463,6 +463,9 @@ export const useSoftballRulesEngine = () => {
    */
   const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
     // 1. Check Lineup Size for Auto-Assignment
+
+    console.log('>>>>>>>>>>>0',newPlayer,lineupname);
+    
     const currentCount = gameState.lineup.length;
     const isStarter = currentCount < 10;
 
