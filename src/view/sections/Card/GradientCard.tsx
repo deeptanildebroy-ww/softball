@@ -413,6 +413,7 @@ type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
 type ButtonVariant = 'white' | 'orange';
 
 interface GradientCardProps {
+    item? : Record<any,any>;
     title?: string;
     playingPosition?: string;
     originalPosition?: string;
@@ -426,8 +427,8 @@ interface GradientCardProps {
     buttonColor?: string;
     onButtonPress?: () => void;
     buttonVariant?: ButtonVariant;
-    onEdit?: () => void;
-    onDelete?: () => void;
+    onEdit?: (id : string) => void;
+    onDelete?: (id : string) => void;
     showAvatar?: boolean;
     // New props for DraggableFlatList support (optional, won't break existing usage)
     onLongPress?: () => void;  // For initiating drag (long press on entire card)
@@ -466,6 +467,7 @@ const BUTTON_STYLES = {
 };
 
 const GradientCard: React.FC<GradientCardProps> = ({
+    item,
     title = 'Casey Weiss',
     playingPosition = 'DP',
     originalPosition = 'DP',
@@ -513,7 +515,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
     const handleKebabPress = useCallback(() => {
         if (isActive) return;  // Disable menu during drag
-        setIsMenuVisible(prev => !prev);
+        setIsMenuVisible(true);
         onKebabPress?.();
     }, [onKebabPress, isActive]);
 
@@ -522,15 +524,18 @@ const GradientCard: React.FC<GradientCardProps> = ({
     }, []);
 
     const handleEdit = useCallback(() => {
-        if (isActive) return;  // Disable during drag
-        setIsMenuVisible(false);
-        onEdit?.();
+        // if (isActive) return;  // Disable during drag
+        // setIsMenuVisible(false);
+        onEdit?.(item.id);
+        // onEdit?.()
     }, [onEdit, isActive]);
 
     const handleDelete = useCallback(() => {
-        if (isActive) return;  // Disable during drag
-        setIsMenuVisible(false);
-        onDelete?.();
+        // if (isActive) return;  // Disable during drag
+        // setIsMenuVisible(false);
+        console.log('item',item);
+        
+        onDelete?.(item.id);
     }, [onDelete, isActive]);
 
     return (

@@ -663,47 +663,47 @@ const Home = () => {
               }}
               keyExtractor={(_, index) => index.toString()}
 
-              ListFooterComponent={() => {
-                return <WWView style={{
-                  // flex: 1,
-                  flexDirection: "row",
-                  marginTop: 20,
+              // ListFooterComponent={() => {
+              //   return <WWView style={{
+              //     // flex: 1,
+              //     flexDirection: "row",
+              //     marginTop: 20,
 
-                }}>
-                  <WWView style={{
-                    flex: 1
-                  }}>
-                    <WWButton
-                      label='Back'
-                      type='outline'
-                      // backgroundColor="#F5523C"
-                      rightIcon={<LottieView style={{
-                        height: 25,
-                        width: 40
-                      }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                      onPress={() => { setBenchSubstitutionSecond(false) }}
-                    />
+              //   }}>
+              //     <WWView style={{
+              //       flex: 1
+              //     }}>
+              //       <WWButton
+              //         label='Back'
+              //         type='outline'
+              //         // backgroundColor="#F5523C"
+              //         rightIcon={<LottieView style={{
+              //           height: 25,
+              //           width: 40
+              //         }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+              //         onPress={() => { setBenchSubstitutionSecond(false) }}
+              //       />
 
 
-                  </WWView>
-                  <WWBlankSpace width={wp(2)} />
-                  <WWView style={{
-                    flex: 1
-                  }}>
+              //     </WWView>
+              //     <WWBlankSpace width={wp(2)} />
+              //     <WWView style={{
+              //       flex: 1
+              //     }}>
 
-                    <WWButton
-                      label='Cancel'
-                      type='filled'
-                      backgroundColor="#F5523C"
-                      rightIcon={<LottieView style={{
-                        height: 25,
-                        width: 40
-                      }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                      onPress={() => { setBenchSubstitutionSecond(false) }}
-                    />
-                  </WWView>
-                </WWView>
-              }}
+              //       <WWButton
+              //         label='Cancel'
+              //         type='filled'
+              //         backgroundColor="#F5523C"
+              //         rightIcon={<LottieView style={{
+              //           height: 25,
+              //           width: 40
+              //         }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+              //         onPress={() => { setBenchSubstitutionSecond(false) }}
+              //       />
+              //     </WWView>
+              //   </WWView>
+              // }}
             />
           </WWView>
 

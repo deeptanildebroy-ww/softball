@@ -39,17 +39,19 @@ const Welcome = () => {
   }
 
   const [players, setPlayers] = useState<any>([
-    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
-    { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
-    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
-    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
-    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
-    { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
-    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
-    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
-    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
-    { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
-    { id: '11', title: 'James Wilson', variant: 'blue', position: 11 },
+    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1, type: 'player' },
+    { id: '2', title: 'John Doe', variant: 'orange', position: 2, type: 'player' },
+    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3, type: 'player' },
+    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4, type: 'player' },
+    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5, type: 'player' },
+    { id: '6', title: 'David Brown', variant: 'blue', position: 6, type: 'player' },
+    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7, type: 'player' },
+    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8, type: 'player' },
+    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9, type: 'player' },
+    { id: 'flex-header', title: 'Flex Players', type: 'header' },
+    { id: '10', title: 'James Wilson', variant: 'blue', position: 10, type: 'player' },
+    { id: 'bench-header', title: 'Bench Players', type: 'header' },
+    { id: '11', title: 'James Wilson', variant: 'blue', position: 11, type: 'player' },
   ]);
 
   const tutorialSteps: TutorialStep[] = [
@@ -72,48 +74,79 @@ const Welcome = () => {
 
 
 
-  const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<any>) => {
-    const index = getIndex(); // This gets the current index from DraggableFlatList
+  // const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<any>) => {
+  //   const index = getIndex(); // This gets the current index from DraggableFlatList
 
+  //   return (
+  //     <>
+  //       {/* Show "Flex Players" heading when index === 9 */}
+  //       {/* {index === 9 && (
+  //         <LineHeading title='Flex Players' />
+  //       )} */}
+
+  //       {/* Show "Bench Players" heading when index === 10 */}
+  //       {/* {index === 10 && (
+  //         <LineHeading title='Bench Players' />
+  //       )} */}
+
+  //       {/* Only the card is draggable */}
+  //       <ScaleDecorator>
+  //         <WWView>
+  //           <GradientCard
+  //             title={item.title}
+  //             playingPosition={`Pos ${item.position}`}
+  //             originalPosition={`Pos ${item.position}`}
+  //             number={item.position}
+  //             variant={item.variant}
+  //             showKebabIcon={false}
+  //             showButton={false}
+  //             showAvatar={true}
+  //             onEdit={() => { }}
+  //             onDelete={() => { }}
+  //             onLongPress={drag}
+  //             isActive={isActive}
+  //           />
+  //         </WWView>
+  //       </ScaleDecorator>
+  //     </>
+  //   );
+  // };
+
+
+
+
+  const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
+    // Headers are not draggable
+    if (item.type === 'header') {
+      return (
+        <WWView pointerEvents="none">
+          <LineHeading title={item.title} />
+        </WWView>
+      );
+    }
+
+    // Only player cards are draggable
     return (
-      <>
-        {/* Show "Flex Players" heading when index === 9 */}
-        {index === 9 && (
-          <LineHeading title='Flex Players' />
-        )}
-
-        {/* Show "Bench Players" heading when index === 10 */}
-        {index === 10 && (
-          <LineHeading title='Bench Players' />
-        )}
-
-        {/* Only the card is draggable */}
-        <ScaleDecorator>
-          <WWView>
-            <GradientCard
-              title={item.title}
-              playingPosition={`Pos ${item.position}`}
-              originalPosition={`Pos ${item.position}`}
-              number={item.position}
-              variant={item.variant}
-              showKebabIcon={true}
-              showButton={false}
-              showAvatar={true}
-              onEdit={() => { }}
-              onDelete={() => { }}
-              onLongPress={drag}
-              isActive={isActive}
-            />
-          </WWView>
-        </ScaleDecorator>
-      </>
+      <ScaleDecorator>
+        <WWView>
+          <GradientCard
+            title={item.title}
+            playingPosition={`Pos ${item.position}`}
+            originalPosition={`Pos ${item.position}`}
+            number={item.position}
+            variant={item.variant}
+            showKebabIcon={false}
+            showButton={false}
+            showAvatar={true}
+            onEdit={() => { }}
+            onDelete={() => { }}
+            onLongPress={drag}
+            isActive={isActive}
+          />
+        </WWView>
+      </ScaleDecorator>
     );
   };
-
-
-
-
-
   return (
 
     <PageBackground ballImage={true}>
@@ -202,26 +235,36 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag your player’s name to move their spot in the batting order, or to the bench.'
         />
-        <GestureHandlerRootView style={{ height: '80%' }}>
-          <DraggableFlatList
+        <GestureHandlerRootView style={{ height: '90%' }}>
+          <WWView >
+         <DraggableFlatList
             key={players.map((p: any) => p.id).join('-')}
             data={players}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             onDragEnd={({ data, from, to }) => {
-              if (from === to) return;
-              // Get the original array before library's reorder
-              // We need to perform a SWAP, not a reorder
-              const newPlayers = [...players];
+              const fromItem = players[from];
+              const toItem = players[to];
 
-              // Swap using temp variable
+              // Block any drag involving headers
+              if (fromItem?.type === 'header' || toItem?.type === 'header') {
+                return;
+              }
+
+              if (from === to) return;
+
+              const newPlayers = [...players];
               const temp = newPlayers[from];
               newPlayers[from] = newPlayers[to];
               newPlayers[to] = temp;
 
-              // Update positions
-              newPlayers[from] = { ...newPlayers[from], position: from + 1 };
-              newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+              // Update positions only for players
+              if (newPlayers[from].type === 'player') {
+                newPlayers[from] = { ...newPlayers[from], position: from + 1 };
+              }
+              if (newPlayers[to].type === 'player') {
+                newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+              }
 
               setPlayers(newPlayers);
             }}
@@ -238,6 +281,7 @@ const Welcome = () => {
               borderBottomRightRadius: 25
             }}
           />
+          </WWView>
         </GestureHandlerRootView>
 
       </WWModal>

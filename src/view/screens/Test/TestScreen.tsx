@@ -48,7 +48,7 @@ const TestScreen = () => {
     <View style={{ flex: 1, justifyContent: "center", padding: 20, backgroundColor: "white" }}>
       <Text onPress={() => subModalRef?.current?.open({ mode: "substitution" })}>TestScreen</Text>
 
-      {/* <GradientCard
+      <GradientCard
         number={10}
         title="Casey Weiss"
         playingPosition="Playing: DP"
@@ -59,11 +59,13 @@ const TestScreen = () => {
         showKebabIcon={true}
         showButton={true}
         buttonVariant={'orange'}
+        onDelete={()=>Alert.alert("Delrte")}
+        onEdit={()=>Alert.alert("Edit")}
       // onKebabPress={() => {}}
       // buttonColor='red'
       // buttonText='Blue kfjsdkflsdfjlkfjdskfds '
       // onMenuPress={() => {}}
-      /> */}
+      />
       {/* <LineHeading title='Hero' subtitle='XXXX'/> */}
 
       <CustomModal
