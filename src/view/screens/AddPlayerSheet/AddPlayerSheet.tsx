@@ -125,6 +125,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                     style={{ height: 50 }}
                 />
             </WWView>
+            <WWBlankSpace height={10} />
         </WWActionSheet>
     );
 });
