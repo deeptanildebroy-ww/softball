@@ -4,21 +4,34 @@ import { Alert } from 'react-native';
 
 // 1. INTERFACES (From previous type definitions)
 interface Player {
-  battingOrder: number;
-  player: string;
-  position: string | null;
-  starter: boolean;
-  batting: boolean;
-  fielding: boolean;
+  id: string;                    // Unique UUID
+  player: string;                // "Sarah Jones"
+
+  // BATTING ORDER (fixed 1-10)
+  battingOrder: number;          // 1-9 starters, 10 = Flex/DP spot
+
+  // POSITIONS (Current vs Original)
+  position: string | null;       // Current: '1B', 'P', 'Bench', null
+  originalPosition: string;      // Original: '1B' (fielding_position table ID)
+
+  // STATUS FLAGS
+  starter: boolean;              // true = starting 9/Flex/DP
+  batting: boolean;              // true = in batting lineup
+  fielding: boolean;             // true = on field
+
+  // PLAYER TYPE (Current role)
   type: 'regular' | 'DP' | 'FLEX' | 'OP' | 'FLEX_BAT' | 'DP_FIELD';
-  active?: boolean;
+
+  // RULE TRACKING (Critical for validation)
+  reentriesUsed: number;         // 0-1 max for starters/Flex
+  subsUsed: number;              // 0-1 max for bench players
+  originalType: 'regular' | 'DP' | 'FLEX';  // Never changes
 }
 
-interface BenchPlayer {
-  name: string;
-  starter: false;
-  subsUsed: number;
-  active?: boolean;
+interface SoftballLineup {
+  id: number | string,
+  name: string,
+  lineup: Player[];
 }
 
 interface FieldPositions {
@@ -33,22 +46,8 @@ interface FieldPositions {
   RF: string;
 }
 
-interface GameStatus {
-  reentries: Record<string, number>;
-  subsUsed: Record<string, number>;
-  flexInField: boolean;
-  dpInField: boolean;
-  ops: string[];
-  currentInning: number;
-  activePlayerCount: number;
-}
 
-interface SoftballLineup {
-  lineup: Player[];
-  fieldPositions: FieldPositions;
-  bench: BenchPlayer[];
-  status: GameStatus;
-}
+
 
 // 2. HOOK RETURN TYPE
 interface UseSoftballRulesEngineReturn {
@@ -101,7 +100,7 @@ export const useSoftballRulesEngine = (initialState: SoftballLineup): UseSoftbal
 
   const enforceField9Positions = useCallback((fieldPositions: FieldPositions): boolean => {
     const valid = Object.keys(fieldPositions).length === 9 &&
-                  Object.values(fieldPositions).every(p => p && p !== '');
+      Object.values(fieldPositions).every(p => p && p !== '');
     if (!valid) Alert.alert("FIELD_9_POSITIONS", "Exactly 9 field positions must be filled");
     return valid;
   }, []);
@@ -282,8 +281,8 @@ export const useSoftballRulesEngine = (initialState: SoftballLineup): UseSoftbal
         p.player === flexPlayer.player
           ? { ...p, batting: true, fielding: false, active: false }
           : p.player === dpPlayer.player
-          ? { ...p, player: flexPlayer.player, type: "FLEX_BAT" as const }
-          : p
+            ? { ...p, player: flexPlayer.player, type: "FLEX_BAT" as const }
+            : p
       ),
       status: { ...prev.status, flexInField: false }
     }));
@@ -354,3 +353,9 @@ export const useSoftballRulesEngine = (initialState: SoftballLineup): UseSoftbal
     canSubstitute
   };
 };
+
+
+
+
+
+

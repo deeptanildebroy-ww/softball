@@ -13,10 +13,6 @@ const rulesData = [
   "Flex bats ONLY by: Substituting for DP. Team drops to 9 players.",
   `DP/OP Rule: DP can take a field position (becomes DP/SS, etc). The current fielder becomes "OP" and may swap with any fielder.`,
   "Position Validation: All 9 field positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF) must always be filled by active players.",
-
-
-
-
 ];
 
 const Rules = () => {
