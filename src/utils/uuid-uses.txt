@@ -1,0 +1,26 @@
+import { 
+  generateUUID, 
+  generateShortId, 
+  generateTimestampId, 
+  generateNumericId 
+} from './uuid';
+
+// Standard UUID v4
+const uuid = generateUUID();
+// → "550e8400-e29b-41d4-a716-446655440000"
+
+// Short ID (default 12 chars)
+const shortId = generateShortId();
+// → "aB3kL9mNpQ2x"
+
+// Custom length short ID
+const customId = generateShortId(6);
+// → "xK9mPq"
+
+// Timestamp-based (sortable)
+const timestampId = generateTimestampId();
+// → "lq5h7k2-aB3kL9mN"
+
+// Numeric only
+const numericId = generateNumericId();
+// → "4829371650"

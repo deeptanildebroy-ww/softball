@@ -14,19 +14,18 @@ const AddPlayerSheet = forwardRef(({ dropdownItems, onSubmit }, sheetRef) => {
         initialValues: {
             playerName: '',
             fieldingPosition: '',
-            originalPosition: '',
         },
         validationSchema: Yup.object().shape({
             playerName: Yup.string().required('**Player name is required'),
             fieldingPosition: Yup.string().required('**Fielding position is required'),
-            originalPosition: Yup.string().required('**Original position is required'),
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
             console.log("Formik touched:", formik.touched);
-            console.log(values);
-            onSubmit?.();
-            sheetRef?.current?.hide();
+            console.log("Player data submitted:", values);
+            onSubmit?.(values);
+            formik.resetForm();
+            (sheetRef as any)?.current?.hide();
         }
     });
 
