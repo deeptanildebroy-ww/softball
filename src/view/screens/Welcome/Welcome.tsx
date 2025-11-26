@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { GradientCard, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { WWBlankSpace, WWButton, WWModal, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
@@ -10,62 +10,46 @@ import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
-import { FlatList } from 'react-native';
+import { Alert, FlatList } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+import DraggableFlatList, { NestableScrollContainer, RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
+import { StorageController } from '../../../store/mmkv/StorageController';
+import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
+import { generateUUID } from '../../../utils/uuid';
 
-
-
+// Player Interface
+interface Player {
+  id: string;
+  player: string;
+  starter: boolean;
+  isBenched: boolean;
+  batting: boolean;
+  fielding: boolean;
+  battingOrder: number;
+  position: string | null;
+  originalPosition: string;
+  type: 'regular' | 'DP' | 'FLEX' | 'BENCH';
+  originalType: 'regular' | 'DP' | 'FLEX';
+  reentriesUsed: number;
+}
 
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
-  const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const tutorialRef = useRef<TutorialModalRef>(null);
   const modalRef = useRef<ReusableModalRef>(null);
-  const { gameState, addPlayer, getAvailablePositions } = useSoftballRulesEngine()
-
-  const [openEdit, setOpenEdit] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const cardVariant = (index: number) => {
-    if (index + 1 === 7) {
-      return 'blue'
-    }
-    if (index + 1 === 10) {
-      return 'orange'
-    }
-    else {
-      return 'white'
-    }
-  }
-
-  const [players, setPlayers] = useState<any>([
-    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1, type: 'player' },
-    { id: '2', title: 'John Doe', variant: 'orange', position: 2, type: 'player' },
-    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3, type: 'player' },
-    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4, type: 'player' },
-    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5, type: 'player' },
-    { id: '6', title: 'David Brown', variant: 'blue', position: 6, type: 'player' },
-    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7, type: 'player' },
-    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8, type: 'player' },
-    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9, type: 'player' },
-    { id: 'flex-header', title: 'Flex Players', type: 'header' },
-    { id: '10', title: 'James Wilson', variant: 'blue', position: 10, type: 'player' },
-    { id: 'bench-header', title: 'Bench Players', type: 'header' },
-    { id: '11', title: 'James Wilson', variant: 'blue', position: 11, type: 'player' },
-  ]);
 
   const tutorialSteps: TutorialStep[] = [
     {
       imageSource: ImageName.tutorialBanner1,
       title: "Tutorial",
-      description: "Set your batting order by dragging and dropping players.  They can also be dragged to the bench."
+      description: "Set your batting order by dragging and dropping players. They can also be dragged to the bench."
     },
     {
       imageSource: ImageName.tutorialBanner2,
       title: "Tutorial",
-      description: "Once your line-up is ready, click Submit. This action in a real game is the umpire telling you that all line-ups are now official at the pre-game home plate meeting.  Once submitted, you can only make changes that follow the official substitution rules from the rulebook."
+      description: "Once your line-up is ready, click Submit. This action in a real game is the umpire telling you that all line-ups are now official at the pre-game home plate meeting. Once submitted, you can only make changes that follow the official substitution rules from the rulebook."
     },
     {
       imageSource: ImageName.tutorialBanner3,
@@ -74,83 +58,284 @@ const Welcome = () => {
     }
   ];
 
-
-
-  // const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<any>) => {
-  //   const index = getIndex(); // This gets the current index from DraggableFlatList
-
-  //   return (
-  //     <>
-  //       {/* Show "Flex Players" heading when index === 9 */}
-  //       {/* {index === 9 && (
-  //         <LineHeading title='Flex Players' />
-  //       )} */}
-
-  //       {/* Show "Bench Players" heading when index === 10 */}
-  //       {/* {index === 10 && (
-  //         <LineHeading title='Bench Players' />
-  //       )} */}
-
-  //       {/* Only the card is draggable */}
-  //       <ScaleDecorator>
-  //         <WWView>
-  //           <GradientCard
-  //             title={item.title}
-  //             playingPosition={`Pos ${item.position}`}
-  //             originalPosition={`Pos ${item.position}`}
-  //             number={item.position}
-  //             variant={item.variant}
-  //             showKebabIcon={false}
-  //             showButton={false}
-  //             showAvatar={true}
-  //             onEdit={() => { }}
-  //             onDelete={() => { }}
-  //             onLongPress={drag}
-  //             isActive={isActive}
-  //           />
-  //         </WWView>
-  //       </ScaleDecorator>
-  //     </>
-  //   );
-  // };
-
-
-
-
-  const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
-    // Headers are not draggable
-    if (item.type === 'header') {
-      return (
-        <WWView pointerEvents="none">
-          <LineHeading title={item.title} />
-        </WWView>
-      );
+  const MOCK_INITIAL_STATE: Player[] = useMemo(() => [
+    {
+      id: generateUUID(),
+      player: 'Sarah Johnson',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 1,
+      position: 'LF',
+      originalPosition: 'LF',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Emily Carter',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 2,
+      position: 'CF',
+      originalPosition: 'CF',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Olivia Brown',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 3,
+      position: 'RF',
+      originalPosition: 'RF',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Chloe Wilson',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 4,
+      position: '1B',
+      originalPosition: '1B',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Grace Miller',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 5,
+      position: '2B',
+      originalPosition: '2B',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Ava Davis',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 6,
+      position: '3B',
+      originalPosition: '3B',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Casey Thompson',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: false,
+      battingOrder: 7,
+      position: null,
+      originalPosition: 'DP',
+      type: 'DP',
+      originalType: 'DP',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Zoe Parker',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 8,
+      position: 'SS',
+      originalPosition: 'SS',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Lauren King',
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: 9,
+      position: 'C',
+      originalPosition: 'C',
+      type: 'regular',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Megan Flores',
+      starter: true,
+      isBenched: false,
+      batting: false,
+      fielding: true,
+      battingOrder: 10,
+      position: 'P',
+      originalPosition: 'P',
+      type: 'FLEX',
+      originalType: 'FLEX',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Hannah Martinez',
+      starter: false,
+      isBenched: true,
+      batting: false,
+      fielding: false,
+      battingOrder: 11,
+      position: null,
+      originalPosition: 'Bench',
+      type: 'BENCH',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Sophia Lee',
+      starter: false,
+      isBenched: true,
+      batting: false,
+      fielding: false,
+      battingOrder: 12,
+      position: null,
+      originalPosition: 'Bench',
+      type: 'BENCH',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Isabella White',
+      starter: false,
+      isBenched: true,
+      batting: false,
+      fielding: false,
+      battingOrder: 13,
+      position: null,
+      originalPosition: 'Bench',
+      type: 'BENCH',
+      originalType: 'regular',
+      reentriesUsed: 0
+    },
+    {
+      id: generateUUID(),
+      player: 'Emma Taylor',
+      starter: false,
+      isBenched: true,
+      batting: false,
+      fielding: false,
+      battingOrder: 14,
+      position: null,
+      originalPosition: 'Bench',
+      type: 'BENCH',
+      originalType: 'regular',
+      reentriesUsed: 0
     }
+  ], []);
 
-    // Only player cards are draggable
+  const [players, setPlayers] = useState<Player[]>(MOCK_INITIAL_STATE);
+
+  // Get active players (sorted by battingOrder)
+  const activePlayers = useMemo(() =>
+    players
+      .filter(p => p.starter && !p.isBenched)
+      .sort((a, b) => a.battingOrder - b.battingOrder),
+    [players]
+  );
+
+  // Get bench players
+  const benchPlayers = useMemo(() =>
+    players
+      .filter(p => p.isBenched)
+      .sort((a, b) => a.battingOrder - b.battingOrder),
+    [players]
+  );
+
+  // Save to MMKV
+  const saveGame = useCallback((newPlayers: Player[]) => {
+    setPlayers(newPlayers);
+    StorageController.SET_DATA(
+      PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+      JSON.stringify(newPlayers)
+    );
+  }, []);
+
+  // Variant helper
+  const getVariant = useCallback((type: string) => {
+    if (type === 'DP') return 'blue';
+    if (type === 'FLEX') return 'orange';
+    return 'white';
+  }, []);
+
+  // Drag handler - batting order swap only
+
+  // Render active player
+  const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<Player>) => {
+    const displayPosition = item.fielding && item.position
+      ? item.position
+      : item.type === 'DP' ? 'DP (Bat Only)' : 'FLEX (Field)';
+
     return (
       <ScaleDecorator>
         <WWView>
           <GradientCard
-            title={item.title}
-            playingPosition={`Pos ${item.position}`}
-            originalPosition={`Pos ${item.position}`}
-            number={item.position}
-            variant={item.variant}
+            title={item.player}
+            playingPosition={displayPosition}
+            originalPosition={item.originalPosition}
+            number={item.battingOrder}
+            variant={getVariant(item.type)}
             showKebabIcon={false}
             showButton={false}
             showAvatar={true}
-            onEdit={() => { }}
-            onDelete={() => { }}
             onLongPress={drag}
             isActive={isActive}
           />
         </WWView>
       </ScaleDecorator>
     );
-  };
-  return (
+  }, [getVariant]);
 
+  // Render bench player
+  const renderBenchItem = useCallback(({ item }: { item: Player }) => (
+    <WWView style={{ opacity: 0.7 }}>
+      <GradientCard
+        title={item.player}
+        playingPosition="BENCH"
+        originalPosition={item.originalPosition}
+        number={item.battingOrder}
+        variant="white"
+        showKebabIcon={false}
+        showButton={false}
+        showAvatar={true}
+      />
+    </WWView>
+  ), []);
+
+  return (
     <PageBackground ballImage={true}>
       <WWView style={styles.container}>
         <WWScrollView>
@@ -159,16 +344,16 @@ const Welcome = () => {
             <WWText style={styles.headreText}>Optimize.{"\n"}Compete.{"\n"}Win Together.</WWText>
             <WWBlankSpace height={hp(1)} />
             <WWView style={styles.bodyContainer}>
-              <WWText style={styles.bodyText}>Welcome to the Softball Flex/DP Training Simulator. Create your line-up, save starting line-ups, and master all of the nuances of the Flex/DP rule.</WWText>
+              <WWText style={styles.bodyText}>
+                Welcome to the Softball Flex/DP Training Simulator. Create your line-up, save starting line-ups, and master all of the nuances of the Flex/DP rule.
+              </WWText>
             </WWView>
             <WWBlankSpace height={hp(2)} />
             <WWButton
               type='outline'
               label="CREATE YOUR LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-              onPress={() => {
-                navigation.navigate(Screens.CreateLineUp)
-              }}
+              onPress={() => navigation.navigate(Screens.CreateLineUp)}
             />
             <WWBlankSpace height={hp(2)} />
             <WWButton
@@ -176,23 +361,26 @@ const Welcome = () => {
               label="USE MOCK LINE UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                setOpenMockUpModal(true)
-              }}
+                setOpenMockUpModal(true);
+              }
+              }
             />
             <WWBlankSpace height={hp(2)} />
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => {
-                //  modalRef.current?.open();
-              }}
+              onPress={() => modalRef.current?.open()}
             />
             <WWBlankSpace height={hp(2)} />
-            <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>VIEW TUTORIAL</WWText>
+            <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
+              VIEW TUTORIAL
+            </WWText>
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText}>VIEW STRATEGY VIDEOS</WWText>
             <WWBlankSpace height={hp(2)} />
-            <WWText style={styles.bottomText} onPress={() => navigation.navigate(Screens.Rules)}>VIEW DP/FLEX RULES</WWText>
+            <WWText style={styles.bottomText} onPress={() => navigation.navigate(Screens.Rules)}>
+              VIEW DP/FLEX RULES
+            </WWText>
             <WWBlankSpace height={hp(2)} />
           </WWView>
         </WWScrollView>
@@ -200,77 +388,63 @@ const Welcome = () => {
 
       <TutorialModal ref={tutorialRef} />
 
-      {/* // change according to the screens needs */}
       <ReusableModal
         ref={modalRef}
-        headerTitle="My Modal Title"
-        headerSubtitle="Optional subtitle here"
-        type="singleButton" // or 'backCancel' or 'singleButton cancelConfirm// '
+        headerTitle="Load Saved Lineup"
+        headerSubtitle="Select a previous lineup"
+        type="singleButton"
         confirmText="OK"
-        cancelText="Cancel"
-        confirmType="primary" // 'primary' | 'secondary' | 'danger'
-        cancelType="secondary"
-
-        onConfirm={() => {
-          console.log('Confirmed');
-          modalRef.current?.close();
-        }}
-        onCancel={() => {
-          console.log('Cancelled');
-          modalRef.current?.close();
-        }}
-        confirmDisabled={false}
-        modalHeight="50%" // optional, default is 40%
+        confirmType="primary"
+        onConfirm={() => modalRef.current?.close()}
+        modalHeight="50%"
       >
-        {/* Content inside the modal */}
-        <WWText>Hello World</WWText>
+        <WWText>Saved lineups will appear here</WWText>
       </ReusableModal>
-
-
 
       <WWModal
         isVisible={openMockUpModal}
         onRequestClose={() => setOpenMockUpModal(false)}
-        additionalStyles={{ maxHeight: "90%" }}
+        additionalStyles={{ maxHeight : "90%" }}
       >
         <ModalHeader
           title="Mock Line-up"
-          subHeading='Hold and drag your player’s name to move their spot in the batting order, or to the bench.'
+          subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '90%' }}>
-          <WWView >
+        <GestureHandlerRootView style={{ height: '90%'}}>
+          {/* <WWScrollView showIndicator={false} contentContainerStyle={{ backgroundColor : '#fff' , borderBottomLeftRadius : 25 , borderBottomRightRadius : 25}}> */}
+          <NestableScrollContainer
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              backgroundColor: '#fff', borderBottomLeftRadius: 25, borderBottomRightRadius: 25
+            }}>
+            {/* Active Lineup - Draggable */}
+            {/* <LineHeading title="Mock Lineup (Drag to Reorder)" /> */}
             <DraggableFlatList
-              key={players.map((p: any) => p.id).join('-')}
-              data={players}
+              data={activePlayers}
               keyExtractor={(item) => item.id}
-              renderItem={renderItem}
-              onDragEnd={({ data, from, to }) => {
-                const fromItem = players[from];
-                const toItem = players[to];
-
-                // Block any drag involving headers
-                if (fromItem?.type === 'header' || toItem?.type === 'header') {
-                  return;
-                }
-
+              renderItem={renderActiveItem}
+              onDragEnd={({ from, to }: {
+                data: Player[];
+                from: number;
+                to: number
+              }) => {
                 if (from === to) return;
 
-                const newPlayers = [...players];
-                const temp = newPlayers[from];
-                newPlayers[from] = newPlayers[to];
-                newPlayers[to] = temp;
+                const fromPlayer = activePlayers[from];
+                const toPlayer = activePlayers[to];
 
-                // Update positions only for players
-                if (newPlayers[from].type === 'player') {
-                  newPlayers[from] = { ...newPlayers[from], position: from + 1 };
-                }
-                if (newPlayers[to].type === 'player') {
-                  newPlayers[to] = { ...newPlayers[to], position: to + 1 };
-                }
+                const newPlayers = players.map(p => {
+                  if (p.id === fromPlayer.id) {
+                    return { ...p, battingOrder: toPlayer.battingOrder };
+                  }
+                  if (p.id === toPlayer.id) {
+                    return { ...p, battingOrder: fromPlayer.battingOrder };
+                  }
+                  return p;
+                });
 
-                setPlayers(newPlayers);
+                saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
               }}
-              extraData={players}
               showsVerticalScrollIndicator={false}
               activationDistance={120}
               autoscrollThreshold={100}
@@ -279,19 +453,34 @@ const Welcome = () => {
                 paddingHorizontal: 16,
                 paddingVertical: 8,
                 backgroundColor: '#fff',
-                borderBottomLeftRadius: 25,
-                borderBottomRightRadius: 25
               }}
             />
-          </WWView>
-        </GestureHandlerRootView>
 
+            {/* Bench - Read-Only */}
+            {benchPlayers.length > 0 && (
+              <>
+                <LineHeading title="Available Bench" />
+                <FlatList
+                  data={benchPlayers}
+                  keyExtractor={(item) => item.id}
+                  renderItem={renderBenchItem}
+                  scrollEnabled={false}
+                  contentContainerStyle={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                    backgroundColor: '#f5f5f5',
+                    borderBottomLeftRadius: 25,
+                    borderBottomRightRadius: 25
+                  }}
+                />
+              </>
+            )}
+          {/* </WWScrollView> */}
+          </NestableScrollContainer>
+        </GestureHandlerRootView>
       </WWModal>
     </PageBackground>
-
-
   );
 };
-
 
 export default Welcome;
