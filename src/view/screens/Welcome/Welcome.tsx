@@ -13,6 +13,7 @@ import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModa
 import { FlatList } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 
 
 
@@ -22,6 +23,7 @@ const Welcome = () => {
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const tutorialRef = useRef<TutorialModalRef>(null);
   const modalRef = useRef<ReusableModalRef>(null);
+  const { gameState, addPlayer, getAvailablePositions } = useSoftballRulesEngine()
 
   const [openEdit, setOpenEdit] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
@@ -237,50 +239,50 @@ const Welcome = () => {
         />
         <GestureHandlerRootView style={{ height: '90%' }}>
           <WWView >
-         <DraggableFlatList
-            key={players.map((p: any) => p.id).join('-')}
-            data={players}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            onDragEnd={({ data, from, to }) => {
-              const fromItem = players[from];
-              const toItem = players[to];
+            <DraggableFlatList
+              key={players.map((p: any) => p.id).join('-')}
+              data={players}
+              keyExtractor={(item) => item.id}
+              renderItem={renderItem}
+              onDragEnd={({ data, from, to }) => {
+                const fromItem = players[from];
+                const toItem = players[to];
 
-              // Block any drag involving headers
-              if (fromItem?.type === 'header' || toItem?.type === 'header') {
-                return;
-              }
+                // Block any drag involving headers
+                if (fromItem?.type === 'header' || toItem?.type === 'header') {
+                  return;
+                }
 
-              if (from === to) return;
+                if (from === to) return;
 
-              const newPlayers = [...players];
-              const temp = newPlayers[from];
-              newPlayers[from] = newPlayers[to];
-              newPlayers[to] = temp;
+                const newPlayers = [...players];
+                const temp = newPlayers[from];
+                newPlayers[from] = newPlayers[to];
+                newPlayers[to] = temp;
 
-              // Update positions only for players
-              if (newPlayers[from].type === 'player') {
-                newPlayers[from] = { ...newPlayers[from], position: from + 1 };
-              }
-              if (newPlayers[to].type === 'player') {
-                newPlayers[to] = { ...newPlayers[to], position: to + 1 };
-              }
+                // Update positions only for players
+                if (newPlayers[from].type === 'player') {
+                  newPlayers[from] = { ...newPlayers[from], position: from + 1 };
+                }
+                if (newPlayers[to].type === 'player') {
+                  newPlayers[to] = { ...newPlayers[to], position: to + 1 };
+                }
 
-              setPlayers(newPlayers);
-            }}
-            extraData={players}
-            showsVerticalScrollIndicator={false}
-            activationDistance={120}
-            autoscrollThreshold={100}
-            autoscrollSpeed={200}
-            contentContainerStyle={{
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              backgroundColor: '#fff',
-              borderBottomLeftRadius: 25,
-              borderBottomRightRadius: 25
-            }}
-          />
+                setPlayers(newPlayers);
+              }}
+              extraData={players}
+              showsVerticalScrollIndicator={false}
+              activationDistance={120}
+              autoscrollThreshold={100}
+              autoscrollSpeed={200}
+              contentContainerStyle={{
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                backgroundColor: '#fff',
+                borderBottomLeftRadius: 25,
+                borderBottomRightRadius: 25
+              }}
+            />
           </WWView>
         </GestureHandlerRootView>
 

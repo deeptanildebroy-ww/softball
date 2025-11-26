@@ -66,6 +66,7 @@ export default function CreateGameLines() {
         />
     );
 
+    console.log(gameState, "=======================");
 
 
 
@@ -127,7 +128,10 @@ export default function CreateGameLines() {
                     ref={editSheetRef}
                     isEdited={!!editUserIdRef.current}
                     dropdownItems={getAvailablePositions()}
-                    onSubmit={(playerData) => { updatePlayer(editUserIdRef.current, { name: playerData.playerName }) }}
+                    onSubmit={(playerData) => {
+                        updatePlayer(editUserIdRef.current, { name: playerData.playerName });
+                        editUserIdRef.current = null
+                    }}
                 />
             </WWView>
 

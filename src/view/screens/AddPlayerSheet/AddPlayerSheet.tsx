@@ -33,8 +33,8 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         validationSchema: Yup.object().shape({
             player: Yup.string().required('**Player name is required'),
             position: isEdited
-                ? Yup.string().notRequired() // when editing → not required
-                : Yup.string().required("**Fielding position is required"),,
+                ? Yup.string().optional() // when editing → not required
+                : Yup.string().required("**Fielding position is required"),
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
