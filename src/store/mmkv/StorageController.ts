@@ -40,7 +40,7 @@ class PersistanceStorage {
                 mmkvStorage.set(keyString, String(value));
             }
 
-            console.log(`✅ SET_DATA [${keyString}]:`, value, `(${typeof value})`);
+           
         } catch (err) {
             console.error(`❌ MMKV SET_DATA error for key ${keyString}:`, err);
         }

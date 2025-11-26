@@ -22,21 +22,7 @@ import { useBehavior } from '../../../hooks';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import { useKeyboardVisible } from '../../../utils/useKeyboardVisible';
 
-export const dropdownItems = [
-  { label: "1B", value: "1B" },
-  { label: "2B", value: "2B" },
-  { label: "SS", value: "SS" },
-  { label: "C", value: "C" },
-  { label: "P", value: "P" },
-  { label: "3B", value: "3B" },
-  { label: "LF", value: "LF" },
-  { label: "CF", value: "CF" },
-  { label: "RF", value: "RF" },
-  { label: "DP", value: "DP" },
-  { label: "FLEX", value: "FLEX" },
-  { label: "BENCH", value: "BENCH" },
 
-]
 const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
@@ -44,7 +30,7 @@ const CreateLineUp = () => {
   const isKeyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
-  const { updateLineupName, gameState, addPlayer } = useSoftballRulesEngine()
+  const { gameState, addPlayer,getAvailablePositions } = useSoftballRulesEngine()
 
 
   const formik = useFormik({
@@ -63,9 +49,9 @@ const CreateLineUp = () => {
 
 
   const handleSubmit = (data) => {
-    updateLineupName(formik.values.lineupName);
-    addPlayer(data)
+    addPlayer(data, formik.values.lineupName)
     navigation.replace(Screens.CreateGameLinesUp)
+
   }
 
 
@@ -142,7 +128,7 @@ const CreateLineUp = () => {
             </WWView>
             <AddPlayerSheet
               ref={sheetRef}
-              dropdownItems={dropdownItems}
+              dropdownItems={getAvailablePositions()}
               onSubmit={(playerData) => {
                 handleSubmit(playerData);
               }}

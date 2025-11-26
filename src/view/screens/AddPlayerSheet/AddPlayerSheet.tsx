@@ -13,9 +13,10 @@ import * as Yup from "yup";
 interface AddPlayerSheetProps {
     dropdownItems: { label: string; value: string }[];
     onSubmit?: (values: { playerName: string; fieldingPosition: string }) => void;
+    isEdited?: Boolean
 }
 
-const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit }, ref) => {
+const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit, isEdited }, ref) => {
     const internalRef = useRef<WWActionSheetRef>(null);
 
     useImperativeHandle(ref, () => ({
@@ -31,7 +32,9 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         },
         validationSchema: Yup.object().shape({
             player: Yup.string().required('**Player name is required'),
-            position: Yup.string().required('**Fielding position is required'),
+            position: isEdited
+                ? Yup.string().notRequired() // when editing → not required
+                : Yup.string().required("**Fielding position is required"),,
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
@@ -43,10 +46,12 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         }
     });
 
+
+
     return (
         <WWActionSheet ref={internalRef}>
             <ModalHeader
-                title="Add Player"
+                title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}
             />
 
@@ -62,27 +67,30 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                     />
                 </WWView>
 
-                <WWBlankSpace height={10} />
 
-                <WWView>
-                    <WWText>Fielding Position</WWText>
-                    <WWSingleSelectDropdown
-                        placeholder="Select Fielding Position"
-                        items={dropdownItems}
-                        containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
-                        selectedValue={formik.values.position}
-                        onSelect={value => {
-                            formik.setFieldValue('position', value.label);
-                        }}
-                    />
-                    {formik.touched.position && formik.errors.position && (
-                        <WWText style={{ color: 'red', fontSize: 9 }}>
-                            {formik.errors.position}
-                        </WWText>
-                    )}
-                </WWView>
+                {!isEdited && <> <WWBlankSpace height={10} />
 
-                <WWBlankSpace height={10} />
+                    <WWView>
+                        <WWText>Fielding Position</WWText>
+                        <WWSingleSelectDropdown
+                            placeholder="Select Fielding Position"
+                            items={dropdownItems}
+                            containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
+                            selectedValue={formik.values.position}
+                            onSelect={value => {
+                                formik.setFieldValue('position', value.label);
+                            }}
+                        />
+                        {formik.touched.position && formik.errors.position && (
+                            <WWText style={{ color: 'red', fontSize: 9 }}>
+                                {formik.errors.position}
+                            </WWText>
+                        )}
+                    </WWView>
+
+                    <WWBlankSpace height={10} /></>}
+
+
 
                 {/* <WWView>
                     <WWText>Original Position</WWText>
@@ -104,9 +112,10 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
                 <WWBlankSpace height={10} />
 
+
                 <WWButton
                     type="filled"
-                    label="ADD PLAYER"
+                    label={isEdited ? "UPDATE" : "ADD PLAYER"}
                     rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor="white" />}
                     onPress={() => {
                         formik.handleSubmit();

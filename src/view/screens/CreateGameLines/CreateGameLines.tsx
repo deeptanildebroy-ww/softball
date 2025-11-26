@@ -17,75 +17,6 @@ import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
-import { dropdownItems } from '../LineUp/LineUp';
-
-
-const PLAYERS = [
-    {
-        id: '1',
-        title: 'Casey Weiss',
-        playingPosition: 'DP',
-        originalPosition: 'DP',
-        number: 7,
-        variant: 'white' as const,
-    },
-    {
-        id: '2',
-        title: 'Sarah Johnson',
-        playingPosition: 'OF',
-        originalPosition: 'OF',
-        number: 12,
-        variant: 'white' as const,
-    },
-    {
-        id: '3',
-        title: 'Mike Thompson',
-        playingPosition: 'P',
-        originalPosition: 'P',
-        number: 23,
-        variant: 'white' as const,
-    },
-    {
-        id: '4',
-        title: 'Emma Davis',
-        playingPosition: 'C',
-        originalPosition: 'C',
-        number: 5,
-        variant: 'white' as const,
-    },
-    {
-        id: '5',
-        title: 'Ryan Martinez',
-        playingPosition: '1B',
-        originalPosition: '1B',
-        number: 18,
-        variant: 'grey' as const,
-    },
-    {
-        id: '6',
-        title: 'Jessica Lee',
-        playingPosition: '2B',
-        originalPosition: '2B',
-        number: 9,
-        variant: 'blue' as const,
-    },
-    {
-        id: '7',
-        title: 'Chris Anderson',
-        playingPosition: '3B',
-        originalPosition: '3B',
-        number: 14,
-        variant: 'white' as const,
-    },
-    {
-        id: '8',
-        title: 'Lisa Brown',
-        playingPosition: 'SS',
-        originalPosition: 'SS',
-        number: 3,
-        variant: 'white' as const,
-    },
-];
 
 
 
@@ -96,7 +27,9 @@ export default function CreateGameLines() {
     const sheetRef = useRef<WWActionSheetRef>(null);
     const [preGamePlateModal, setPreGamePlateModal] = useState(false);
     const [noRFModal, setNoRFModal] = useState(false);
-    const { gameState, addPlayer, updatePlayer, deletePlayer } = useSoftballRulesEngine()
+    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions } = useSoftballRulesEngine();
+    const editUserIdRef = useRef();;
+    const editSheetRef = useRef<WWActionSheetRef>(null);
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -108,9 +41,9 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
-    const renderCard = ({ item }: { item: typeof PLAYERS[0] }) => (
+    const renderCard = ({ item }: any) => (
         <GradientCard
-            item={item}
+            id={item.id}
             title={item.player}
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
@@ -118,29 +51,32 @@ export default function CreateGameLines() {
             number={item.battingOrder}
             variant={item.type == "FLEX" ? "orange" : item.type == "DP" ? "blue" : item.type == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
-            onKebabPress={() => handleKebabPress(item.id)}
+            // onKebabPress={() => handleKebabPress(item.id)}
             showButton={false}
             buttonText="Edit"
             buttonVariant="white"
             onButtonPress={() => handleButtonPress(item.id)}
             onDelete={(id) => {
-                deletePlayer(id)}}
-            onEdit={() => {}}
+                deletePlayer(id)
+            }}
+            onEdit={(id) => {
+                editSheetRef.current?.show()
+                editUserIdRef.current = id
+            }}
         />
     );
 
 
-    console.log(gameState, "======");
 
 
     return (
         <>
             <WWView style={{ flex: 1, backgroundColor: "white" }}>
-                <Header title={gameState?.name} />
+                <Header title={'Create Line-up'} />
                 <WWView safeArea={{ bottom: true }} style={styles.container}>
                     <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                         <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
-                            Create Your Game Line-Up
+                            {gameState?.name}
                         </WWText>
                         <WWBlankSpace height={hp(1)} />
                         <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
@@ -182,8 +118,16 @@ export default function CreateGameLines() {
 
                 <AddPlayerSheet
                     ref={sheetRef}
-                    dropdownItems={dropdownItems}
+                    dropdownItems={getAvailablePositions()}
                     onSubmit={(playerData) => { addPlayer(playerData) }}
+                />
+
+
+                <AddPlayerSheet
+                    ref={editSheetRef}
+                    isEdited={!!editUserIdRef.current}
+                    dropdownItems={getAvailablePositions()}
+                    onSubmit={(playerData) => { updatePlayer(editUserIdRef.current, { name: playerData.playerName }) }}
                 />
             </WWView>
 

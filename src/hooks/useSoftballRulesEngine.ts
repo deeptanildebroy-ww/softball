@@ -66,6 +66,9 @@ const INITIAL_STATE: SoftballLineup = {
   }
 };
 
+
+
+
 // ==========================================
 // 2. THE HOOK
 // ==========================================
@@ -415,19 +418,41 @@ export const useSoftballRulesEngine = () => {
   // 3. CORE FUNCTIONS
   // ==========================================
 
-
   /**
- * UPDATE LINEUP NAME
- * - Updates only the name of the lineup/game.
- * - Persists immediately to MMKV.
- */
-  const updateLineupName = useCallback((newName: string) => {
-    saveGame({
-      ...gameState,
-      name: newName
-    });
+   * GET AVAILABLE POSITIONS FOR DROPDOWN
+   * - Shows only BENCH when all field positions are taken
+   * - Excludes BENCH from normal filtering logic
+   * - DP, FLEX always available
+   */
+  const getAvailablePositions = useCallback((): Array<{ label: string; value: string }> => {
+    const allPositions = [
+      { label: "1B", value: "1B" },
+      { label: "2B", value: "2B" },
+      { label: "3B", value: "3B" },
+      { label: "C", value: "C" },
+      { label: "P", value: "P" },
+      { label: "LF", value: "LF" },
+      { label: "CF", value: "CF" },
+      { label: "RF", value: "RF" },
+      { label: "SS", value: "SS" },
+      { label: "DP", value: "DP" },
+      { label: "FLEX", value: "FLEX" },
+      { label: "BENCH", value: "BENCH" },
+    ];
 
-  }, [gameState]);
+    // get already assigned positions
+    const assigned = gameState?.lineup?.map(i => i.position) ?? [];
+
+    // remove already taken positions, but DO NOT remove BENCH
+    const available = allPositions.filter(
+      item => item.value === "BENCH" || !assigned.includes(item.value)
+    );
+
+    return available;
+  }, [gameState.lineup]);
+
+
+
 
 
   /**
@@ -436,7 +461,7 @@ export const useSoftballRulesEngine = () => {
    * - Validates DP/Flex uniqueness if starter.
    * - Validates Position uniqueness if starter & fielding.
    */
-  const addPlayer = useCallback((newPlayer: Player) => {
+  const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
     // 1. Check Lineup Size for Auto-Assignment
     const currentCount = gameState.lineup.length;
     const isStarter = currentCount < 10;
@@ -457,49 +482,15 @@ export const useSoftballRulesEngine = () => {
       originalType: 'regular'
     };
 
-    // 3. Validation: Role Constraints (Only for Starters)
-    if (playerToAdd.starter) {
-      const hasDP = gameState.lineup.some(p => p.starter && p.originalType === 'DP');
-      const hasFlex = gameState.lineup.some(p => p.starter && p.originalType === 'FLEX');
 
-      if (playerToAdd.type === 'DP' && hasDP) {
-        toastError("Config Error", "Lineup already has a DP.");
-        return;
-      }
-      if (playerToAdd.type === 'FLEX' && hasFlex) {
-        toastError("Config Error", "Lineup already has a Flex player.");
-        return;
-      }
-    }
 
-    // 4. Validation: Position Uniqueness (Only for Active Fielders)
-    if (playerToAdd.starter && playerToAdd.position) {
-      const validPositions = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
-
-      if (!validPositions.includes(playerToAdd.position)) {
-        toastError("Data Error", `Invalid position: ${playerToAdd.position}`);
-        return;
-      }
-
-      const positionTaken = gameState.lineup.some(p =>
-        !p.isBenched &&             // Active
-        p.fielding &&               // Fielding
-        p.position === playerToAdd.position // Same Spot
-      );
-
-      if (positionTaken) {
-        toastError("Position Error", `Position ${playerToAdd.position} is already taken.`);
-        return;
-      }
-    }
-
-    // 5. Execute Update
     const updatedLineup = [...gameState.lineup, playerToAdd];
     let updatedFieldPositions = { ...gameState.fieldPositions };
 
     if (playerToAdd.starter && playerToAdd.fielding && playerToAdd.position) {
       updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
     }
+
 
     saveGame({
       ...gameState,
@@ -510,6 +501,16 @@ export const useSoftballRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
+
+
+    if (lineupname) {
+      saveGame({
+        ...gameState,
+        name: lineupname
+      });
+    }
+
+
   }, [gameState]);
 
 
@@ -519,98 +520,29 @@ export const useSoftballRulesEngine = () => {
  * - Validates Position uniqueness if the position is changed.
  * - Syncs changes with the visual field map.
  */
-  const updatePlayer = useCallback((
-    playerId: string,
-    updates: { name?: string; position?: string; originalPosition?: string }
-  ) => {
+ const updatePlayer = useCallback((
+  playerId: string,
+  updates: { name?: string; position?: string }
+) => {
+  const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
+  if (playerIndex === -1) return toastError("Update Error", "Player not found.");
 
-    // 1. Find the existing player
-    const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) {
-      toastError("Update Error", "Player not found.");
-      return;
-    }
-    const existingPlayer = gameState.lineup[playerIndex];
+  const updatedLineup = [...gameState.lineup];
 
-    // Determine final values (use new update or keep existing)
-    const finalName = updates.name !== undefined ? updates.name : existingPlayer.player;
-    const finalPos = updates.position !== undefined ? updates.position : existingPlayer.position;
-    const finalOrigPos = updates.originalPosition !== undefined ? updates.originalPosition : existingPlayer.originalPosition;
+  updatedLineup[playerIndex] = {
+    ...updatedLineup[playerIndex],
+    ...(updates.name && { player: updates.name }),
+    ...(updates.position && { position: updates.position }),
+  };
 
-    // 2. VALIDATION: Position (Only if position changed & player is active)
-    if (updates.position && finalPos !== existingPlayer.position) {
-      // We only care about collisions if they are currently on the field
-      if (existingPlayer.starter && existingPlayer.fielding && !existingPlayer.isBenched) {
+  saveGame({
+    ...gameState,
+    lineup: updatedLineup
+  });
 
-        // A. Check format
-        const validPositions = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
-        if (!validPositions.includes(finalPos!)) {
-          toastError("Data Error", `Invalid position code: ${finalPos}`);
-          return;
-        }
+}, [gameState]);
 
-        // B. Check collision (Exclude SELF)
-        const positionTaken = gameState.lineup.some(p =>
-          p.id !== playerId &&    // Not me
-          !p.isBenched &&         // Active
-          p.fielding &&           // Fielding
-          p.position === finalPos // Same Spot
-        );
 
-        if (positionTaken) {
-          toastError("Position Error", `Position ${finalPos} is already taken.`);
-          return;
-        }
-      }
-    }
-
-    // 3. UPDATE FIELD MAP (Visual Sync)
-    let updatedFieldPositions = { ...gameState.fieldPositions };
-
-    // Scenario A: Position Changed
-    // Remove from old spot, add to new spot
-    if (updates.position && finalPos !== existingPlayer.position) {
-      // Clear old spot if it exists
-      if (existingPlayer.position) {
-        const oldKey = existingPlayer.position as keyof FieldPositions;
-        // Only delete if it currently holds THIS player's name
-        if (updatedFieldPositions[oldKey] === existingPlayer.player) {
-          delete updatedFieldPositions[oldKey];
-        }
-      }
-      // Set new spot (if they are currently fielding)
-      if (existingPlayer.fielding && !existingPlayer.isBenched && finalPos) {
-        updatedFieldPositions[finalPos as keyof FieldPositions] = finalName;
-      }
-    }
-    // Scenario B: Only Name Changed (But position stayed same)
-    // Update the name text at their current position
-    else if (updates.name && finalName !== existingPlayer.player) {
-      if (existingPlayer.position) {
-        const posKey = existingPlayer.position as keyof FieldPositions;
-        if (updatedFieldPositions[posKey] === existingPlayer.player) {
-          updatedFieldPositions[posKey] = finalName;
-        }
-      }
-    }
-
-    // 4. APPLY UPDATES TO LINEUP
-    const updatedLineup = [...gameState.lineup];
-    updatedLineup[playerIndex] = {
-      ...existingPlayer,
-      player: finalName,           // Update Name
-      position: finalPos,          // Update Current Pos
-      originalPosition: finalOrigPos // Update Original Pos
-    };
-
-    // 5. SAVE
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      fieldPositions: updatedFieldPositions
-    });
-
-  }, [gameState]);
 
 
 
@@ -917,7 +849,7 @@ export const useSoftballRulesEngine = () => {
 
   return {
     gameState,
-    updateLineupName,
+    getAvailablePositions,
     addPlayer,
     updatePlayer,
     deletePlayer,
