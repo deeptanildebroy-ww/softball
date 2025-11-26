@@ -456,7 +456,7 @@ export const useSoftballRulesEngine = () => {
       position: newPlayer.position,
       originalPosition: newPlayer.position,
       reentriesUsed: 0,
-      type: newPlayer.position == "DP" ? "DP" : !isStarter ? "BENCH" : currentCount + 1 == 10 ? "FLEX" : 'regular',
+      type: newPlayer?.position == "DP" ? "DP" : !isStarter ? "BENCH" : currentCount + 1 == 10 ? "FLEX" : 'regular',
       originalType: 'regular'
     };
 
