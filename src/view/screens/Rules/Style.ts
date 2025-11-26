@@ -27,18 +27,25 @@ export const RulesStyle = createStyle(({ colors }) => ({
         borderWidth: 1,
         borderColor: colors ?.[ColorName.purpleborder],
         paddingTop: 40,
+        paddingBottom: 0,
+        // marginBottom: 40,
+        maxHeight: '77%',
         // paddingHorizontal: 1,
     },
     flatlist: {
         backgroundColor: colors ?.[ColorName.white],
-        borderBottomLeftRadius: 10,
-        borderBottomRightRadius: 10,
+        borderBottomLeftRadius: 15,
+        borderBottomRightRadius: 15,
         paddingHorizontal: 16,
+    },
+    boldText: {
+        fontWeight: 'bold',
     },
     ruleItem: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        marginVertical: 12,
+        paddingVertical: 12,
+        // backgroundColor: 'red',
     },
     bullet: {
         marginRight: 10,
@@ -46,9 +53,9 @@ export const RulesStyle = createStyle(({ colors }) => ({
     },
     ruleText: {
         flex: 1,
-        fontSize: FontSize.Size.small_4x,
-        fontFamily: FontFamily.INTER.REGULAR,
-        color: colors ?.[ColorName.black],
+        fontSize: FontSize.Size.small_3x,
+        fontFamily: FontFamily.INTER.MEDIUM,
+        color: colors ?.[ColorName.grey4],
     },
     separator: {
         height: 1,
