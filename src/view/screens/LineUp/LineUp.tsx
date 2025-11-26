@@ -19,6 +19,7 @@ import * as Yup from 'yup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
+import { useKeyboardVisible } from '../../../utils/useKeyboardVisible';
 
 const dropdownItems = [
   { label: "1B", value: "1B" },
@@ -37,6 +38,7 @@ const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
   const behavior = useBehavior();
+  const isKeyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
 
@@ -87,7 +89,7 @@ const CreateLineUp = () => {
                   <WWView style={{
                     backgroundColor: '#fff',
                     width: '100%',
-                    height: '37%',
+                    height: isKeyboardVisible ? '37%' : '27%',
                     // height: '40%',
                     borderRadius: 25,
                     shadowColor: '#000',
