@@ -8,7 +8,6 @@ import { ColorName, useColor } from '../../../model';
 import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import LogCard, { GameLogItem } from '../../sections/LogCard/LogCard';  // import your extracted component
-import TabBar  from '../../components/ui/WWTopBar';
 
 const gameLogs: GameLogItem[] = [
   {
@@ -46,14 +45,15 @@ const gameLogs: GameLogItem[] = [
 const Gamelog = () => {
   const styles = useStylesheet(GamelogStyles);
   const color = useColor();
-  const [tab,setTab] = useState('activeLineUp')
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
-      <Header title="Game Log" isHeaderPickShow={true} onTabPress={(tab) => {setTab(tab)}}/>
+      <Header
+        title="Game Log"
+      />
       <WWView style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
           <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} >
-            {tab === 'activeLineUp' ? `View Game Log` : `View History`}
+            View Game Log
           </WWText>
           <WWBlankSpace height={10} />
           <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_4x} family={FontFamily.INTER.REGULAR} >
