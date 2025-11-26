@@ -534,7 +534,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
         // if (isActive) return;  // Disable during drag
         // setIsMenuVisible(false);
         console.log('item',item);
-        
+
         onDelete?.(item.id);
     }, [onDelete, isActive]);
 
@@ -589,8 +589,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
                             <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
                                 {title}
                             </Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>{originalPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>PLAYING  : {playingPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>ORIGINAL : {originalPosition}</Text>
                         </View>
 
                         {/* Right Section - Actions */}

@@ -12,7 +12,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
 import { Alert, FlatList } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
+import DraggableFlatList, { NestableScrollContainer, RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
@@ -292,29 +292,6 @@ const Welcome = () => {
   }, []);
 
   // Drag handler - batting order swap only
-  const handleActiveDragEnd = useCallback(({ from, to }: {
-    data: Player[];
-    from: number;
-    to: number
-  }) => {
-    if (from === to) return;
-
-    const fromPlayer = activePlayers[from];
-    const toPlayer = activePlayers[to];
-
-    // Swap battingOrder only (preserve position, fielding)
-    const newPlayers = players.map(p => {
-      if (p.id === fromPlayer.id) {
-        return { ...p, battingOrder: toPlayer.battingOrder };
-      }
-      if (p.id === toPlayer.id) {
-        return { ...p, battingOrder: fromPlayer.battingOrder };
-      }
-      return p;
-    });
-
-    saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
-  }, [activePlayers, players, saveGame]);
 
   // Render active player
   const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<Player>) => {
@@ -433,15 +410,41 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '80%' }}>
-          <WWView style={{ flex: 1 }}>
+        <GestureHandlerRootView style={{ height: '90%'}}>
+          {/* <WWScrollView showIndicator={false} contentContainerStyle={{ backgroundColor : '#fff' , borderBottomLeftRadius : 25 , borderBottomRightRadius : 25}}> */}
+          <NestableScrollContainer
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              backgroundColor: '#fff', borderBottomLeftRadius: 25, borderBottomRightRadius: 25
+            }}>
             {/* Active Lineup - Draggable */}
-            <LineHeading title="Active Lineup (Drag to Reorder)" />
+            {/* <LineHeading title="Mock Lineup (Drag to Reorder)" /> */}
             <DraggableFlatList
               data={activePlayers}
               keyExtractor={(item) => item.id}
               renderItem={renderActiveItem}
-              onDragEnd={handleActiveDragEnd}
+              onDragEnd={({ from, to }: {
+                data: Player[];
+                from: number;
+                to: number
+              }) => {
+                if (from === to) return;
+
+                const fromPlayer = activePlayers[from];
+                const toPlayer = activePlayers[to];
+
+                const newPlayers = players.map(p => {
+                  if (p.id === fromPlayer.id) {
+                    return { ...p, battingOrder: toPlayer.battingOrder };
+                  }
+                  if (p.id === toPlayer.id) {
+                    return { ...p, battingOrder: fromPlayer.battingOrder };
+                  }
+                  return p;
+                });
+
+                saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
+              }}
               showsVerticalScrollIndicator={false}
               activationDistance={120}
               autoscrollThreshold={100}
@@ -456,7 +459,7 @@ const Welcome = () => {
             {/* Bench - Read-Only */}
             {benchPlayers.length > 0 && (
               <>
-                <LineHeading title="Bench Players" />
+                <LineHeading title="Available Bench" />
                 <FlatList
                   data={benchPlayers}
                   keyExtractor={(item) => item.id}
@@ -472,7 +475,8 @@ const Welcome = () => {
                 />
               </>
             )}
-          </WWView>
+          {/* </WWScrollView> */}
+          </NestableScrollContainer>
         </GestureHandlerRootView>
       </WWModal>
     </PageBackground>
