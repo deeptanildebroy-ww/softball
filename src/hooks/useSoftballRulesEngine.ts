@@ -427,8 +427,6 @@ export const useSoftballRulesEngine = () => {
       name: newName
     });
 
-    console.log(newName);
-
   }, [gameState]);
 
 

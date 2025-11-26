@@ -69,8 +69,6 @@ const CreateLineUp = () => {
   }
 
 
-
-
   return (
     <>
       <PageBackground ballImage={false}>
