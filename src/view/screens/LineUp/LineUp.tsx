@@ -20,6 +20,7 @@ import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+import { useKeyboardVisible } from '../../../utils/useKeyboardVisible';
 
 export const dropdownItems = [
   { label: "1B", value: "1B" },
@@ -40,6 +41,7 @@ const CreateLineUp = () => {
   const styles = useStylesheet(LineUpStyles);
   const color = useColor();
   const behavior = useBehavior();
+  const isKeyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
   const { updateLineupName, gameState, addPlayer } = useSoftballRulesEngine()
@@ -102,7 +104,7 @@ const CreateLineUp = () => {
                   <WWView style={{
                     backgroundColor: '#fff',
                     width: '100%',
-                    height: '37%',
+                    height: isKeyboardVisible ? '37%' : '27%',
                     // height: '40%',
                     borderRadius: 25,
                     shadowColor: '#000',
