@@ -91,7 +91,7 @@ interface UseSoftballRulesEngineReturn {
   enforceOPBatOnly: (opPlayer: Player) => boolean;
   enforceOPPositionSwap: (opPlayer: Player, targetPlayer: Player) => boolean;
   enforceStarterReentryOnce: (starterPlayer: Player) => boolean;
-  enforceBenchSubOnce: (benchPlayer: BenchPlayer) => boolean;
+  enforceBenchSubOnce: (benchPlayer: Player) => boolean;
   enforceFlexAnyPosition: (flexPlayer: Player, position: keyof FieldPositions) => boolean;
   enforceDPAnyPosition: (dpPlayer: Player, position: keyof FieldPositions) => boolean;
   enforceFlexBatDropsTo9: (flexPlayer: Player) => boolean;
@@ -104,7 +104,7 @@ interface UseSoftballRulesEngineReturn {
 
   // Utilities
   canReenter: (player: Player) => boolean;
-  canSubstitute: (player: BenchPlayer) => boolean;
+  canSubstitute: (player: Player) => boolean;
 }
 
 // 3. COMPLETE TYPESCRIPT HOOK
