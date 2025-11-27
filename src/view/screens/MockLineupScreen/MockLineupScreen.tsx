@@ -1,82 +1,44 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { useStylesheet } from '../../../controller';
-import { WWActionSheetRef, WWButton, WWView } from '../../components';
-import { GradientCard, Header } from '../../sections';
+import { hp, useStylesheet, wp } from '../../../controller';
+import { WWActionSheetRef, WWBlankSpace, WWButton, WWModal, WWView } from '../../components';
+import { GradientCard, Header, ModalHeader } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { MockUpLinesUpDragScreenStyle } from './Style';
 import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
-import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import LottieView from 'lottie-react-native';
 import { AnimatedFile } from '../../../assets';
 import { useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
+import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 
 export default function MockLineUpScreen() {
-    const { getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
+    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
-    const [players, setPlayers] = useState<any>(() => {
-        const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
-        if (savedData) {
-            try {
-                console.log('====================================');
-                console.log('LOADED FROM MMKV');
-                console.log(savedData);
-                console.log('====================================');
-                return JSON.parse(savedData);
-            } catch (e) {
-                console.error("Failed to parse saved game", e);
-                return MOCK_INITIAL_STATE;
-            }
-        }
-        return MOCK_INITIAL_STATE;
-    });
+    const [ConfirmationModal, setConfirmationModal] = useState(false);
+
     const styles = useStylesheet(MockUpLinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
+    const { error, message, type } = checkLineupStatus();
 
-      const saveGame = useCallback((newPlayers: any) => {
-        setPlayers(newPlayers);
-        StorageController.SET_DATA(
-          PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-          JSON.stringify(newPlayers)
-        );
-      }, []);
-    
-      // Variant helper
-      const getVariant = useCallback((type: string) => {
+
+    // Variant helper
+    const getVariant = useCallback((type: string) => {
         if (type === 'DP') return 'blue';
         if (type === 'FLEX') return 'orange';
         if (type === 'BENCH') return 'grey';
         return 'white';
-      }, []);
+    }, []);
 
-    const updatePlayerName = useCallback((playerId: string, newName: string) => {
-        // 1. Create a new array with the updated player name
-        const updatedPlayers = players.map((p) => {
-            if (p.id === playerId) {
-                return { ...p, player: newName };
-            }
-            return p;
-        });
 
-        // 2. Update State
-        setPlayers(updatedPlayers);
 
-        // 3. Persist to Storage
-        StorageController.SET_DATA(
-            PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-            JSON.stringify(updatedPlayers)
-        );
-    }, [players]);
-    
-    
-      // Render active player
+
+    // Render active player
     const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<any>) => {
         const displayPosition = item.fielding && item.position
             ? item.position
@@ -95,7 +57,7 @@ export default function MockLineUpScreen() {
                         showKebabIcon={true}
                         onEdit={(id) => {
                             console.log('====================================');
-                            console.log('EDIT',id);
+                            console.log('EDIT', id);
                             console.log('====================================');
 
                             editSheetRef.current?.show();
@@ -174,7 +136,7 @@ export default function MockLineUpScreen() {
                             setPlayers(sortedPlayers);
 
                             // Persist to parent/storage
-                            if (saveGame) saveGame(sortedPlayers);
+                            if (saveMockGame) saveMockGame(sortedPlayers);
                         }}
                         showsVerticalScrollIndicator={false}
                         activationDistance={20} // Lowered for better responsiveness
@@ -217,7 +179,7 @@ export default function MockLineUpScreen() {
                             />
                         }
                         onPress={() => {
-                            navigation.navigate(Screens.Welcome);
+                            setConfirmationModal(true)
                         }}
                     />
                 </WWView>
@@ -238,7 +200,7 @@ export default function MockLineUpScreen() {
                     ref={editSheetRef}
                     isEdited={true}
                     userdata={editUserData}
-                    dropdownItems={getAvailablePositions()}
+                    dropdownItems={[]}
                     onSubmit={(playerData) => {
                         if (editUserData) {
                             updatePlayerName(editUserData.id, playerData.player);
@@ -249,6 +211,64 @@ export default function MockLineUpScreen() {
                         }
                     }}
                 />
+
+
+                <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
+                    <ModalHeader
+                        title={message}
+                    // onClose={() => setConfirmationModal(false)}
+                    />
+
+                    <WWView style={{
+                        backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16,
+                    }}>
+
+                        <WWView style={{
+                            // flex: 1,
+                            flexDirection: "row",
+                            marginTop: 10,
+
+                        }}>
+                            <WWView style={{
+                                flex: 1
+                            }}>
+
+                                <WWButton
+                                    label='Cancel'
+                                    type='filled'
+                                    backgroundColor="#F5523C"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                    onPress={() => { setConfirmationModal(false) }}
+                                />
+                            </WWView>
+                            <WWBlankSpace width={wp(2)} />
+                            <WWView style={{
+                                flex: 1
+                            }}>
+
+                                <WWButton
+                                    label='Proceed'
+                                    type='outline'
+                                    // backgroundColor="#F5523C"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                    onPress={() => {
+                                        addingMockDataToOriginalLinesup(type);
+                                        navigation.replace(Screens.CreateGameLinesUp)
+                                    }}
+                                />
+                            </WWView>
+                        </WWView>
+
+                    </WWView>
+                </WWModal>
+
 
             </WWView>
         </GestureHandlerRootView>

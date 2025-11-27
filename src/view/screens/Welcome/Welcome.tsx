@@ -15,10 +15,10 @@ import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-nativ
 import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
-import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 
 // Player Interface
 interface Player {
@@ -110,7 +110,7 @@ const Welcome = () => {
             number={item.battingOrder}
             variant={getVariant(item.type)}
             showKebabIcon={true}
-            onEdit={(id) => {}}
+            onEdit={(id) => { }}
             notAllowedDelete={true}
             showButton={false}
             showAvatar={true}
@@ -122,6 +122,8 @@ const Welcome = () => {
     );
   }, [getVariant]);
 
+  console.log(gameState,'welcome=======');
+  
 
   return (
     <PageBackground ballImage={true}>
@@ -163,7 +165,7 @@ const Welcome = () => {
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => {}}
+              onPress={() => { }}
             />
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
@@ -204,7 +206,7 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '90%' , backgroundColor : '#fff' , paddingBottom : 50}}>
+        <GestureHandlerRootView style={{ height: '90%', backgroundColor: '#fff', paddingBottom: 50 }}>
           <DraggableFlatList
             data={players}
             keyExtractor={(item) => item.id}
@@ -298,12 +300,12 @@ const Welcome = () => {
               paddingVertical: 8,
               backgroundColor: '#fff',
             }}
-          />       
+          />
           <WWView style={{ paddingHorizontal: 16 }}>
-            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => {navigation.navigate(Screens.CreateGameLinesUp)}} />
+            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => { navigation.navigate(Screens.CreateGameLinesUp) }} />
           </WWView>
 
-            {/* </WWScrollView> */}
+          {/* </WWScrollView> */}
           {/* </NestableScrollContainer> */}
         </GestureHandlerRootView>
       </WWModal>
