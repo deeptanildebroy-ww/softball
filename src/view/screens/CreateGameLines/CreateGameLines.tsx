@@ -30,14 +30,12 @@ export default function CreateGameLines() {
     const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
-    const errorMessageRef = useRef("");
+    const [errorMessage, setErrorMessage] = useState('');
     const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const [confirmation, setConfirmation] = useState('')
     const customModalRef = useRef<CustomModalRef>(null);
-
-
     const openErrorModal = () => {
         customModalRef.current?.open();
     }
@@ -89,10 +87,12 @@ export default function CreateGameLines() {
 
 
         const res = validateFullLineup();
+        console.log('res......', res)
         if (res.error) {
+            setErrorMessage(res.message ?? 'Something went wrong.');
             openErrorModal();
             // setErrorModal(true);
-            errorMessageRef.current = res.message;
+            
         } else {
             setConfirmationModal(true)
         }
@@ -213,7 +213,7 @@ export default function CreateGameLines() {
             <WWModal isVisible={errorModal} onRequestClose={() => setErrorModal(false)}>
 
                 <ModalHeader
-                    title={errorMessageRef.current}
+                    title={errorMessage}
                     // showCloseButton={true}
                     // centerText={true}
                     onClose={() => setErrorModal(false)}
@@ -241,7 +241,7 @@ export default function CreateGameLines() {
             {/* Custom Modal */}
             <CustomModal ref={customModalRef} position='middle'>
                 <ModalHeader
-                    title={errorMessageRef.current}
+                    title={errorMessage}
                 />
                 <WWView style={{
                     backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(12), borderBottomLeftRadius: 22,
