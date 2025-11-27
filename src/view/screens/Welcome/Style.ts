@@ -57,9 +57,6 @@ export const welcomeStyles = createStyle(({ wp, hp, colors }) => ({
         borderWidth: 1,
         borderColor: '#ddd',
     },
-    proceedButton: {
-        backgroundColor: , // Your app primary color
-    },
     cancelText: {
         color: '#666',
         fontWeight: '600',

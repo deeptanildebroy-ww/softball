@@ -10,15 +10,12 @@ import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
-import { Alert, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import DraggableFlatList, { NestableScrollContainer, RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
+import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
 import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
-import { View } from 'react-native/types_generated/index';
-import { Text } from 'react-native-svg';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 
