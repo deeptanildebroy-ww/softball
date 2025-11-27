@@ -28,7 +28,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         hide: () => internalRef.current?.hide(),
         setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
     }));
-    const keyboardHeight = useKeyboardHeight();
+    // const keyboardHeight = useKeyboardHeight();
 
     const formik = useFormik({
         initialValues: {
@@ -57,6 +57,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
             formik.setFieldValue("player", userdata.player)
         }
     }, [isEdited, userdata])
+
 
 
     return (
@@ -116,13 +117,14 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                     style={{ height: 50, justifyContent: "center", alignItems: "center" }}
                 /> : <WWButton
                     type="filled"
-                    label={"ADD"}
-                    rightIcon={< WWImage source={ImageName.add} height={20} width={20} tintColor="white" />}
+                    label={"ADD PLAYER"}
+                    rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor="white" />}
                     onPress={() => {
                         formik.handleSubmit();
                     }}
                     style={{ height: 50 }}
                 />}
+
 
             </WWView>
             <WWBlankSpace height={10} />

@@ -15,9 +15,10 @@ import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-nativ
 import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
-import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
+import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 
 // Player Interface
 interface Player {
@@ -41,7 +42,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState } = useSoftballRulesEngine()
+  const { gameState, checkAllPlayerAlignWithRules } = useSoftballRulesEngine()
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -61,205 +62,6 @@ const Welcome = () => {
     }
   ];
 
-  const MOCK_INITIAL_STATE: any = useMemo(() => [
-    {
-      id: generateUUID(),
-      player: 'Sarah Johnson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 1,
-      position: 'LF',
-      originalPosition: 'LF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Emily Carter',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 2,
-      position: 'CF',
-      originalPosition: 'CF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Olivia Brown',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 3,
-      position: 'RF',
-      originalPosition: 'RF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Chloe Wilson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 4,
-      position: '1B',
-      originalPosition: '1B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Grace Miller',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 5,
-      position: '2B',
-      originalPosition: '2B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Ava Davis',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 6,
-      position: '3B',
-      originalPosition: '3B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Casey Thompson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: false,
-      battingOrder: 7,
-      position: null,
-      originalPosition: 'DP',
-      type: 'DP',
-      originalType: 'DP',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Zoe Parker',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 8,
-      position: 'SS',
-      originalPosition: 'SS',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Lauren King',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 9,
-      position: 'C',
-      originalPosition: 'C',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Megan Flores',
-      starter: true,
-      isBenched: false,
-      batting: false,
-      fielding: true,
-      battingOrder: 10,
-      position: 'P',
-      originalPosition: 'P',
-      type: 'FLEX',
-      originalType: 'FLEX',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Hannah Martinez',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 11,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Sophia Lee',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 12,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Isabella White',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 13,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Emma Taylor',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 14,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    }
-  ], []);
-
   const [players, setPlayers] = useState<Player[]>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
     if (savedData) {
@@ -273,10 +75,6 @@ const Welcome = () => {
     return MOCK_INITIAL_STATE;
   });
 
-  console.log('====================================');
-  console.log('INITIAL PLAYERS');
-  console.log(players);
-  console.log('====================================');
 
   // Save to MMKV
   const saveGame = useCallback((newPlayers: Player[]) => {
@@ -359,7 +157,7 @@ const Welcome = () => {
               label="USE MOCK LINE UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                setOpenMockUpModal(true);
+                navigation.navigate(Screens.MockUpLinesUpDragScreen)
               }
               }
             />
@@ -367,7 +165,17 @@ const Welcome = () => {
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => modalRef.current?.open()}
+              onPress={() => {
+                const { success, message } = checkAllPlayerAlignWithRules();
+                if (!success && message == "no lineup") {
+                  navigation.navigate(Screens.CreateLineUp)
+                } else if (!success) {
+                  navigation.navigate(Screens.CreateGameLinesUp)
+                } else {
+                  navigation.navigate(Screens.TabScreen)
+                }
+
+              }}
             />
             <WWBlankSpace height={hp(2)} />
             <WWText style={[styles.bottomText]} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
@@ -473,16 +281,6 @@ const Welcome = () => {
                 }
                 return p;
               });
-
-              // If Flex swapped with DP, we might need to update their types/fielding status
-              // based on 'flexBatsForDP' logic from your engine.
-              // This is a basic implementation updates the order, but you might want to 
-              // toggle properties here if your engine requires it:
-              /* 
-              if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
-                 // Logic to set Flex to batting=true, etc.
-              }
-              */
 
               console.log('====================================');
               console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);

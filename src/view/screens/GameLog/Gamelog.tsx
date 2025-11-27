@@ -26,21 +26,21 @@ const gameLogs: GameLogItem[] = [
     des: `Try "DP Takes Field" to create an OP, or "Flex Bats for DP" to drop to 9 players.`,
     time: "19:50:57"
   },
-  {
-    type: 'goal',
-    des: "Training simulator loaded! Casey Weiss (DP) bats #7 but does not field. Cameron Carver (Flex) fields but does not bat.",
-    time: "19:50:57"
-  },
-  {
-    type: 'exclaimation',
-    des: "Position validation is active — all 9 defensive Position changes must always be filled!",
-    time: "19:50:57"
-  },
-  {
-    type: 'box_tick',
-    des: `Try "DP Takes Field" to create an OP, or "Flex Bats for DP" to drop to 9 players.`,
-    time: "19:50:57"
-  },
+  // {
+  //   type: 'goal',
+  //   des: "Training simulator loaded! Casey Weiss (DP) bats #7 but does not field. Cameron Carver (Flex) fields but does not bat.",
+  //   time: "19:50:57"
+  // },
+  // {
+  //   type: 'exclaimation',
+  //   des: "Position validation is active — all 9 defensive Position changes must always be filled!",
+  //   time: "19:50:57"
+  // },
+  // {
+  //   type: 'box_tick',
+  //   des: `Try "DP Takes Field" to create an OP, or "Flex Bats for DP" to drop to 9 players.`,
+  //   time: "19:50:57"
+  // },
 ];
 
 const Gamelog = () => {

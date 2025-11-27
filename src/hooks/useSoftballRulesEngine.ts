@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { StorageController } from '../store/mmkv/StorageController'; // Your provided file
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
+import { ToastMessage } from '../adapter/alert/ToastMessage';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
@@ -410,8 +411,8 @@ export const useSoftballRulesEngine = () => {
   };
 
   // --- HELPER: Toast/Alert ---
-  const toastError = (title: string, message: string) => {
-    Alert.alert(title, message);
+  const toastError = (message: string) => {
+    ToastMessage.TOAST_LONG_BOTTOM(message);
   };
 
   // ==========================================
@@ -516,7 +517,7 @@ export const useSoftballRulesEngine = () => {
     updates: { name?: string; position?: string }
   ) => {
     const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) return toastError("Update Error", "Player not found.");
+    if (playerIndex === -1) return toastError("Player not found.");
 
     const updatedLineup = [...gameState.lineup];
 
@@ -549,7 +550,7 @@ export const useSoftballRulesEngine = () => {
     const playerToDelete = gameState.lineup.find(p => p.id === playerId);
 
     if (!playerToDelete) {
-      toastError("Delete Error", "Player not found.");
+      toastError("Player not found.");
       return;
     }
 
@@ -593,86 +594,86 @@ export const useSoftballRulesEngine = () => {
  * 3. Field Completeness (All 9 positions filled).
  * 4. Position Uniqueness (No two players sharing a spot).
  */
-const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
+  const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
 
-  const activePlayers = gameState.lineup;
+    const activePlayers = gameState.lineup;
 
-  const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]; // Mandatory 9
-  const flexPosition = "FLEX";
+    const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]; // Mandatory 9
+    const flexPosition = "FLEX";
 
-  const positions = activePlayers.map(p => p.position);
-  const hasFlex = positions.includes(flexPosition);
+    const positions = activePlayers.map(p => p.position);
+    const hasFlex = positions.includes(flexPosition);
 
-  // -----------------------------
-  // 1️⃣  CHECK REQUIRED PLAYER COUNT WITH DETAIL
-  // -----------------------------
-  const required = hasFlex ? 10 : 9;
-  const diff = required - activePlayers.length;
+    // -----------------------------
+    // 1️⃣  CHECK REQUIRED PLAYER COUNT WITH DETAIL
+    // -----------------------------
+    const required = hasFlex ? 10 : 9;
+    const diff = required - activePlayers.length;
 
-  if (diff > 0) {
-    const missingCore = corePositions.filter(pos => !positions.includes(pos));
+    if (diff > 0) {
+      const missingCore = corePositions.filter(pos => !positions.includes(pos));
 
-    // diff = 1 → show exact missing position
-    if (diff === 1 && missingCore.length === 1) {
+      // diff = 1 → show exact missing position
+      if (diff === 1 && missingCore.length === 1) {
+        return {
+          error: true,
+          message: hasFlex
+            ? `FLEX selected → You need 1 more player: ${missingCore[0]}`
+            : `You need 1 more player: ${missingCore[0]}`
+        };
+      }
+
+      // diff = 2 → show both missing positions
+      if (diff === 2 && missingCore.length === 2) {
+        return {
+          error: true,
+          message: hasFlex
+            ? `FLEX selected → You need 2 more players: ${missingCore.join(", ")}`
+            : `You need 2 more players: ${missingCore.join(", ")}`
+        };
+      }
+
+      // diff > 2 → show only count
       return {
         error: true,
         message: hasFlex
-          ? `FLEX selected → You need 1 more player: ${missingCore[0]}`
-          : `You need 1 more player: ${missingCore[0]}`
+          ? `FLEX selected → You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
+          : `You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
       };
     }
 
-    // diff = 2 → show both missing positions
-    if (diff === 2 && missingCore.length === 2) {
+    // -----------------------------
+    // 2️⃣  ENSURE ALL 9 CORE POSITIONS EXIST
+    // -----------------------------
+    const coreFieldPositions = positions.filter(pos => corePositions.includes(pos));
+    const missingCore = corePositions.filter(pos => !coreFieldPositions.includes(pos));
+
+    if (missingCore.length > 0) {
       return {
         error: true,
-        message: hasFlex
-          ? `FLEX selected → You need 2 more players: ${missingCore.join(", ")}`
-          : `You need 2 more players: ${missingCore.join(", ")}`
+        message: `Missing required positions: ${missingCore.join(", ")}`
       };
     }
 
-    // diff > 2 → show only count
-    return {
-      error: true,
-      message: hasFlex
-        ? `FLEX selected → You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
-        : `You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
-    };
-  }
+    // -----------------------------
+    // 3️⃣  DUPLICATE CHECK FOR CORE POSITIONS
+    // -----------------------------
+    const duplicateCore = coreFieldPositions.filter(
+      (pos, index) => coreFieldPositions.indexOf(pos) !== index
+    );
+    if (duplicateCore.length > 0) {
+      return {
+        error: true,
+        message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}`
+      };
+    }
 
-  // -----------------------------
-  // 2️⃣  ENSURE ALL 9 CORE POSITIONS EXIST
-  // -----------------------------
-  const coreFieldPositions = positions.filter(pos => corePositions.includes(pos));
-  const missingCore = corePositions.filter(pos => !coreFieldPositions.includes(pos));
+    // -----------------------------
+    // VALID
+    // -----------------------------
+    return { error: false };
 
-  if (missingCore.length > 0) {
-    return {
-      error: true,
-      message: `Missing required positions: ${missingCore.join(", ")}`
-    };
-  }
-
-  // -----------------------------
-  // 3️⃣  DUPLICATE CHECK FOR CORE POSITIONS
-  // -----------------------------
-  const duplicateCore = coreFieldPositions.filter(
-    (pos, index) => coreFieldPositions.indexOf(pos) !== index
-  );
-  if (duplicateCore.length > 0) {
-    return {
-      error: true,
-      message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}`
-    };
-  }
-
-  // -----------------------------
-  // VALID
-  // -----------------------------
-  return { error: false };
-
-}, [gameState]);
+  }, [gameState]);
 
 
 
@@ -691,7 +692,7 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
 
     // Validate Rule 4 (Bench Sub Limit)
     if (!incoming.starter && (gameState.status.subsUsed[incoming.id] || 0) >= 1) {
-      toastError("Rule Violation", `${incoming.player} is a bench player who has already been used.`);
+      toastError(`${incoming.player} is a bench player who has already been used.`);
       return;
     }
 
@@ -699,7 +700,7 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
     if (incoming.starter) {
       const usedCount = gameState.status.reentries[incoming.id] || 0;
       if (incoming.originalType !== 'FLEX' && usedCount >= 1) {
-        toastError("Rule Violation", `Starter ${incoming.player} has already re-entered once.`);
+        toastError(`Starter ${incoming.player} has already re-entered once.`);
         return;
       }
     }
@@ -754,7 +755,7 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
   const dpTakesField = useCallback((dpId: string, positionToTake: keyof FieldPositions) => {
     const dp = gameState.lineup.find(p => p.id === dpId);
     if (!dp || dp.originalType !== 'DP') {
-      toastError("Error", "Selected player is not a DP.");
+      toastError("Selected player is not a DP.");
       return;
     }
 
@@ -811,11 +812,11 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
     const dp = gameState.lineup.find(p => !p.isBenched && (p.type === 'DP' || p.type === 'DP_FIELD'));
 
     if (!flex || flex.originalType !== 'FLEX') {
-      toastError("Error", "Player is not Flex.");
+      toastError("Player is not Flex.");
       return;
     }
     if (!dp) {
-      toastError("Error", "No active DP found to replace.");
+      toastError("No active DP found to replace.");
       return;
     }
 
@@ -839,6 +840,56 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
 
   }, [gameState]);
 
+
+ const checkAllPlayerAlignWithRules = useCallback(() => {
+  const lineup = gameState?.lineup || [];
+  const positions = lineup.map(p => p.position);
+
+  const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  const hasFlex = positions.includes("FLEX");
+
+  if (lineup.length === 0) {
+    return { success: false, message: "no lineup" };
+  }
+
+  // ---- 1. Check player count ----
+  if (hasFlex) {
+    if (lineup.length !== 10) {
+      return {
+        success: false,
+        message: `FLEX selected → You must have 10 players, current: ${lineup.length}`
+      };
+    }
+  } else {
+    if (lineup.length !== 9) {
+      return {
+        success: false,
+        message: `You must have 9 players if FLEX is not selected, current: ${lineup.length}`
+      };
+    }
+  }
+
+  // ---- 2. Check the mandatory 9 fielding positions ----
+  const availableCorePositions = positions.filter(pos =>
+    corePositions.includes(pos)
+  );
+
+  const missingPositions = corePositions.filter(
+    pos => !availableCorePositions.includes(pos)
+  );
+
+  if (missingPositions.length > 0) {
+    return {
+      success: false,
+      message: `Missing positions: ${missingPositions.join(", ")}`
+    };
+  }
+
+  return { success: true };
+}, [gameState]);
+
+
+
   /**
    * RESET GAME
    */
@@ -849,6 +900,7 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
 
   return {
     gameState,
+    saveGame,
     getAvailablePositions,
     addPlayer,
     updatePlayer,
@@ -857,7 +909,8 @@ const validateFullLineup = useCallback((): { error: boolean; message?: string } 
     dpTakesField,
     flexBats,
     resetGame,
-    validateFullLineup
+    validateFullLineup,
+    checkAllPlayerAlignWithRules
   };
 };
 
