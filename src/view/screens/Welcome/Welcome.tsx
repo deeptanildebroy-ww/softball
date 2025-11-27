@@ -18,6 +18,7 @@ import { generateUUID } from '../../../utils/uuid';
 import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
+import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
 
 // Player Interface
 interface Player {
@@ -60,205 +61,6 @@ const Welcome = () => {
       description: "After submitting, click here to make in-game changes."
     }
   ];
-
-  const MOCK_INITIAL_STATE: any = useMemo(() => [
-    {
-      id: generateUUID(),
-      player: 'Sarah Johnson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 1,
-      position: 'LF',
-      originalPosition: 'LF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Emily Carter',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 2,
-      position: 'CF',
-      originalPosition: 'CF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Olivia Brown',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 3,
-      position: 'RF',
-      originalPosition: 'RF',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Chloe Wilson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 4,
-      position: '1B',
-      originalPosition: '1B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Grace Miller',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 5,
-      position: '2B',
-      originalPosition: '2B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Ava Davis',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 6,
-      position: '3B',
-      originalPosition: '3B',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Casey Thompson',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: false,
-      battingOrder: 7,
-      position: null,
-      originalPosition: 'DP',
-      type: 'DP',
-      originalType: 'DP',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Zoe Parker',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 8,
-      position: 'SS',
-      originalPosition: 'SS',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Lauren King',
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: true,
-      battingOrder: 9,
-      position: 'C',
-      originalPosition: 'C',
-      type: 'regular',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Megan Flores',
-      starter: true,
-      isBenched: false,
-      batting: false,
-      fielding: true,
-      battingOrder: 10,
-      position: 'P',
-      originalPosition: 'P',
-      type: 'FLEX',
-      originalType: 'FLEX',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Hannah Martinez',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 11,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Sophia Lee',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 12,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Isabella White',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 13,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    },
-    {
-      id: generateUUID(),
-      player: 'Emma Taylor',
-      starter: false,
-      isBenched: true,
-      batting: false,
-      fielding: false,
-      battingOrder: 14,
-      position: null,
-      originalPosition: 'Bench',
-      type: 'BENCH',
-      originalType: 'regular',
-      reentriesUsed: 0
-    }
-  ], []);
 
   const [players, setPlayers] = useState<Player[]>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
@@ -357,7 +159,7 @@ const Welcome = () => {
               label="USE MOCK LINE UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                setOpenMockUpModal(true);
+                navigation.navigate(Screens.MockUpLinesUpDragScreen)
               }
               }
             />
