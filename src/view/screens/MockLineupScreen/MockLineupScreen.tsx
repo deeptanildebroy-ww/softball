@@ -55,6 +55,25 @@ export default function MockLineUpScreen() {
         if (type === 'BENCH') return 'grey';
         return 'white';
       }, []);
+
+    const updatePlayerName = useCallback((playerId: string, newName: string) => {
+        // 1. Create a new array with the updated player name
+        const updatedPlayers = players.map((p) => {
+            if (p.id === playerId) {
+                return { ...p, player: newName };
+            }
+            return p;
+        });
+
+        // 2. Update State
+        setPlayers(updatedPlayers);
+
+        // 3. Persist to Storage
+        StorageController.SET_DATA(
+            PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+            JSON.stringify(updatedPlayers)
+        );
+    }, [players]);
     
     
       // Render active player
@@ -67,13 +86,23 @@ export default function MockLineUpScreen() {
             <ScaleDecorator>
                 <WWView>
                     <GradientCard
+                        id={item.id}
                         title={item.player}
                         playingPosition={displayPosition}
                         originalPosition={item.originalPosition}
                         number={item.battingOrder}
                         variant={getVariant(item.type)}
                         showKebabIcon={true}
-                        onEdit={(id) => { }}
+                        onEdit={(id) => {
+                            console.log('====================================');
+                            console.log('EDIT',id);
+                            console.log('====================================');
+
+                            editSheetRef.current?.show();
+                            const filterData = players.filter(ele => ele.id == id)
+                            setEditUserData(filterData[0]);
+                            // console.log('EDIT', id);
+                        }}
                         notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
@@ -205,7 +234,7 @@ export default function MockLineUpScreen() {
                 </WWView>
 
                 {/* Edit Sheet */}
-                <AddPlayerSheet
+                {/* <AddPlayerSheet
                     ref={editSheetRef}
                     isEdited={true}
                     userdata={editUserData}
@@ -214,6 +243,21 @@ export default function MockLineUpScreen() {
                         // Implement update logic here
                         // updatePlayer(editUserData.id, { name: playerData.player });
                         // setEditUserData(null);
+                    }}
+                /> */}
+                <AddPlayerSheet
+                    ref={editSheetRef}
+                    isEdited={true}
+                    userdata={editUserData}
+                    dropdownItems={getAvailablePositions()}
+                    onSubmit={(playerData) => {
+                        if (editUserData) {
+                            updatePlayerName(editUserData.id, playerData.player);
+
+                            // Close sheet and clear selection
+                            editSheetRef.current?.hide();
+                            setEditUserData(null);
+                        }
                     }}
                 />
 
