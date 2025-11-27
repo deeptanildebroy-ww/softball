@@ -273,10 +273,6 @@ const Welcome = () => {
     return MOCK_INITIAL_STATE;
   });
 
-  console.log('====================================');
-  console.log('INITIAL PLAYERS');
-  console.log(players);
-  console.log('====================================');
 
   // Save to MMKV
   const saveGame = useCallback((newPlayers: Player[]) => {

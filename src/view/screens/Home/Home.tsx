@@ -20,19 +20,6 @@ import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
 
 const Home = () => {
-  // const styles = useStylesheet()
-  const cardVariant = (index: number) => {
-    if (index + 1 === 7) {
-      return 'blue'
-    }
-    if (index + 1 === 10) {
-      return 'orange'
-    }
-    else {
-      return 'white'
-    }
-  }
-
   const colors = useColor()
   const [openEdit, setOpenEdit] = useState(false)
   const [openSubstitution, setOpenSubstitution] = useState(false)
@@ -125,7 +112,6 @@ const Home = () => {
   );
 
 
-
   const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
     return (
       <ScaleDecorator>
@@ -147,8 +133,6 @@ const Home = () => {
       </ScaleDecorator>
     );
   };
-
-
 
 
   return (
@@ -328,7 +312,7 @@ const Home = () => {
                 height: 30,
                 width: 40
               }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { setOpenEdit(false) }}
+              onPress={() => { setReinstateFlexModal(false) }}
             />
           </WWView>
 
@@ -379,7 +363,7 @@ const Home = () => {
                   height: 30,
                   width: 40
                 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                onPress={() => { setOpenEdit(false) }}
+                onPress={() => { setChangePositionFirst(false) }}
               />}
 
             />
@@ -484,8 +468,6 @@ const Home = () => {
 
 
         {/* dp takes field */}
-
-
         <WWModal
           isVisible={showDpTaIkeField}
           onRequestClose={() => setShowDpTakeField(false)}
@@ -612,7 +594,6 @@ const Home = () => {
 
 
         {/* Bench substitution second */}
-
         <WWModal
           isVisible={benchSubstitutionSecond}
           onRequestClose={() => setBenchSubstitutionSecond(false)}
@@ -758,12 +739,14 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="Flex bats for dp"
                   type="outline"
+                  onPress={() => setOpenSubstitution(true)}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label={`Re-instate Flex/DP\n(return to 10 players)`}
                   type="secondary"
-                // backgroundColor='#7B7C7F'
+                  // backgroundColor='#7B7C7F'
+                  onPress={() => setReinstateFlexModal(true)}
                 />
               </WWView>
             )}
@@ -774,11 +757,13 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center', }}
                   label="CHANGE POSITION"
                   type="outline"
+                  onPress={() => setChangePositionFirst(true)}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label="DP TAKES FIELD"
                   type="filled"
+                  onPress={() => setShowDpTakeField(true)}
                 />
               </WWView>
             )}
@@ -789,6 +774,7 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="BENCH SUB"
                   type="outline"
+                  onPress={() => setBenchSubstitutionFirst(true)}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
