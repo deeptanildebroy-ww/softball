@@ -361,7 +361,7 @@ const Welcome = () => {
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => modalRef.current?.open()}
+              onPress={() => {}}
             />
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
