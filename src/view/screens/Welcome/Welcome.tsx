@@ -42,7 +42,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState } = useSoftballRulesEngine()
+  const { gameState, checkAllPlayerAlignWithRules } = useSoftballRulesEngine()
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -122,8 +122,6 @@ const Welcome = () => {
     );
   }, [getVariant]);
 
-  console.log(gameState,'welcome=======');
-  
 
   return (
     <PageBackground ballImage={true}>
@@ -165,7 +163,17 @@ const Welcome = () => {
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { }}
+              onPress={() => {
+                const { success, message } = checkAllPlayerAlignWithRules();
+                if (!success && message == "no lineup") {
+                  navigation.navigate(Screens.CreateLineUp)
+                } else if (!success) {
+                  navigation.navigate(Screens.CreateGameLinesUp)
+                } else {
+                  navigation.navigate(Screens.TabScreen)
+                }
+
+              }}
             />
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>

@@ -840,6 +840,56 @@ export const useSoftballRulesEngine = () => {
 
   }, [gameState]);
 
+
+ const checkAllPlayerAlignWithRules = useCallback(() => {
+  const lineup = gameState?.lineup || [];
+  const positions = lineup.map(p => p.position);
+
+  const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  const hasFlex = positions.includes("FLEX");
+
+  if (lineup.length === 0) {
+    return { success: false, message: "no lineup" };
+  }
+
+  // ---- 1. Check player count ----
+  if (hasFlex) {
+    if (lineup.length !== 10) {
+      return {
+        success: false,
+        message: `FLEX selected → You must have 10 players, current: ${lineup.length}`
+      };
+    }
+  } else {
+    if (lineup.length !== 9) {
+      return {
+        success: false,
+        message: `You must have 9 players if FLEX is not selected, current: ${lineup.length}`
+      };
+    }
+  }
+
+  // ---- 2. Check the mandatory 9 fielding positions ----
+  const availableCorePositions = positions.filter(pos =>
+    corePositions.includes(pos)
+  );
+
+  const missingPositions = corePositions.filter(
+    pos => !availableCorePositions.includes(pos)
+  );
+
+  if (missingPositions.length > 0) {
+    return {
+      success: false,
+      message: `Missing positions: ${missingPositions.join(", ")}`
+    };
+  }
+
+  return { success: true };
+}, [gameState]);
+
+
+
   /**
    * RESET GAME
    */
@@ -859,7 +909,8 @@ export const useSoftballRulesEngine = () => {
     dpTakesField,
     flexBats,
     resetGame,
-    validateFullLineup
+    validateFullLineup,
+    checkAllPlayerAlignWithRules
   };
 };
 
