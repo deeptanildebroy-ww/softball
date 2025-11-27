@@ -78,27 +78,31 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                 </WWView>
 
 
-                {!isEdited && <> <WWBlankSpace height={10} />
+                {!isEdited && (
+                    <>
+                        <WWBlankSpace height={10} />
 
-                    <WWView>
-                        <WWText>Fielding Position</WWText>
-                        <WWSingleSelectDropdown
-                            placeholder="Select Fielding Position"
-                            items={dropdownItems}
-                            containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
-                            selectedValue={formik.values.position}
-                            onSelect={value => {
-                                formik.setFieldValue('position', value.label);
-                            }}
-                        />
-                        {formik.touched.position && formik.errors.position && (
-                            <WWText style={{ color: 'red', fontSize: 9 }}>
-                                {formik.errors.position}
-                            </WWText>
-                        )}
-                    </WWView>
+                        <WWView>
+                            <WWText>Fielding Position</WWText>
+                            <WWSingleSelectDropdown
+                                placeholder="Select Fielding Position"
+                                items={dropdownItems}
+                                containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
+                                selectedValue={formik.values.position}
+                                onSelect={value => {
+                                    formik.setFieldValue('position', value.label);
+                                }}
+                            />
+                            {formik.touched.position && formik.errors.position && (
+                                <WWText style={{ color: 'red', fontSize: 9 }}>
+                                    {formik.errors.position}
+                                </WWText>
+                            )}
+                        </WWView>
 
-                    <WWBlankSpace height={10} /></>}
+                        <WWBlankSpace height={10} />
+                    </>
+                )}
 
 
 
