@@ -10,13 +10,17 @@ import { useNavigation } from '@react-navigation/native';
 import { ScreenParamList, Screens } from '../../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ReusableModal, { ReusableModalRef } from '../../sections/SubstitutionModal/SubstitutionModal';
-import { Alert, FlatList } from 'react-native';
+import { Alert, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { NestableScrollContainer, RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
-import { StorageController } from '../../../store/mmkv/StorageController';
+import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
 import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
+import { View } from 'react-native/types_generated/index';
+import { Text } from 'react-native-svg';
+import { FontFamily } from '../../../assets/fonts';
+import { FontSize } from '../../../constants';
 
 // Player Interface
 interface Player {
@@ -60,7 +64,7 @@ const Welcome = () => {
     }
   ];
 
-  const MOCK_INITIAL_STATE: Player[] = useMemo(() => [
+  const MOCK_INITIAL_STATE: any = useMemo(() => [
     {
       id: generateUUID(),
       player: 'Sarah Johnson',
@@ -259,23 +263,23 @@ const Welcome = () => {
     }
   ], []);
 
-  const [players, setPlayers] = useState<Player[]>(MOCK_INITIAL_STATE);
+  const [players, setPlayers] = useState<Player[]>(() => {
+    const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
+    if (savedData) {
+      try {
+        return JSON.parse(savedData);
+      } catch (e) {
+        console.error("Failed to parse saved game", e);
+        return MOCK_INITIAL_STATE;
+      }
+    }
+    return MOCK_INITIAL_STATE;
+  });
 
-  // Get active players (sorted by battingOrder)
-  const activePlayers = useMemo(() =>
-    players
-      .filter(p => p.starter && !p.isBenched)
-      .sort((a, b) => a.battingOrder - b.battingOrder),
-    [players]
-  );
-
-  // Get bench players
-  const benchPlayers = useMemo(() =>
-    players
-      .filter(p => p.isBenched)
-      .sort((a, b) => a.battingOrder - b.battingOrder),
-    [players]
-  );
+  console.log('====================================');
+  console.log('INITIAL PLAYERS');
+  console.log(players);
+  console.log('====================================');
 
   // Save to MMKV
   const saveGame = useCallback((newPlayers: Player[]) => {
@@ -290,16 +294,16 @@ const Welcome = () => {
   const getVariant = useCallback((type: string) => {
     if (type === 'DP') return 'blue';
     if (type === 'FLEX') return 'orange';
+    if (type === 'BENCH') return 'grey';
     return 'white';
   }, []);
 
-  // Drag handler - batting order swap only
 
   // Render active player
   const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<Player>) => {
     const displayPosition = item.fielding && item.position
       ? item.position
-      : item.type === 'DP' ? 'DP (Bat Only)' : 'FLEX (Field)';
+      : item.type === 'DP' ? 'DP (Bat Only)' : item.type === 'BENCH' ? 'BENCH' : 'FLEX (Field)';
 
     return (
       <ScaleDecorator>
@@ -310,7 +314,9 @@ const Welcome = () => {
             originalPosition={item.originalPosition}
             number={item.battingOrder}
             variant={getVariant(item.type)}
-            showKebabIcon={false}
+            showKebabIcon={true}
+            onEdit={(id) => {}}
+            notAllowedDelete={true}
             showButton={false}
             showAvatar={true}
             onLongPress={drag}
@@ -321,25 +327,6 @@ const Welcome = () => {
     );
   }, [getVariant]);
 
-
-  console.log(gameState,"sdjhvsdjfcsdjfgjg");
-  
-
-  // Render bench player
-  const renderBenchItem = useCallback(({ item }: { item: Player }) => (
-    <WWView style={{ opacity: 0.7 }}>
-      <GradientCard
-        title={item.player}
-        playingPosition="BENCH"
-        originalPosition={item.originalPosition}
-        number={item.battingOrder}
-        variant="white"
-        showKebabIcon={false}
-        showButton={false}
-        showAvatar={true}
-      />
-    </WWView>
-  ), []);
 
   return (
     <PageBackground ballImage={true}>
@@ -422,73 +409,107 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '90%' }}>
-          {/* <WWScrollView showIndicator={false} contentContainerStyle={{ backgroundColor : '#fff' , borderBottomLeftRadius : 25 , borderBottomRightRadius : 25}}> */}
-          <NestableScrollContainer
+        <GestureHandlerRootView style={{ height: '90%' , backgroundColor : '#fff' , paddingBottom : 50}}>
+          <DraggableFlatList
+            data={players}
+            keyExtractor={(item) => item.id}
+            renderItem={renderActiveItem}
+            // onDragEnd={({ from, to }) => {
+            //   if (from === to) return;
+
+            //   // Get the two players being swapped
+            //   const playerMoving = players[from];
+            //   const playerDisplaced = players[to];
+
+            //   // Swap their batting orders
+            //   const newPlayers = players.map((p) => {
+            //     if (p.id === playerMoving.id) {
+            //       return { ...p, battingOrder: playerDisplaced.battingOrder };
+            //     }
+            //     if (p.id === playerDisplaced.id) {
+            //       return { ...p, battingOrder: playerMoving.battingOrder };
+            //     }
+            //     return p;
+            //   });
+
+            //   // Sort by batting order to reflect the swap in UI
+            //   saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
+            // }}
+            onDragEnd={({ from, to }) => {
+              if (from === to) return;
+
+              const playerMoving = players[from];
+              const playerDisplaced = players[to];
+
+
+              // if (playerMoving.type === 'FLEX') {
+              //   if (playerDisplaced.type !== 'DP') {
+              //     Alert.alert("Invalid Move", "FLEX can only swap positions with the DP (to take over batting).");
+              //     return; // ❌ Cancel the move
+              //   }
+              // }
+
+              // if (playerDisplaced.type === 'FLEX') {
+              //   if (playerMoving.type !== 'DP') {
+              //     Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
+              //     return; // ❌ Cancel the move
+              //   }
+              // }
+
+              // if (playerMoving.type === 'BENCH' || playerDisplaced.type === 'BENCH') {
+              //   // Add logic here if dragging from bench is allowed in this specific list
+              //   // For now, assuming this list is only active players:
+              //   Alert.alert("Lineup Locked", "Please use the substitution menu to bring in bench players.");
+              //   return;
+              // }
+
+
+              // Swap their batting orders
+              const newPlayers = players.map((p) => {
+                if (p.id === playerMoving.id) {
+                  return { ...p, battingOrder: playerDisplaced.battingOrder };
+                }
+                if (p.id === playerDisplaced.id) {
+                  return { ...p, battingOrder: playerMoving.battingOrder };
+                }
+                return p;
+              });
+
+              // If Flex swapped with DP, we might need to update their types/fielding status
+              // based on 'flexBatsForDP' logic from your engine.
+              // This is a basic implementation updates the order, but you might want to 
+              // toggle properties here if your engine requires it:
+              /* 
+              if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
+                 // Logic to set Flex to batting=true, etc.
+              }
+              */
+
+              console.log('====================================');
+              console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
+              console.log('NEW PLAYERS');
+              console.log(newPlayers);
+              console.log('====================================');
+
+              // Sort by batting order to reflect the swap in UI
+              saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
+            }}
             showsVerticalScrollIndicator={false}
+            activationDistance={120}
+            autoscrollThreshold={100}
+            autoscrollSpeed={200}
             contentContainerStyle={{
-              backgroundColor: '#fff', borderBottomLeftRadius: 25, borderBottomRightRadius: 25
-            }}>
-            {/* Active Lineup - Draggable */}
-            {/* <LineHeading title="Mock Lineup (Drag to Reorder)" /> */}
-            <DraggableFlatList
-              data={activePlayers}
-              keyExtractor={(item) => item.id}
-              renderItem={renderActiveItem}
-              onDragEnd={({ from, to }: {
-                data: Player[];
-                from: number;
-                to: number
-              }) => {
-                if (from === to) return;
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              backgroundColor: '#fff',
+            }}
+          />       
+          <WWView style={{ paddingHorizontal: 16 }}>
+            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => {navigation.navigate(Screens.CreateGameLinesUp)}} />
+          </WWView>
 
-                const fromPlayer = activePlayers[from];
-                const toPlayer = activePlayers[to];
-
-                const newPlayers = players.map(p => {
-                  if (p.id === fromPlayer.id) {
-                    return { ...p, battingOrder: toPlayer.battingOrder };
-                  }
-                  if (p.id === toPlayer.id) {
-                    return { ...p, battingOrder: fromPlayer.battingOrder };
-                  }
-                  return p;
-                });
-
-                saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
-              }}
-              showsVerticalScrollIndicator={false}
-              activationDistance={120}
-              autoscrollThreshold={100}
-              autoscrollSpeed={200}
-              contentContainerStyle={{
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                backgroundColor: '#fff',
-              }}
-            />
-
-            {/* Bench - Read-Only */}
-            {benchPlayers.length > 0 && (
-              <>
-                <LineHeading title="Available Bench" />
-                <FlatList
-                  data={benchPlayers}
-                  keyExtractor={(item) => item.id}
-                  renderItem={renderBenchItem}
-                  scrollEnabled={false}
-                  contentContainerStyle={{
-                    paddingHorizontal: 16,
-                    paddingVertical: 8,
-                    backgroundColor: '#f5f5f5',
-                    borderBottomLeftRadius: 25,
-                    borderBottomRightRadius: 25
-                  }}
-                />
-              </>
-            )}
             {/* </WWScrollView> */}
-          </NestableScrollContainer>
+          {/* </NestableScrollContainer> */}
         </GestureHandlerRootView>
       </WWModal>
     </PageBackground>

@@ -35,5 +35,39 @@ export const welcomeStyles = createStyle(({ wp, hp, colors }) => ({
     lottieContainer: {
         height: 25,
         width: 40
-    }
+    },
+      footerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    backgroundColor: '#fff',
+  },
+    button: {
+        flex: 1,
+        height: 50,
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginHorizontal: 8,
+    },
+    cancelButton: {
+        backgroundColor: '#f5f5f5',
+        borderWidth: 1,
+        borderColor: '#ddd',
+    },
+    proceedButton: {
+        backgroundColor: , // Your app primary color
+    },
+    cancelText: {
+        color: '#666',
+        fontWeight: '600',
+        fontSize: 16,
+    },
+    proceedText: {
+        color: '#fff',
+        fontWeight: '600',
+        fontSize: 16,
+    },
 }));
