@@ -2,7 +2,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWView } from '../../components'
-import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections'
+import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground, ToolTipButton } from '../../sections'
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // import { Modal } from 'react-native/types_generated/index'
 import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine'
+import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -49,29 +51,10 @@ const Home = () => {
   const startingPlayers = Array(9).fill({ type: 'starting' });
   const flexPlayers = Array(3).fill({ type: 'flex' });
   const benchPlayers = Array(3).fill({ type: 'bench' });
+  const [activeButton, setActiveButton] = useState<string>("FLEX/DP CHANGES");
+  const actionSheetRef = useRef<WWActionSheetRef>(null);
 
-  const listData = [
-    { type: 'heading', title: 'Current Lineup' },
-    ...startingPlayers.map((_, i) => ({
-      type: 'player',
-      position: i + 1,
-      variant: i + 1 === 7 ? 'blue' : i + 1 === 10 ? 'orange' : 'white'
-    })),
 
-    { type: 'heading', title: 'Flex Players' },
-    ...flexPlayers.map((_, i) => ({
-      type: 'player',
-      position: 10 + i,
-      variant: 'white'
-    })),
-
-    { type: 'heading', title: 'Available Bench' },
-    ...benchPlayers.map((_) => ({
-      type: 'bench'
-    })),
-  ];
-
-  console.log(listData)
 
   const [players, setPlayers] = useState<any>([
     { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
@@ -85,6 +68,8 @@ const Home = () => {
     { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
     { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
   ]);
+
+  const { gameState } = useSoftballRulesEngine()
 
   const handleSwap = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
@@ -115,30 +100,27 @@ const Home = () => {
     });
   };
 
-  const renderPlayers = () => {
-    return <FlatList
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingBottom: 200
+  const renderCard = ({ item }: any) => (
+    <GradientCard
+      id={item.id}
+      title={item.player}
+      playingPosition={`Playing: ${item.position}`}
+      originalPosition={`Original: ${item.originalPosition}`}
+      showNumber={true}
+      number={item.battingOrder}
+      variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+      showKebabIcon={false}
+      // onKebabPress={() => handleKebabPress(item.id)}
+      showButton={false}
+      buttonText="Edit"
+      buttonVariant="white"
+      onDelete={(id) => {
       }}
-      data={Array(10).fill(1)}
-      renderItem={({ item, index }) =>
-        <>
-          {index + 1 === 10 && <LineHeading title='Flex Players' />}
-          <GradientCard
-            variant={cardVariant(index)}
-            showKebabIcon={true}
-            showNumber={true}
-            number={index + 1}
-
-          />
-        </>
-      }
-
+      onEdit={(id) => {
+      }}
     />
-  }
+  );
 
-  console.log('>>>>>>>>>>>>>>>', players);
 
 
   const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
@@ -169,9 +151,8 @@ const Home = () => {
   return (
     <WWView style={{ flex: 1, backgroundColor: "white" }}>
       <Header
-
         isHeaderPickShow
-        onClickFilter={() => { setBenchSubstitutionSecond(true) }}
+        onClickFilter={() => { actionSheetRef?.current?.show() }}
       />
 
       <WWView
@@ -719,10 +700,110 @@ const Home = () => {
 
             <WWEditButton onPress={() => { setOpenEdit(true) }} />
           </WWView>
-          {renderPlayers()}
+          <FlatList
+            data={gameState.lineup}
+            renderItem={renderCard}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 120 }}
+          />
 
         </WWView>
       </WWView>
+
+
+
+
+      <WWActionSheet ref={actionSheetRef}>
+        <ModalHeader
+          title="Substitutions & line-up changes"
+          onClose={() => actionSheetRef?.current?.hide()}
+        />
+
+        <WWView safeArea={{ bottom: true }} style={{
+          padding: 10,
+          backgroundColor: "white",
+          justifyContent: 'space-between',
+          gap: 20
+        }}>
+          <WWView style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <WWView style={{ gap: 12 }}>
+              <ToolTipButton
+                label="FLEX/DP CHANGES"
+                type={activeButton === 'FLEX/DP CHANGES' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('FLEX/DP CHANGES')}
+              />
+              <ToolTipButton
+                label="POSITION CHANGES"
+                type={activeButton === 'POSITION CHANGES' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('POSITION CHANGES')}
+              />
+              <ToolTipButton
+                label="BENCH SUBSTITUTIONS"
+                type={activeButton === 'BENCH SUBSTITUTIONS' ? 'blue' : 'grey'}
+                onPress={() => setActiveButton('BENCH SUBSTITUTIONS')}
+              />
+            </WWView>
+
+            {activeButton === 'FLEX/DP CHANGES' && (
+              <WWView style={{ flex: 1, gap: 12, }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="Flex bats for dp"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label={`Re-instate Flex/DP\n(return to 10 players)`}
+                  type="secondary"
+                // backgroundColor='#7B7C7F'
+                />
+              </WWView>
+            )}
+
+            {activeButton === 'POSITION CHANGES' && (
+              <WWView style={{ flex: 1, gap: 12 }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center', }}
+                  label="CHANGE POSITION"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="DP TAKES FIELD"
+                  type="filled"
+                />
+              </WWView>
+            )}
+
+            {activeButton === 'BENCH SUBSTITUTIONS' && (
+              <WWView style={{ flex: 1, gap: 12 }}>
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="BENCH SUB"
+                  type="outline"
+                />
+                <WWButton
+                  labelStyle={{ textAlign: 'center' }}
+                  label="RE-ENTRY"
+                  type="filled"
+                />
+              </WWView>
+            )}
+          </WWView>
+
+          <WWButton
+            label="APPLY"
+            type="filled"
+            backgroundColor={"#FF8017"}
+            rightIcon={<LottieView style={{
+              height: 30,
+              width: 40
+            }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+            onPress={() => { actionSheetRef?.current?.hide() }}
+          />
+        </WWView>
+      </WWActionSheet>
     </WWView>
   )
 }
