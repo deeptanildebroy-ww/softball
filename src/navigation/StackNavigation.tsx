@@ -4,6 +4,7 @@ import { ScreenParamList, Screens } from '../types';
 import { CreateLineUp, Gamelog, Home, Rules, Settings, Splash, TestScreen, Welcome, } from '../view/screens';
 import TabNavigation from './TabNavigation';
 import CreateGameLines from '../view/screens/CreateGameLines/CreateGameLines';
+import LinesUpDragScreen from '../view/screens/LinesUpDragScreen/LinesUpDragScreen';
 
 const Stack = createNativeStackNavigator<ScreenParamList>();
 
@@ -22,6 +23,7 @@ export const StackNavigation = (): React.JSX.Element => {
       <Stack.Screen name={Screens.Gamelog} component={Gamelog} />
       <Stack.Screen name={Screens.TestScreen} component={TestScreen} />
       <Stack.Screen name={Screens.CreateGameLinesUp} component={CreateGameLines} />
+      <Stack.Screen name={Screens.LinesUpDragScreen} component={LinesUpDragScreen} />
     </Stack.Navigator>
   );
 };

@@ -16,6 +16,8 @@ import DraggableModalContent from '../../sections/DragableModalContent/DragableM
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine'
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
+import { useNavigation } from '@react-navigation/native'
+import { Screens } from '../../../types'
 
 const Home = () => {
   // const styles = useStylesheet()
@@ -34,7 +36,8 @@ const Home = () => {
   const colors = useColor()
   const [openEdit, setOpenEdit] = useState(false)
   const [openSubstitution, setOpenSubstitution] = useState(false)
-  const [reinstateFlexModal, setReinstateFlexModal] = useState(false)
+  const [reinstateFlexModal, setReinstateFlexModal] = useState(false);
+  const navigation = useNavigation();
 
   const [changePositionFirst, setChangePositionFirst] = useState(false)
   const [changePositionSecond, setChangePositionSecond] = useState(false)
@@ -698,7 +701,11 @@ const Home = () => {
           <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
           <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom }}>
 
-            <WWEditButton onPress={() => { setOpenEdit(true) }} />
+            <WWEditButton onPress={() => {
+              // setOpenEdit(true);
+              navigation.navigate(Screens.LinesUpDragScreen)
+
+            }} />
           </WWView>
           <FlatList
             data={gameState.lineup}

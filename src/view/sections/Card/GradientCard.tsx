@@ -851,6 +851,7 @@ interface GradientCardProps {
     showAvatar?: boolean;
     onLongPress?: () => void;
     isActive?: boolean;
+    notAllowedDelete?: boolean
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -904,6 +905,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     showAvatar = true,
     onLongPress,
     isActive = false,
+    notAllowedDelete = false
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
 
@@ -1028,11 +1030,12 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                                             <View style={styles.menuDivider} />
 
-                                            <Pressable
+                                            {notAllowedDelete == false && <Pressable
                                                 onPress={handleDelete}
                                                 style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
                                                 <IconComponent.DeleteIcon height={20} width={20} fill={colorModel.red} />
-                                            </Pressable>
+                                            </Pressable>}
+
                                         </View>
                                     )}
                                 </View>
@@ -1162,7 +1165,7 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         backgroundColor: '#FFFFFF',
         borderRadius: 8,
-        minWidth: 120,
+        minWidth: 100,
         zIndex: 20,
         flexDirection: "row",
         justifyContent: "center",

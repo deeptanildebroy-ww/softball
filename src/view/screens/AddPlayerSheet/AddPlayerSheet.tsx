@@ -54,8 +54,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         if (userdata) {
             formik.setFieldValue("player", userdata.player)
         }
-    }, [isEdited])
-
+    }, [isEdited, userdata])
 
 
     return (

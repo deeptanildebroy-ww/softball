@@ -4,13 +4,14 @@ export enum Screens {
   Splash = 'Splash',
   Welcome = 'Welcome',
   CreateLineUp = 'CreateLineUp',
-  TestScreen='TestScreen',
+  TestScreen = 'TestScreen',
   Rules = 'Rules',
   Home = 'Home',
   Settings = 'Settings',
   Gamelog = 'Gamelog',
   TabScreen = 'TabScreen',
-  CreateGameLinesUp = "CreateGameLinesUp"
+  CreateGameLinesUp = "CreateGameLinesUp",
+  LinesUpDragScreen = 'LinesUpDragScreen'
 
 };
 
@@ -18,13 +19,16 @@ export enum Screens {
 export type ScreenParamList = {
   [Screens.Splash]: undefined;
   [Screens.Welcome]: undefined;
-  [Screens.TestScreen]:undefined;
+  [Screens.TestScreen]: undefined;
   [Screens.CreateLineUp]: undefined;
   [Screens.Rules]: undefined;
   [Screens.Gamelog]: undefined;
   [Screens.Settings]: undefined;
   [Screens.Home]: undefined;
   [Screens.TabScreen]: undefined;
-  [Screens.CreateGameLinesUp]: undefined
+  [Screens.CreateGameLinesUp]: undefined,
+  [Screens.LinesUpDragScreen]: undefined,
+
+
 };
 

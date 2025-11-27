@@ -2,7 +2,7 @@ import { View, Text, FlatList } from 'react-native'
 import React, { useRef, useState } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
-import { Header, ModalHeader, PageBackground } from '../../sections';
+import { Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelectDropdown, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { useNavigation } from '@react-navigation/native';
@@ -45,7 +45,9 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
-    const renderCard = ({ item }: any) => (
+    const renderCard = ({ item }: any) => <>
+
+
         <GradientCard
             id={item.id}
             title={item.player}
@@ -70,7 +72,7 @@ export default function CreateGameLines() {
                 setEditUserData(filterData[0])
             }}
         />
-    );
+    </>;
 
     const handleSubmit = () => {
         const res = validateFullLineup();
@@ -119,6 +121,7 @@ export default function CreateGameLines() {
                             keyExtractor={(item) => item.id}
                             showsVerticalScrollIndicator={false}
                         />
+
 
 
                         <WWView style={styles.bottomButtomConatainer}>
