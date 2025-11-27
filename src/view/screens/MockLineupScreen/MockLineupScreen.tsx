@@ -19,7 +19,7 @@ import { Screens } from '../../../types';
 import { Alert } from 'react-native';
 
 export default function MockLineUpScreen() {
-    const { getAvailablePositions, updatePlayer , setGameState} = useSoftballRulesEngine();
+    const { getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
     const navigation = useNavigation<any>();
     const [players, setPlayers] = useState<any>(() => {
         const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);

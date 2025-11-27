@@ -15,10 +15,10 @@ import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-nativ
 import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
-import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 
 // Player Interface
 interface Player {
@@ -290,11 +290,7 @@ const Welcome = () => {
             }}
           />       
           <WWView style={{ paddingHorizontal: 16 }}>
-            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} 
-              onPress={() => {
-
-                navigation.navigate(Screens.CreateGameLinesUp)
-              }} />
+            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => {navigation.navigate(Screens.CreateGameLinesUp)}} />
           </WWView>
 
             {/* </WWScrollView> */}
