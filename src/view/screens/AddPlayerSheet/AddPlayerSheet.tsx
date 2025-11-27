@@ -26,7 +26,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         hide: () => internalRef.current?.hide(),
         setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
     }));
-    const keyboardHeight = useKeyboardHeight();
+    // const keyboardHeight = useKeyboardHeight();
 
     const formik = useFormik({
         initialValues: {
@@ -57,8 +57,9 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
     }, [isEdited, userdata])
 
 
+
     return (
-        <WWActionSheet ref={internalRef} containerStyle={{ marginBottom: keyboardHeight + 10 }}>
+        <WWActionSheet ref={internalRef}>
             <ModalHeader
                 title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}

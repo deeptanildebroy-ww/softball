@@ -20,6 +20,7 @@ import {
   ViewStyle,
   PanResponder,
 } from 'react-native';
+import { useBehavior } from '../../../../hooks';
 
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -89,6 +90,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
     const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
     const overlayOpacity = useRef(new Animated.Value(0)).current;
     const sheetHeight = useRef(0);
+    const behavior = useBehavior();
 
 
     const panResponder = useRef(
@@ -210,7 +212,7 @@ const WWActionSheet = forwardRef<WWActionSheetRef, WWActionSheetProps>(
       >
         <KeyboardAvoidingView
           style={styles.container}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={behavior}
         >
           <TouchableOpacity
             style={styles.overlay}
