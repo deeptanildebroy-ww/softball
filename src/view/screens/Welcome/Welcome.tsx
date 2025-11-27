@@ -16,6 +16,7 @@ import DraggableFlatList, { NestableScrollContainer, RenderItemParams, ScaleDeco
 import { StorageController } from '../../../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../../../utils/uuid';
+import { useSoftballRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 
 // Player Interface
 interface Player {
@@ -39,6 +40,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
+  const { gameState } = useSoftballRulesEngine()
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -319,6 +321,10 @@ const Welcome = () => {
     );
   }, [getVariant]);
 
+
+  console.log(gameState,"sdjhvsdjfcsdjfgjg");
+  
+
   // Render bench player
   const renderBenchItem = useCallback(({ item }: { item: Player }) => (
     <WWView style={{ opacity: 0.7 }}>
@@ -353,7 +359,13 @@ const Welcome = () => {
               type='outline'
               label="CREATE YOUR LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
-              onPress={() => navigation.navigate(Screens.CreateLineUp)}
+              onPress={() => {
+                if (gameState.name) {
+                  navigation.navigate(Screens.CreateGameLinesUp)
+                } else {
+                  navigation.navigate(Screens.CreateLineUp)
+                }
+              }}
             />
             <WWBlankSpace height={hp(2)} />
             <WWButton
@@ -404,13 +416,13 @@ const Welcome = () => {
       <WWModal
         isVisible={openMockUpModal}
         onRequestClose={() => setOpenMockUpModal(false)}
-        additionalStyles={{ maxHeight : "90%" }}
+        additionalStyles={{ maxHeight: "90%" }}
       >
         <ModalHeader
           title="Mock Line-up"
           subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '90%'}}>
+        <GestureHandlerRootView style={{ height: '90%' }}>
           {/* <WWScrollView showIndicator={false} contentContainerStyle={{ backgroundColor : '#fff' , borderBottomLeftRadius : 25 , borderBottomRightRadius : 25}}> */}
           <NestableScrollContainer
             showsVerticalScrollIndicator={false}
@@ -475,7 +487,7 @@ const Welcome = () => {
                 />
               </>
             )}
-          {/* </WWScrollView> */}
+            {/* </WWScrollView> */}
           </NestableScrollContainer>
         </GestureHandlerRootView>
       </WWModal>

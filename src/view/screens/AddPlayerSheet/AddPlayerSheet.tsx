@@ -1,4 +1,4 @@
-import React, { forwardRef, useRef, useImperativeHandle } from "react";
+import React, { forwardRef, useRef, useImperativeHandle, useEffect } from "react";
 import ModalHeader from "../../sections/ModalHeader/ModalHeader";
 import { ImageName } from "../../../assets";
 import {
@@ -13,11 +13,12 @@ import { useKeyboardHeight } from "../../../hooks";
 
 interface AddPlayerSheetProps {
     dropdownItems: { label: string; value: string }[];
-    onSubmit?: (values: { playerName: string; fieldingPosition: string }) => void;
-    isEdited?: Boolean
+    onSubmit?: (values: { player: string; position: string }) => void;
+    isEdited?: Boolean,
+    userdata?: any
 }
 
-const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit, isEdited }, ref) => {
+const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit, isEdited, userdata }, ref) => {
     const internalRef = useRef<WWActionSheetRef>(null);
 
     useImperativeHandle(ref, () => ({
@@ -25,7 +26,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
         hide: () => internalRef.current?.hide(),
         setModalVisible: (visible: boolean) => internalRef.current?.setModalVisible(visible),
     }));
-     const keyboardHeight = useKeyboardHeight();
+    const keyboardHeight = useKeyboardHeight();
 
     const formik = useFormik({
         initialValues: {
@@ -49,9 +50,16 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
     });
 
 
+    useEffect(() => {
+        if (userdata) {
+            formik.setFieldValue("player", userdata.player)
+        }
+    }, [isEdited])
+
+
 
     return (
-        <WWActionSheet ref={internalRef} containerStyle={{  marginBottom: keyboardHeight +10 }}>
+        <WWActionSheet ref={internalRef} containerStyle={{ marginBottom: keyboardHeight + 10 }}>
             <ModalHeader
                 title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}
@@ -114,16 +122,23 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
                 <WWBlankSpace height={10} />
 
-
-                <WWButton
+                {isEdited ? <WWButton
                     type="filled"
-                    label={isEdited ? "UPDATE" : "ADD PLAYER"}
+                    label={"UPDATE PLAYER"}
+                    onPress={() => {
+                        formik.handleSubmit();
+                    }}
+                    style={{ height: 50, justifyContent: "center", alignItems: "center" }}
+                /> : <WWButton
+                    type="filled"
+                    label={"ADD PLAYER"}
                     rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor="white" />}
                     onPress={() => {
                         formik.handleSubmit();
                     }}
                     style={{ height: 50 }}
-                />
+                />}
+
             </WWView>
             <WWBlankSpace height={10} />
         </WWActionSheet>

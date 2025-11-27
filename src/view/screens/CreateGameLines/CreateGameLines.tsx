@@ -25,11 +25,15 @@ export default function CreateGameLines() {
     const color = useColor();
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
     const sheetRef = useRef<WWActionSheetRef>(null);
-    const [preGamePlateModal, setPreGamePlateModal] = useState(false);
-    const [noRFModal, setNoRFModal] = useState(false);
-    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions } = useSoftballRulesEngine();
-    const editUserIdRef = useRef();;
+    const [ConfirmationModal, setConfirmationModal] = useState(false);
+    const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
+    const deleteUserRef = useRef("");
+    const [errorModal, setErrorModal] = useState(false);
+    const errorMessageRef = useRef("");
+    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup } = useSoftballRulesEngine();
+    const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
+    const [confirmation, setConfirmation] = useState('')
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -49,7 +53,7 @@ export default function CreateGameLines() {
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
             number={item.battingOrder}
-            variant={item.type == "FLEX" ? "orange" : item.type == "DP" ? "blue" : item.type == "BENCH" ? "grey" : "white"}
+            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}
             showButton={false}
@@ -57,27 +61,52 @@ export default function CreateGameLines() {
             buttonVariant="white"
             onButtonPress={() => handleButtonPress(item.id)}
             onDelete={(id) => {
-                deletePlayer(id)
+                setDeleteConfirmationModal(true)
+                deleteUserRef.current = id;
             }}
             onEdit={(id) => {
                 editSheetRef.current?.show()
-                editUserIdRef.current = id
+                const filterData = gameState.lineup.filter(ele => ele.id == id)
+                setEditUserData(filterData[0])
             }}
         />
     );
 
-    console.log(gameState, "=======================");
+    const handleSubmit = () => {
+        const res = validateFullLineup();
+        if (res.error) {
+            setErrorModal(true);
+            errorMessageRef.current = res.message;
+        } else {
+            setConfirmationModal(true)
+        }
 
+    }
 
+    const handleConfirmation = (value: string) => {
+        if (value == "yes") {
+            setConfirmation(value);
+            setTimeout(() => {
+                setConfirmationModal(false);
+            }, 500);
+            setTimeout(() => {
+                navigation.replace(Screens.TabScreen)
+            }, 1000);
+        } else {
+            setConfirmationModal(false);
+
+        }
+
+    }
 
     return (
         <>
             <WWView style={{ flex: 1, backgroundColor: "white" }}>
-                <Header title={'Create Line-up'} />
+                <Header title={gameState?.name} />
                 <WWView safeArea={{ bottom: true }} style={styles.container}>
                     <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                         <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
-                            {gameState?.name}
+                            Create Your Game Line-Up
                         </WWText>
                         <WWBlankSpace height={hp(1)} />
                         <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
@@ -109,7 +138,7 @@ export default function CreateGameLines() {
                                     type='secondary'
                                     label="Submit"
                                     rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={() => navigation.navigate(Screens.TabScreen)}
+                                    onPress={handleSubmit}
                                     style={styles.Bottombutton}
                                 />
                             </WWView>
@@ -120,26 +149,26 @@ export default function CreateGameLines() {
                 <AddPlayerSheet
                     ref={sheetRef}
                     dropdownItems={getAvailablePositions()}
-                    onSubmit={(playerData) => { addPlayer(playerData) }}
+                    onSubmit={(playerData) => { addPlayer(playerData, gameState.name) }}
                 />
-
 
                 <AddPlayerSheet
                     ref={editSheetRef}
-                    isEdited={!!editUserIdRef.current}
+                    isEdited={editUserData}
+                    userdata={editUserData}
                     dropdownItems={getAvailablePositions()}
                     onSubmit={(playerData) => {
-                        updatePlayer(editUserIdRef.current, { name: playerData.playerName });
-                        editUserIdRef.current = null
+                        updatePlayer(editUserData.id, { name: playerData.player });
+                        setEditUserData(null);
                     }}
                 />
             </WWView>
 
-            <WWModal isVisible={preGamePlateModal} onRequestClose={() => setPreGamePlateModal(false)} >
+            <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                 <ModalHeader
                     title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
                     // showCloseButton={false}
-                    onClose={() => setPreGamePlateModal(false)}
+                    onClose={() => setConfirmationModal(false)}
                 />
 
                 <WWView style={{
@@ -151,8 +180,10 @@ export default function CreateGameLines() {
                             { label: 'Yes', value: 'yes' },
                             { label: 'No', value: 'no' },
                         ]}
-                        selectedValue={"yes"}
-                        onValueChange={() => { }}
+                        selectedValue={confirmation}
+                        onValueChange={(value) => {
+                            handleConfirmation(value)
+                        }}
                         spacing={40}
                     />
 
@@ -160,13 +191,13 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
-            <WWModal isVisible={noRFModal} onRequestClose={() => setNoRFModal(false)}>
+            <WWModal isVisible={errorModal} onRequestClose={() => setErrorModal(false)}>
 
                 <ModalHeader
-                    title="No RF is chosen"
+                    title={errorMessageRef.current}
                     // showCloseButton={true}
                     // centerText={true}
-                    onClose={() => setNoRFModal(false)}
+                    onClose={() => setErrorModal(false)}
                 />
                 <WWView style={{
                     backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(10), borderBottomLeftRadius: 16,
@@ -177,14 +208,49 @@ export default function CreateGameLines() {
                         <WWButton
                             type="themed-outline"
                             label="Select Player"
-                            onPress={() => { }}
-                            style={{ width: "40%", margin: "auto", borderColor: "#2B42D4" }}
+                            onPress={() => {
+                                setErrorModal(false);
+                                sheetRef.current?.show();
+                            }}
+                            style={{ marginHorizontal: 20, borderColor: "#2B42D4" }}
                         />
                     </WWView>
 
                 </WWView>
             </WWModal>
 
+            <WWModal isVisible={deleteConfirmationModal} onRequestClose={() => setDeleteConfirmationModal(false)} >
+                <ModalHeader
+                    title="Are you sure you want to delete?"
+                    // showCloseButton={false}
+                    onClose={() => setDeleteConfirmationModal(false)}
+                />
+
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                }}>
+                    <WWRadioGroup
+                        options={[
+                            { label: 'Yes', value: 'yes' },
+                            { label: 'No', value: 'no' },
+                        ]}
+                        selectedValue={confirmation}
+                        onValueChange={(value) => {
+                            if (value == "yes") {
+                                setDeleteConfirmationModal(false);
+                                deletePlayer(deleteUserRef.current)
+                            }
+                            else {
+                                setDeleteConfirmationModal(false)
+                            }
+                        }}
+                        spacing={40}
+                    />
+
+
+                </WWView>
+            </WWModal>
 
 
         </>

@@ -464,8 +464,6 @@ export const useSoftballRulesEngine = () => {
   const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
     // 1. Check Lineup Size for Auto-Assignment
 
-    console.log('>>>>>>>>>>>0',newPlayer,lineupname);
-    
     const currentCount = gameState.lineup.length;
     const isStarter = currentCount < 10;
 
@@ -485,8 +483,6 @@ export const useSoftballRulesEngine = () => {
       originalType: 'regular'
     };
 
-
-
     const updatedLineup = [...gameState.lineup, playerToAdd];
     let updatedFieldPositions = { ...gameState.fieldPositions };
 
@@ -499,22 +495,12 @@ export const useSoftballRulesEngine = () => {
       ...gameState,
       lineup: updatedLineup,
       fieldPositions: updatedFieldPositions,
+      name: lineupname,
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-
-
-    setTimeout(() => {
-      if (lineupname) {
-        saveGame({
-          ...gameState,
-          name: lineupname
-        });
-      }
-    }, 500)
-
 
   }, [gameState]);
 
@@ -607,81 +593,61 @@ export const useSoftballRulesEngine = () => {
  * 3. Field Completeness (All 9 positions filled).
  * 4. Position Uniqueness (No two players sharing a spot).
  */
-  const validateFullLineup = useCallback((): boolean => {
-    const activePlayers = gameState.lineup.filter(p => p.starter && !p.isBenched);
+  const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
 
-    // --- 1. Player Count Check ---
-    // Rule: "Minimum 10 Players Required" (9 including DP + 1 Flex)
-    if (activePlayers.length !== 10) {
-      toastError(
-        "Lineup Error",
-        `You need exactly 10 active players. Current count: ${activePlayers.length}`
-      );
-      return false;
+const activePlayers=gameState.lineup;
+    // -----------------------------
+    // 1. MUST HAVE EXACTLY 10 PLAYERS
+    // -----------------------------
+    if (activePlayers.length <10) {
+      return {
+        error: true,
+        message: `You need  10 active players to continue. Current count: ${activePlayers.length}`
+      };
     }
 
-    // --- 2. Role Existence Check ---
-    // Check if DP and Flex exist in the active lineup
-    const dpCount = activePlayers.filter(p => p.originalType === 'DP').length;
-    const flexCount = activePlayers.filter(p => p.originalType === 'FLEX').length;
+    // -----------------------------
+    // 2. REQUIRED POSITIONS CHECK
+    // -----------------------------
+    const requiredPositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "FLEX"];
 
-    if (dpCount !== 1) {
-      toastError(
-        "Role Error",
-        dpCount === 0 ? "Missing a DP (Designated Player)." : "Multiple DPs found."
-      );
-      return false;
-    }
+    const fieldPositions = activePlayers
+      .map(p => p.position)
+      .filter(pos => requiredPositions.includes(pos));
 
-    if (flexCount !== 1) {
-      toastError(
-        "Role Error",
-        flexCount === 0 ? "Missing a Flex Player." : "Multiple Flex Players found."
-      );
-      return false;
-    }
-
-    // --- 3. Field Completeness Check ---
-    // Ensure all 9 field positions have a player assigned
-    const requiredPositions: (keyof FieldPositions)[] = [
-      'P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'
-    ];
-
-    const missingPositions = requiredPositions.filter(pos => {
-      const assignedName = gameState.fieldPositions[pos];
-      return !assignedName || assignedName.trim() === '';
-    });
+    const missingPositions = requiredPositions.filter(
+      pos => !fieldPositions.includes(pos)
+    );
 
     if (missingPositions.length > 0) {
-      toastError(
-        "Fielding Error",
-        `Missing players for: ${missingPositions.join(', ')}`
-      );
-      return false;
+      return {
+        error: true,
+        message: `Missing players for: ${missingPositions.join(", ")}`
+      };
     }
 
-    // --- 4. Position Uniqueness Check ---
-    // Ensure no two active players claim the same position string
-    // (We extract all positions from active players who are fielding)
-    const takenPositions = activePlayers
-      .filter(p => p.fielding && p.position)
-      .map(p => p.position);
-
-    // Check for duplicates using a Set
-    const uniquePositions = new Set(takenPositions);
-    if (takenPositions.length !== uniquePositions.size) {
-      // Find the specific duplicate for a better error message
-      const duplicates = takenPositions.filter((item, index) => takenPositions.indexOf(item) !== index);
-      toastError(
-        "Duplicate Position",
-        `Multiple players are assigned to: ${Array.from(new Set(duplicates)).join(', ')}`
+    // -----------------------------
+    // 3. DUPLICATE POSITION CHECK
+    // -----------------------------
+    const uniquePositions = new Set(fieldPositions);
+    if (uniquePositions.size !== fieldPositions.length) {
+      const duplicates = fieldPositions.filter(
+        (pos, index) => fieldPositions.indexOf(pos) !== index
       );
-      return false;
+
+      return {
+        error: true,
+        message: `Multiple players assigned to: ${[...new Set(duplicates)].join(", ")}`
+      };
     }
 
-    // Passed all checks
-    return true;
+    // -----------------------------
+    // VALID
+    // -----------------------------
+    return { error: false };
   }, [gameState]);
+
+
 
 
   /**
