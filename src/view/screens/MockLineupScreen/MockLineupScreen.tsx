@@ -88,8 +88,8 @@ export default function MockLineUpScreen() {
                     <GradientCard
                         id={item.id}
                         title={item.player}
-                        playingPosition={displayPosition}
-                        originalPosition={item.originalPosition}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
                         number={item.battingOrder}
                         variant={getVariant(item.type)}
                         showKebabIcon={true}
@@ -195,17 +195,6 @@ export default function MockLineUpScreen() {
                     paddingTop: 16,
                     paddingBottom: 32, // Safe area / Bottom spacing
                     backgroundColor: '#fff',
-                    borderTopWidth: 1,
-                    borderTopColor: '#f0f0f0',
-                    // Shadow for elevation feel
-                    shadowColor: "#000",
-                    shadowOffset: {
-                        width: 0,
-                        height: -3,
-                    },
-                    shadowOpacity: 0.05,
-                    shadowRadius: 3,
-                    elevation: 5,
                 }}>
                     <WWButton
                         label="SUBMIT"

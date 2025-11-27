@@ -999,7 +999,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         )}
 
                         <View style={styles.middleSection}>
-                            <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
+                            <Text style={[styles.title, { color: textColor }]} >
                                 {title}
                             </Text>
                             <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
@@ -1115,14 +1115,14 @@ const styles = StyleSheet.create({
         marginRight: 16,
     } as ViewStyle,
     avatar: {
-        width: 50,
-        height: 50,
+        width: 45,
+        height: 45,
         borderRadius: 40,
         alignItems: 'center',
         justifyContent: 'center',
     } as ViewStyle,
     avatarText: {
-        fontSize: FontSize.Size.medium_2x,
+        fontSize: FontSize.Size.small_4x,
         fontFamily: FontFamily.OSWALD.BOLD,
     } as TextStyle,
     middleSection: {
@@ -1131,7 +1131,7 @@ const styles = StyleSheet.create({
         marginRight: 12,
     } as ViewStyle,
     title: {
-        fontSize: FontSize.Size.medium_2x,
+        fontSize: FontSize.Size.small_4x,
         fontFamily: FontFamily.OSWALD.BOLD,
     } as TextStyle,
     subtitle: {
