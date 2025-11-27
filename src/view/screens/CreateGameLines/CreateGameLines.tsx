@@ -18,6 +18,7 @@ import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
+import ActionSheet from "react-native-actions-sheet";
 
 
 export default function CreateGameLines() {
@@ -142,7 +143,7 @@ export default function CreateGameLines() {
                                 <WWButton
                                     type="themed-outline"
                                     label="ADD PLAYER"
-                                    rightIcon={<WWImage source={ImageName.add} height={25} width={30} tintColor={"blue"} />}
+                                    rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
                                     onPress={() => sheetRef.current?.show()}
                                     style={styles.Bottombutton}
 
@@ -184,8 +185,8 @@ export default function CreateGameLines() {
             <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                 <ModalHeader
                     title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
-                    // showCloseButton={false}
-                    onClose={() => setConfirmationModal(false)}
+                // showCloseButton={false}
+
                 />
 
                 <WWView style={{
@@ -208,7 +209,7 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
-            {/* Error Handling Modal */}
+            {/* Error Handling Modal  not used for the momment*/}
             <WWModal isVisible={errorModal} onRequestClose={() => setErrorModal(false)}>
 
                 <ModalHeader
@@ -270,8 +271,8 @@ export default function CreateGameLines() {
             <WWModal isVisible={deleteConfirmationModal} onRequestClose={() => setDeleteConfirmationModal(false)} >
                 <ModalHeader
                     title="Are you sure you want to delete?"
-                    // showCloseButton={false}
-                    onClose={() => setDeleteConfirmationModal(false)}
+                // showCloseButton={false}
+
                 />
 
                 <WWView style={{

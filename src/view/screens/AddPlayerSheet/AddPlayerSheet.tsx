@@ -10,6 +10,7 @@ import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useKeyboardHeight } from "../../../hooks";
+import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
 
 interface AddPlayerSheetProps {
     dropdownItems: { label: string; value: string }[];
@@ -19,7 +20,8 @@ interface AddPlayerSheetProps {
 }
 
 const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit, isEdited, userdata }, ref) => {
-    const internalRef = useRef<WWActionSheetRef>(null);
+    // const internalRef = useRef<WWActionSheetRef>(null);
+    const internalRef = useRef<ActionSheetRef>(null);
 
     useImperativeHandle(ref, () => ({
         show: () => internalRef.current?.show(),
@@ -58,13 +60,13 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
 
     return (
-        <WWActionSheet ref={internalRef} containerStyle={{ marginBottom: keyboardHeight + 10 }}>
+        <ActionSheet ref={internalRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22 }} >
             <ModalHeader
                 title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}
             />
 
-            <WWView style={{ padding: 16 }}>
+            <WWView style={{ padding: 16, backgroundColor: "white" }}>
                 <WWView>
                     <WWText>Player Name</WWText>
                     <WWTextInput
@@ -77,47 +79,31 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                 </WWView>
 
 
-                {!isEdited && <> <WWBlankSpace height={10} />
-
+                {!isEdited && (
                     <WWView>
-                        <WWText>Fielding Position</WWText>
-                        <WWSingleSelectDropdown
-                            placeholder="Select Fielding Position"
-                            items={dropdownItems}
-                            containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
-                            selectedValue={formik.values.position}
-                            onSelect={value => {
-                                formik.setFieldValue('position', value.label);
-                            }}
-                        />
-                        {formik.touched.position && formik.errors.position && (
-                            <WWText style={{ color: 'red', fontSize: 9 }}>
-                                {formik.errors.position}
-                            </WWText>
-                        )}
+                        <WWBlankSpace height={10} />
+
+                        <WWView>
+                            <WWText>Fielding Position</WWText>
+                            <WWSingleSelectDropdown
+                                placeholder="Select Fielding Position"
+                                items={dropdownItems}
+                                containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
+                                selectedValue={formik.values.position}
+                                onSelect={value => {
+                                    formik.setFieldValue('position', value.label);
+                                }}
+                            />
+                            {formik.touched.position && formik.errors.position && (
+                                <WWText style={{ color: 'red', fontSize: 9 }}>
+                                    {formik.errors.position}
+                                </WWText>
+                            )}
+                        </WWView>
+
+                        <WWBlankSpace height={10} />
                     </WWView>
-
-                    <WWBlankSpace height={10} /></>}
-
-
-
-                {/* <WWView>
-                    <WWText>Original Position</WWText>
-                    <WWSingleSelectDropdown
-                        placeholder="Select Original Position"
-                        selectedValue={formik.values.originalPosition}
-                        items={dropdownItems}
-                        onSelect={value => {
-                            formik.setFieldValue('originalPosition', value.label);
-                        }}
-                        containerStyle={{ borderColor: "#DFE2F3", height: 50 }}
-                    />
-                    {formik.touched.originalPosition && formik.errors.originalPosition && (
-                        <WWText style={{ color: 'red', fontSize: 9 }}>
-                            {formik.errors.originalPosition}
-                        </WWText>
-                    )}
-                </WWView> */}
+                )}
 
                 <WWBlankSpace height={10} />
 
@@ -130,8 +116,8 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                     style={{ height: 50, justifyContent: "center", alignItems: "center" }}
                 /> : <WWButton
                     type="filled"
-                    label={"ADD PLAYER"}
-                    rightIcon={<WWImage source={ImageName.add} height={30} width={30} tintColor="white" />}
+                    label={"ADD"}
+                    rightIcon={< WWImage source={ImageName.add} height={20} width={20} tintColor="white" />}
                     onPress={() => {
                         formik.handleSubmit();
                     }}
@@ -140,7 +126,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
             </WWView>
             <WWBlankSpace height={10} />
-        </WWActionSheet>
+        </ActionSheet>
     );
 });
 

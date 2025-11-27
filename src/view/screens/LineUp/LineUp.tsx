@@ -30,7 +30,7 @@ const CreateLineUp = () => {
   const isKeyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const sheetRef = useRef<WWActionSheetRef>(null);
-  const { gameState, addPlayer,getAvailablePositions } = useSoftballRulesEngine()
+  const { gameState, addPlayer, getAvailablePositions } = useSoftballRulesEngine()
 
   const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
 
@@ -56,7 +56,7 @@ const CreateLineUp = () => {
   }
   return (
     <>
-      <PageBackground ballImage={false}>
+      <PageBackground ballImage={false} source={ImageName.WelcomeScreenBG}>
         <KeyboardAvoidingView style={{ flex: 1 }}
           behavior={behavior}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
@@ -115,10 +115,10 @@ const CreateLineUp = () => {
                       <WWButton
                         type='secondary'
                         label="ADD PLAYER"
-                        rightIcon={<WWImage source={ImageName.add} height={25} width={30} />}
+                        rightIcon={<WWImage source={ImageName.add} height={20} width={20} />}
                         onPress={() => sheetRef.current?.show()}
                         disabled={!isAddPlayerEnabled}
-                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5 }}
+                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5, height: 50 }}
                       />
                     </WWView>
                   </WWView>

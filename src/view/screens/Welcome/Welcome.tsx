@@ -312,7 +312,7 @@ const Welcome = () => {
             number={item.battingOrder}
             variant={getVariant(item.type)}
             showKebabIcon={true}
-            onEdit={(id) => {}}
+            onEdit={(id) => { }}
             notAllowedDelete={true}
             showButton={false}
             showAvatar={true}
@@ -326,19 +326,21 @@ const Welcome = () => {
 
 
   return (
-    <PageBackground ballImage={true}>
+    <PageBackground ballImage={true}
+      source={ImageName.WelcomeScreenBG}
+    >
       <WWView style={styles.container}>
         <WWScrollView>
           <WWView style={styles.itemContainer}>
-            <WWBlankSpace height={hp(15)} />
+            <WWBlankSpace height={hp(10)} />
             <WWText style={styles.headreText}>Optimize.{"\n"}Compete.{"\n"}Win Together.</WWText>
-            <WWBlankSpace height={hp(1)} />
+            <WWBlankSpace height={hp(1.5)} />
             <WWView style={styles.bodyContainer}>
               <WWText style={styles.bodyText}>
                 Welcome to the Softball Flex/DP Training Simulator. Create your line-up, save starting line-ups, and master all of the nuances of the Flex/DP rule.
               </WWText>
             </WWView>
-            <WWBlankSpace height={hp(2)} />
+            <WWBlankSpace height={hp(1.5)} />
             <WWButton
               type='outline'
               label="CREATE YOUR LINE-UP"
@@ -368,7 +370,7 @@ const Welcome = () => {
               onPress={() => modalRef.current?.open()}
             />
             <WWBlankSpace height={hp(2)} />
-            <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
+            <WWText style={[styles.bottomText]} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
               VIEW TUTORIAL
             </WWText>
             <WWBlankSpace height={hp(2)} />
@@ -406,7 +408,7 @@ const Welcome = () => {
           title="Mock Line-up"
           subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
         />
-        <GestureHandlerRootView style={{ height: '90%' , backgroundColor : '#fff' , paddingBottom : 50}}>
+        <GestureHandlerRootView style={{ height: '90%', backgroundColor: '#fff', paddingBottom: 50 }}>
           <DraggableFlatList
             data={players}
             keyExtractor={(item) => item.id}
@@ -500,12 +502,12 @@ const Welcome = () => {
               paddingVertical: 8,
               backgroundColor: '#fff',
             }}
-          />       
+          />
           <WWView style={{ paddingHorizontal: 16 }}>
-            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => {navigation.navigate(Screens.CreateGameLinesUp)}} />
+            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => { navigation.navigate(Screens.CreateGameLinesUp) }} />
           </WWView>
 
-            {/* </WWScrollView> */}
+          {/* </WWScrollView> */}
           {/* </NestableScrollContainer> */}
         </GestureHandlerRootView>
       </WWModal>

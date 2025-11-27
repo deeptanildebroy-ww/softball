@@ -1,7 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from "react-native";
 import { IconComponent } from "../../../assets";
-import { WWBlankSpace, WWLinearGradient, WWText } from "../../components";
+import { WWBlankSpace, WWLinearGradient, WWText, WWView } from "../../components";
 import { ColorName, useColor } from "../../../model";
 import { FontSize } from "../../../constants";
 import LinearGradient from "react-native-linear-gradient";
@@ -43,36 +43,30 @@ export default function ModalHeader({
             style={[styles.container]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }} >
-            {onClose && (
-                <>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <WWView style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-between' }}>
+                <WWView style={{ flex: 1 }}>
+                    <WWText
+                        color={defaultTextColor}
+                        size={FontSize.Size.medium_2x}
+                        style={shouldCenterText && styles.centeredText}
+                    >
+                        {title}
+                    </WWText>
+                </WWView>
+                {onClose && (
+                    <>
+                        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
 
-                        <IconComponent.CrossIcon stroke={"white"} />
-                    </TouchableOpacity>
-                    <WWBlankSpace height={10} />
-                </>
-            )}
+                            <IconComponent.CrossIcon stroke={"white"} />
+                        </TouchableOpacity>
+                        <WWBlankSpace height={10} />
+                    </>
+                )}
 
-            {/* Empty space for alignment when centered */}
-
-            <WWText
-                color={defaultTextColor}
-                size={FontSize.Size.medium_2x}
-                style={shouldCenterText && styles.centeredText}
-            >
-                {title}
-            </WWText>
-
-
-            {subHeading && <WWText
-                color={defaultTextColor}
-                size={FontSize.Size.small_3x}
-                style={shouldCenterText && styles.centeredText}
-            >
-                {subHeading}
-            </WWText>}
+                {/* Empty space for alignment when centered */}
 
 
+            </WWView>
         </LinearGradient>
     );
 }
@@ -91,7 +85,7 @@ const styles = StyleSheet.create({
     },
     centeredText: {
         flex: 1,
-        width: "80%",
+
         // textAlign: "center",
     } as TextStyle,
     placeholder: {
@@ -103,9 +97,7 @@ const styles = StyleSheet.create({
         // backgroundColor: 'red',
         width: 25,
         height: 25,
-        position: 'absolute',
-        right: 10,
-        top: 10,
+
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 100,

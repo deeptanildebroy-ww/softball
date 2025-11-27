@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   label: {
     // textAlign: 'center',
     fontFamily: Fonts.FontFamily.OSWALD.BOLD,
-
+    letterSpacing: 3,
     flex: 1,
     textTransform: "uppercase",
   },

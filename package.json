@@ -23,6 +23,7 @@
     "lottie-react-native": "^7.3.4",
     "react": "19.1.1",
     "react-native": "0.82.1",
+    "react-native-actions-sheet": "^10.0.0-alpha.13",
     "react-native-draggable-flatlist": "^4.0.3",
     "react-native-gesture-handler": "^2.29.1",
     "react-native-linear-gradient": "^2.8.3",

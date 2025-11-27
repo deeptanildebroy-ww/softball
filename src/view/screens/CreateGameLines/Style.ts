@@ -21,7 +21,7 @@ export const CreateGameLinesUpStyles = createStyle(({ wp, hp, colors }) => ({
         width: 40
     },
     Bottombutton: {
-
+        height: hp(6)
     },
 
     inputGroup: {
