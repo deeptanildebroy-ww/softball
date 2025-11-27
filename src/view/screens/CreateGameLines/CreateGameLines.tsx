@@ -17,7 +17,7 @@ import GradientCard from '../../sections/Card/GradientCard';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
-
+import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 
 
 export default function CreateGameLines() {
@@ -34,6 +34,16 @@ export default function CreateGameLines() {
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const [confirmation, setConfirmation] = useState('')
+    const customModalRef = useRef<CustomModalRef>(null);
+
+
+    const openErrorModal = () => {
+        customModalRef.current?.open();
+    }
+
+    const closeErrorModal = () => {
+        customModalRef.current?.close();
+    }
 
     const handleKebabPress = (playerId: string) => {
         console.log('Kebab pressed for player:', playerId);
@@ -75,9 +85,12 @@ export default function CreateGameLines() {
     </>;
 
     const handleSubmit = () => {
+
+
         const res = validateFullLineup();
         if (res.error) {
-            setErrorModal(true);
+            openErrorModal();
+            // setErrorModal(true);
             errorMessageRef.current = res.message;
         } else {
             setConfirmationModal(true)
@@ -167,6 +180,7 @@ export default function CreateGameLines() {
                 />
             </WWView>
 
+            {/* Confirmation Modal */}
             <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                 <ModalHeader
                     title="This will make your lineup official for the pre-game home plate meeting Would you like to proceed?"
@@ -194,6 +208,7 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
+            {/* Error Handling Modal */}
             <WWModal isVisible={errorModal} onRequestClose={() => setErrorModal(false)}>
 
                 <ModalHeader
@@ -222,6 +237,36 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
+            {/* Custom Modal */}
+            <CustomModal ref={customModalRef} position='middle'>
+                <ModalHeader
+                    title={errorMessageRef.current}
+                />
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(12), borderBottomLeftRadius: 22,
+                    borderBottomRightRadius: 22,
+                }}>
+
+                    <WWView style={{ flex: 1 }}>
+
+                        <WWButton
+                            type="themed-outline"
+                            label="Select Player"
+                            labelStyle={{ textAlign: "center", letterSpacing: 3, fontFamily: FontFamily.OSWALD.BOLD }}
+                            onPress={() => {
+                                closeErrorModal();
+                                sheetRef.current?.show();
+                            }}
+                            style={{ marginHorizontal: 20, borderColor: "#2B42D4", height: hp(6) }}
+                        />
+                    </WWView>
+
+                </WWView>
+
+            </CustomModal>
+
+
+            {/* Delete Confirmation Modal */}
             <WWModal isVisible={deleteConfirmationModal} onRequestClose={() => setDeleteConfirmationModal(false)} >
                 <ModalHeader
                     title="Are you sure you want to delete?"

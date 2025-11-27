@@ -1,9 +1,10 @@
 import React from "react";
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from "react-native";
 import { IconComponent } from "../../../assets";
-import { WWBlankSpace, WWText } from "../../components";
+import { WWBlankSpace, WWLinearGradient, WWText } from "../../components";
 import { ColorName, useColor } from "../../../model";
 import { FontSize } from "../../../constants";
+import LinearGradient from "react-native-linear-gradient";
 
 type HeaderType = 'modal' | 'bottomSheet';
 
@@ -37,7 +38,11 @@ export default function ModalHeader({
         : type === 'modal';
 
     return (
-        <View style={[styles.container, { backgroundColor }, containerStyle]}>
+        <LinearGradient
+            colors={[color?.[ColorName.primaryIndigo30], color?.[ColorName.primaryIndigo70], color?.[ColorName.primaryIndigo40],]}
+            style={[styles.container]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }} >
             {onClose && (
                 <>
                     <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -68,7 +73,7 @@ export default function ModalHeader({
             </WWText>}
 
 
-        </View>
+        </LinearGradient>
     );
 }
 
@@ -77,8 +82,8 @@ const styles = StyleSheet.create({
         width: "100%",
         paddingVertical: 20,
         paddingHorizontal: 16,
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
         flexDirection: "column",
         justifyContent: "space-between",
         // alignItems: "center",
