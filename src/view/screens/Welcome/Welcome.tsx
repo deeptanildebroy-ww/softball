@@ -270,16 +270,6 @@ const Welcome = () => {
                 return p;
               });
 
-              // If Flex swapped with DP, we might need to update their types/fielding status
-              // based on 'flexBatsForDP' logic from your engine.
-              // This is a basic implementation updates the order, but you might want to 
-              // toggle properties here if your engine requires it:
-              /* 
-              if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
-                 // Logic to set Flex to batting=true, etc.
-              }
-              */
-
               console.log('====================================');
               console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
               console.log('NEW PLAYERS');
@@ -300,7 +290,11 @@ const Welcome = () => {
             }}
           />       
           <WWView style={{ paddingHorizontal: 16 }}>
-            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => {navigation.navigate(Screens.CreateGameLinesUp)}} />
+            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} 
+              onPress={() => {
+
+                navigation.navigate(Screens.CreateGameLinesUp)
+              }} />
           </WWView>
 
             {/* </WWScrollView> */}

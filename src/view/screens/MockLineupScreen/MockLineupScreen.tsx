@@ -16,9 +16,10 @@ import LottieView from 'lottie-react-native';
 import { AnimatedFile } from '../../../assets';
 import { useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
+import { Alert } from 'react-native';
 
 export default function MockLineUpScreen() {
-    const { getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
+    const { getAvailablePositions, updatePlayer , setGameState} = useSoftballRulesEngine();
     const navigation = useNavigation<any>();
     const [players, setPlayers] = useState<any>(() => {
         const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
@@ -132,11 +133,20 @@ export default function MockLineUpScreen() {
                         onDragEnd={({ data, from, to }) => {
                             if (from === to) return;
 
+
+                            console.log('====================================');
+                            console.log('data',data);
+                            console.log('====================================');
+
                             const playerMoving = players[from];
                             const playerDisplaced = players[to];
 
-                            // --- 1. RULE VALIDATION (Uncomment to enable strict rules) ---
-                            /*
+                            console.log('====================================');
+                            console.log('playerMoving', playerMoving);
+                            console.log('playerDisplaced', playerDisplaced);
+                            console.log('====================================');
+
+
                             if (playerMoving.type === 'FLEX' && playerDisplaced.type !== 'DP') {
                               Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
                               return;
@@ -145,7 +155,6 @@ export default function MockLineUpScreen() {
                               Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
                               return;
                             }
-                            */
 
                             // --- 2. SWAP LOGIC ---
                             // This keeps the array size the same but swaps the 'battingOrder' property
@@ -165,6 +174,12 @@ export default function MockLineUpScreen() {
                                // Logic to set Flex to batting=true, DP to inactive, etc.
                             }
                             */
+
+                            console.log('====================================');
+                            console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
+                            console.log('NEW PLAYERS');
+                            console.log(newPlayers);
+                            console.log('====================================');
 
                             // --- 4. SORT & SAVE ---
                             // We must sort the array so the UI index matches the battingOrder for the next drag
@@ -217,7 +232,7 @@ export default function MockLineUpScreen() {
                             />
                         }
                         onPress={() => {
-                            navigation.navigate(Screens.Welcome);
+                            // navigation.navigate(Screens.Welcome);
                         }}
                     />
                 </WWView>
