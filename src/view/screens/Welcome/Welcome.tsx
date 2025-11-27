@@ -424,53 +424,52 @@ const Welcome = () => {
         />
         <GestureHandlerRootView style={{ height: '90%' }}>
           {/* <WWScrollView showIndicator={false} contentContainerStyle={{ backgroundColor : '#fff' , borderBottomLeftRadius : 25 , borderBottomRightRadius : 25}}> */}
-          <NestableScrollContainer
+          {/* <NestableScrollContainer
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
               backgroundColor: '#fff', borderBottomLeftRadius: 25, borderBottomRightRadius: 25
-            }}>
+            }}> */}
             {/* Active Lineup - Draggable */}
             {/* <LineHeading title="Mock Lineup (Drag to Reorder)" /> */}
-            <DraggableFlatList
-              data={activePlayers}
-              keyExtractor={(item) => item.id}
-              renderItem={renderActiveItem}
-              onDragEnd={({ from, to }: {
-                data: Player[];
-                from: number;
-                to: number
-              }) => {
-                if (from === to) return;
+          <DraggableFlatList
+            data={activePlayers}
+            keyExtractor={(item) => item.id}
+            renderItem={renderActiveItem}
+            onDragEnd={({ from, to }) => {
+              if (from === to) return;
 
-                const fromPlayer = activePlayers[from];
-                const toPlayer = activePlayers[to];
+              const newActivePlayers = [...activePlayers];
+              const [movedItem] = newActivePlayers.splice(from, 1);
+              newActivePlayers.splice(to, 0, movedItem);
 
-                const newPlayers = players.map(p => {
-                  if (p.id === fromPlayer.id) {
-                    return { ...p, battingOrder: toPlayer.battingOrder };
-                  }
-                  if (p.id === toPlayer.id) {
-                    return { ...p, battingOrder: fromPlayer.battingOrder };
-                  }
-                  return p;
-                });
+              // Update batting order based on new positions
+              const updatedPlayers = newActivePlayers.map((player, index) => ({
+                ...player,
+                battingOrder: index + 1
+              }));
 
-                saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
-              }}
-              showsVerticalScrollIndicator={false}
-              activationDistance={120}
-              autoscrollThreshold={100}
-              autoscrollSpeed={200}
-              contentContainerStyle={{
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                backgroundColor: '#fff',
-              }}
-            />
+              // Merge with inactive players
+              const allPlayers = players.map(p => {
+                const updated = updatedPlayers.find(up => up.id === p.id);
+                return updated || p;
+              });
+
+              saveGame(allPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
+            }}
+            showsVerticalScrollIndicator={false}
+            activationDistance={120}
+            autoscrollThreshold={100}
+            autoscrollSpeed={200}
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              backgroundColor: '#fff',
+            }}
+          />
 
             {/* Bench - Read-Only */}
             {benchPlayers.length > 0 && (
-              <>
+              <WWView>
                 <LineHeading title="Available Bench" />
                 <FlatList
                   data={benchPlayers}
@@ -485,10 +484,10 @@ const Welcome = () => {
                     borderBottomRightRadius: 25
                   }}
                 />
-              </>
+              </WWView>
             )}
             {/* </WWScrollView> */}
-          </NestableScrollContainer>
+          {/* </NestableScrollContainer> */}
         </GestureHandlerRootView>
       </WWModal>
     </PageBackground>
