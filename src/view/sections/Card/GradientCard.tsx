@@ -1002,8 +1002,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
                             <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
                                 {title}
                             </Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>PLAYING  : {playingPosition}</Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>ORIGINAL : {originalPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{originalPosition}</Text>
                         </View>
 
                         <View style={styles.rightSection}>

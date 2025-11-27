@@ -75,10 +75,6 @@ const Welcome = () => {
     return MOCK_INITIAL_STATE;
   });
 
-  console.log('====================================');
-  console.log('INITIAL PLAYERS');
-  console.log(players);
-  console.log('====================================');
 
   // Save to MMKV
   const saveGame = useCallback((newPlayers: Player[]) => {
@@ -167,7 +163,7 @@ const Welcome = () => {
             <WWButton
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => modalRef.current?.open()}
+              onPress={() => {}}
             />
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
