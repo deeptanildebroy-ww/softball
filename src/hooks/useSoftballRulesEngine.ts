@@ -593,59 +593,87 @@ export const useSoftballRulesEngine = () => {
  * 3. Field Completeness (All 9 positions filled).
  * 4. Position Uniqueness (No two players sharing a spot).
  */
-  const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
+const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
 
-const activePlayers=gameState.lineup;
-    // -----------------------------
-    // 1. MUST HAVE EXACTLY 10 PLAYERS
-    // -----------------------------
-    if (activePlayers.length <10) {
+  const activePlayers = gameState.lineup;
+
+  const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]; // Mandatory 9
+  const flexPosition = "FLEX";
+
+  const positions = activePlayers.map(p => p.position);
+  const hasFlex = positions.includes(flexPosition);
+
+  // -----------------------------
+  // 1️⃣  CHECK REQUIRED PLAYER COUNT WITH DETAIL
+  // -----------------------------
+  const required = hasFlex ? 10 : 9;
+  const diff = required - activePlayers.length;
+
+  if (diff > 0) {
+    const missingCore = corePositions.filter(pos => !positions.includes(pos));
+
+    // diff = 1 → show exact missing position
+    if (diff === 1 && missingCore.length === 1) {
       return {
         error: true,
-        message: `You need  10 active players to continue. Current count: ${activePlayers.length}`
+        message: hasFlex
+          ? `FLEX selected → You need 1 more player: ${missingCore[0]}`
+          : `You need 1 more player: ${missingCore[0]}`
       };
     }
 
-    // -----------------------------
-    // 2. REQUIRED POSITIONS CHECK
-    // -----------------------------
-    const requiredPositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "FLEX"];
-
-    const fieldPositions = activePlayers
-      .map(p => p.position)
-      .filter(pos => requiredPositions.includes(pos));
-
-    const missingPositions = requiredPositions.filter(
-      pos => !fieldPositions.includes(pos)
-    );
-
-    if (missingPositions.length > 0) {
+    // diff = 2 → show both missing positions
+    if (diff === 2 && missingCore.length === 2) {
       return {
         error: true,
-        message: `Missing players for: ${missingPositions.join(", ")}`
+        message: hasFlex
+          ? `FLEX selected → You need 2 more players: ${missingCore.join(", ")}`
+          : `You need 2 more players: ${missingCore.join(", ")}`
       };
     }
 
-    // -----------------------------
-    // 3. DUPLICATE POSITION CHECK
-    // -----------------------------
-    const uniquePositions = new Set(fieldPositions);
-    if (uniquePositions.size !== fieldPositions.length) {
-      const duplicates = fieldPositions.filter(
-        (pos, index) => fieldPositions.indexOf(pos) !== index
-      );
+    // diff > 2 → show only count
+    return {
+      error: true,
+      message: hasFlex
+        ? `FLEX selected → You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
+        : `You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
+    };
+  }
 
-      return {
-        error: true,
-        message: `Multiple players assigned to: ${[...new Set(duplicates)].join(", ")}`
-      };
-    }
+  // -----------------------------
+  // 2️⃣  ENSURE ALL 9 CORE POSITIONS EXIST
+  // -----------------------------
+  const coreFieldPositions = positions.filter(pos => corePositions.includes(pos));
+  const missingCore = corePositions.filter(pos => !coreFieldPositions.includes(pos));
 
-    // -----------------------------
-    // VALID
-    // -----------------------------
-    return { error: false };
-  }, [gameState]);
+  if (missingCore.length > 0) {
+    return {
+      error: true,
+      message: `Missing required positions: ${missingCore.join(", ")}`
+    };
+  }
+
+  // -----------------------------
+  // 3️⃣  DUPLICATE CHECK FOR CORE POSITIONS
+  // -----------------------------
+  const duplicateCore = coreFieldPositions.filter(
+    (pos, index) => coreFieldPositions.indexOf(pos) !== index
+  );
+  if (duplicateCore.length > 0) {
+    return {
+      error: true,
+      message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}`
+    };
+  }
+
+  // -----------------------------
+  // VALID
+  // -----------------------------
+  return { error: false };
+
+}, [gameState]);
+
 
 
 
