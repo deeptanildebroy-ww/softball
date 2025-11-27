@@ -5,6 +5,8 @@ import { CreateLineUp, Gamelog, Home, Rules, Settings, Splash, TestScreen, Welco
 import TabNavigation from './TabNavigation';
 import CreateGameLines from '../view/screens/CreateGameLines/CreateGameLines';
 import LinesUpDragScreen from '../view/screens/LinesUpDragScreen/LinesUpDragScreen';
+import { MockUpLinesUpDragScreenStyle } from '../view/screens/MockLineupScreen/Style';
+import MockLineUpScreen from '../view/screens/MockLineupScreen/MockLineupScreen';
 
 const Stack = createNativeStackNavigator<ScreenParamList>();
 
@@ -24,6 +26,7 @@ export const StackNavigation = (): React.JSX.Element => {
       <Stack.Screen name={Screens.TestScreen} component={TestScreen} />
       <Stack.Screen name={Screens.CreateGameLinesUp} component={CreateGameLines} />
       <Stack.Screen name={Screens.LinesUpDragScreen} component={LinesUpDragScreen} />
+      <Stack.Screen name={Screens.MockUpLinesUpDragScreen} component={MockLineUpScreen} />
     </Stack.Navigator>
   );
 };

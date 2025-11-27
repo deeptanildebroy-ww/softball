@@ -11,7 +11,8 @@ export enum Screens {
   Gamelog = 'Gamelog',
   TabScreen = 'TabScreen',
   CreateGameLinesUp = "CreateGameLinesUp",
-  LinesUpDragScreen = 'LinesUpDragScreen'
+  LinesUpDragScreen = 'LinesUpDragScreen',
+  MockUpLinesUpDragScreen = 'MockUpLinesUpDragScreen'
 
 };
 
@@ -28,7 +29,7 @@ export type ScreenParamList = {
   [Screens.TabScreen]: undefined;
   [Screens.CreateGameLinesUp]: undefined,
   [Screens.LinesUpDragScreen]: undefined,
-
+  [Screens.MockUpLinesUpDragScreen]: undefined
 
 };
 
