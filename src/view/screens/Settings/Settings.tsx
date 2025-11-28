@@ -17,7 +17,7 @@ const settingsData = [
   {
     id: '3',
     text: 'View Strategy Videos',
-    screen: 'SettingsScreen' 
+    screen: ''
     // screen: Screens.TestScreen  // This is for testing purpose
   },
 ];
@@ -29,16 +29,15 @@ const Settings = () => {
   const renderItem = ({ item }: { item: { text: string, screen: Screens } }) => (
     <CardWithIcon
       text={item.text}
-      onPress={() => navigation.navigate(item.screen)}
+      onPress={() =>item.screen && navigation.navigate(item.screen)}
     />
   );
 
   return (
-    <WWView style={{ flex: 1, backgroundColor: color?.[ColorName.white] }}>
+    <PageBackground>
       <Header
         title={"Settings"}
       />
-      {/* <PageBackground> */}
       <WWView safeArea={{ bottom: true }} style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 18 }} >
           <WWFlatList
@@ -48,9 +47,10 @@ const Settings = () => {
             showsVerticalScrollIndicator={false}
           />
         </WWAnimatedView>
-      </WWView>
-      {/* </PageBackground> */}
-    </WWView>
+      </WWView></PageBackground>
+
+
+
 
   )
 }

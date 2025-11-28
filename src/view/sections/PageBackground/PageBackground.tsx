@@ -105,13 +105,8 @@ export const PageBackground: React.FC<PageBackgroundProps> = ({
 
     return (
         <WWView style={[styles.container, pageStyle]} safeArea={{ top: false }}>
-            {/* <StatusBar
-                barStyle={statusBarStyle}
-                hidden={hideStatusBar}
-                translucent
-                backgroundColor="transparent"
-            /> */}
-
+            <StatusBar barStyle={statusBarStyle} backgroundColor="transparent"
+                translucent={true} />
             <WWImageBackground
                 source={resolvedSource}
                 resizeMode={resizeMode}

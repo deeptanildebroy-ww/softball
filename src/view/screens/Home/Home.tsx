@@ -45,7 +45,6 @@ const Home = () => {
   const actionSheetRef = useRef<WWActionSheetRef>(null);
 
 
-
   const [players, setPlayers] = useState<any>([
     { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
     { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
@@ -75,13 +74,13 @@ const Home = () => {
   },
     [gameState]);
 
-    console.log('====================================');
-    console.log('getAllPlayerList', getAllPlayerList());
-    console.log('====================================');
+  console.log('====================================');
+  console.log('getAllPlayerList', getAllPlayerList());
+  console.log('====================================');
 
-    console.log('====================================');
-    console.log('getBenchedPlayerList', getBenchedPlayerList());
-    console.log('====================================');
+  console.log('====================================');
+  console.log('getBenchedPlayerList', getBenchedPlayerList());
+  console.log('====================================');
 
   const getFlexPlayerName = useCallback(() => {
     return gameState.lineup.find(p => p.type === 'FLEX')?.player;
@@ -180,7 +179,7 @@ const Home = () => {
 
 
   return (
-    <WWView style={{ flex: 1, backgroundColor: "white" }}>
+    <PageBackground>
       <Header
         isHeaderPickShow
         onClickFilter={() => { actionSheetRef?.current?.show() }}
@@ -251,7 +250,7 @@ const Home = () => {
             onClose={() => setOpenSubstitution(false)}
           />
 
-          <WWView style={{ padding: 20, backgroundColor: "white" }}>
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 21, borderBottomRightRadius: 21 }}>
             <BlueInfoCard
               heading='Flex Bats for DP'
               bulletPoints={[
@@ -277,8 +276,8 @@ const Home = () => {
                     height: 20,
                     width: 20
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                  onPress={() => { 
-                    setOpenSubstitution(false) 
+                  onPress={() => {
+                    setOpenSubstitution(false)
                   }}
                 />
               </WWView>
@@ -295,7 +294,7 @@ const Home = () => {
                     height: 20,
                     width: 20
                   }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                  onPress={() => { 
+                  onPress={() => {
                     const flexPlayerId = getFlexPlayerId()
                     const dpPlayerId = getDpPlayerId()
 
@@ -304,8 +303,8 @@ const Home = () => {
                     console.log('dpPlayerId', dpPlayerId);
                     console.log('====================================');
                     // flexBatsForDP(flexPlayerId, dpPlayerId)
-                    setOpenSubstitution(false) 
-                   }}
+                    setOpenSubstitution(false)
+                  }}
                 />
               </WWView>
             </WWView>
@@ -326,16 +325,16 @@ const Home = () => {
             onClose={() => setReinstateFlexModal(false)}
           />
 
-          <WWView style={{
+          <ScrollView style={{
             padding: 20, backgroundColor: "white",
-            borderBottomLeftRadius: 16,
-            borderBottomRightRadius: 16,
-
-
-          }}>
+            borderBottomLeftRadius: 21,
+            borderBottomRightRadius: 21,
+          }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{paddingBottom:40}}
+          >
             <BlueInfoCard
               heading={`${getDpPlayerName()} (Original DP) Re-enters`}
-
             />
             <WWBlankSpace height={hp(1)} />
             <BlueInfoCard
@@ -375,7 +374,7 @@ const Home = () => {
               }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
               onPress={() => { setReinstateFlexModal(false) }}
             />
-          </WWView>
+          </ScrollView>
 
         </WWModal>
 
@@ -830,7 +829,7 @@ const Home = () => {
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
-                  label={`Re-instate Flex/DP\n(return to 10 players)`}
+                  label={`Re-instate Flex/DP`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
                   onPress={() => setReinstateFlexModal(true)}
@@ -881,10 +880,13 @@ const Home = () => {
               width: 40
             }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
             onPress={() => { actionSheetRef?.current?.hide() }}
+            style={{ marginBottom: insets.bottom ? insets.bottom : 20 }}
           />
         </WWView>
       </WWActionSheet>
-    </WWView>
+
+    </PageBackground>
+
   )
 }
 

@@ -21,6 +21,7 @@ import { useColor } from "../../../../model";
 import { FontFamily } from "../../../../assets/fonts";
 import { IconComponent } from "../../../../assets";
 import { useFontSize } from "../../../../hooks";
+import { FontSize } from "../../../../constants";
 
 // Enable LayoutAnimation for Android
 if (Platform.OS === "android") {
@@ -356,8 +357,10 @@ const WWSingleSelectDropdown: React.FC<WWSingleSelectDropdownProps> = ({
                 onPress={toggleDropdown}
             >
                 <WWText
-                    color={selected ? getColor.grey2 : getColor.grey5}
+                    color={selected ? getColor.grey4 : getColor.grey4}
                     style={[styles.displayText, { fontFamily: FontFamily.UrbanistSemiBold }, displayTextStyle]}
+                    size={FontSize.Size.small_2x}
+                    family={FontFamily.INTER.REGULAR}
                 >
                     {selected ? selected.label : placeholder}
                 </WWText>

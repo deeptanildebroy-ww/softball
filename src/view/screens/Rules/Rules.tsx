@@ -6,6 +6,7 @@ import { RulesStyle } from './Style';
 import { WWFlatList, WWScrollView, WWText, WWView } from '../../components';
 import { Ellipes } from '../../../assets/iconsComponents';
 import { ColorName, useColor } from '../../../model';
+import { ImageName } from '../../../assets';
 
 // const rulesData = [
 //   "Flex (Cameron): Fields a position but doesn't bat. Like MLB pitcher with DH.",
@@ -62,12 +63,12 @@ const Rules = () => {
   );
 
   return (
-    <WWView style={{ flex: 1, backgroundColor: color?.[ColorName.white] }}>
+    <PageBackground>
       <Header
         title={"Rules & Premise"}
         isBack
       />
-      {/* <PageBackground> */}
+
       <WWView safeArea={{ bottom: true }} style={styles.container}>
         <WWView style={styles.bodycontainer}>
           <WWText style={styles.title}>View General Rules of the Flex/DP Positions</WWText>
@@ -82,8 +83,9 @@ const Rules = () => {
           </WWView>
         </WWView>
       </WWView>
-      {/* </PageBackground> */}
-    </WWView>
+
+    </PageBackground>
+
   )
 }
 

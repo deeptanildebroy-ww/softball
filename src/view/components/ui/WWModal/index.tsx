@@ -33,7 +33,7 @@ export const WWModal: React.FC<WWModalProps> = ({
 
   return (
     <ReactNativeModal
-    statusBarTranslucent
+      // statusBarTranslucent
       isVisible={isVisible}
       style={safeContainerStyle}
       onBackdropPress={onRequestCloseModal}

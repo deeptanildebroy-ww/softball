@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
 import { WWActionSheetRef, WWBlankSpace, WWButton, WWModal, WWView } from '../../components';
-import { GradientCard, Header, ModalHeader } from '../../sections';
+import { GradientCard, Header, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
 import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function MockLineUpScreen() {
     const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus } = useSoftballMockRulesEngine();
@@ -26,6 +27,7 @@ export default function MockLineUpScreen() {
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const { error, message, type } = checkLineupStatus();
+    const insets = useSafeAreaInsets();
 
 
     // Variant helper
@@ -37,7 +39,7 @@ export default function MockLineUpScreen() {
     }, []);
 
 
-console.log('players', players);
+    console.log('players', players);
 
     // Render active player
     const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<any>) => {
@@ -76,10 +78,10 @@ console.log('players', players);
             </ScaleDecorator>
         );
     }, [getVariant]);
+    
     return (
-        <GestureHandlerRootView style={{ flex: 1 }}>
-            <WWView style={{ flex: 1, backgroundColor: "white" }}>
-
+        <PageBackground >
+            <GestureHandlerRootView style={{ flex: 1 }}>
                 {/* Header */}
                 <Header
                     title='Mock Lineup'
@@ -97,7 +99,7 @@ console.log('players', players);
 
 
                             console.log('====================================');
-                            console.log('data',data);
+                            console.log('data', data);
                             console.log('====================================');
 
                             const playerMoving = players[from];
@@ -110,12 +112,12 @@ console.log('players', players);
 
 
                             if (playerMoving.type === 'FLEX' && playerDisplaced.type !== 'DP') {
-                              Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
-                              return;
+                                Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
+                                return;
                             }
                             if (playerDisplaced.type === 'FLEX' && playerMoving.type !== 'DP') {
-                              Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
-                              return;
+                                Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
+                                return;
                             }
 
                             // --- 2. SWAP LOGIC ---
@@ -161,7 +163,7 @@ console.log('players', players);
                             paddingHorizontal: 16,
                             paddingVertical: 8,
                             paddingBottom: 20, // Extra padding at bottom of list content
-                            backgroundColor: '#fff',
+
                         }}
                     />
                 </WWView>
@@ -170,8 +172,8 @@ console.log('players', players);
                 <WWView style={{
                     paddingHorizontal: 16,
                     paddingTop: 16,
-                    paddingBottom: 32, // Safe area / Bottom spacing
-                    backgroundColor: '#fff',
+                    paddingBottom: insets.bottom?insets.bottom:20,
+
                 }}>
                     <WWButton
                         label="SUBMIT"
@@ -285,7 +287,9 @@ console.log('players', players);
                 </WWModal>
 
 
-            </WWView>
-        </GestureHandlerRootView>
+
+            </GestureHandlerRootView>
+        </PageBackground>
+
     )
 }

@@ -83,8 +83,8 @@ const Header: React.FC<HeaderProps> = ({
                 alignSelf: "center",
                 justifyContent: "center",
                 alignItems: "center",
-                height: 50,
-                width: 50
+                height: 45,
+                width: 45
               }}
             >
               <IconComponent.BackIcon />

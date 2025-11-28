@@ -38,7 +38,7 @@ const WWRadioGroup: React.FC<WWRadioGroupProps> = ({
     onValueChange,
     size = 20,
     selectedColor = "#2563EB",
-    borderColor = "#D1D5DB",
+    borderColor = "#EAEAEA",
     borderWidth = 2,
     unselectedColor = "#FFFFFF",
     innerCircleScale = 0.5,
@@ -148,8 +148,8 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 14,
-        color: "#1F2937",
-        fontWeight: "400",
+        color: "#333333",
+        fontWeight: "500",
     },
 });
 

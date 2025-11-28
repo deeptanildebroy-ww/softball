@@ -56,7 +56,7 @@ const CreateLineUp = () => {
   }
   return (
     <>
-      <PageBackground ballImage={false} source={ImageName.WelcomeScreenBG}>
+      <PageBackground ballImage={false} source={ImageName.WelcomeScreenBG} statusBarStyle="dark-content">
         <KeyboardAvoidingView style={{ flex: 1 }}
           behavior={behavior}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
@@ -77,7 +77,7 @@ const CreateLineUp = () => {
                     <WWImage source={ImageName.helmentImage} style={{ width: 95, height: 80 }} />
                   </WWView>
                   <WWBlankSpace height={20} />
-                  <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
+                  <WWText color={color?.[ColorName.grey4]} size={FontSize.Size.small_3x} family={FontFamily.INTER.REGULAR} align="center">
                     You haven’t added any members yet. Click below to add a new players to your Team.
                   </WWText>
                   <WWBlankSpace height={30} />
@@ -118,20 +118,23 @@ const CreateLineUp = () => {
                         rightIcon={<WWImage source={ImageName.add} height={20} width={20} />}
                         onPress={() => sheetRef.current?.show()}
                         disabled={!isAddPlayerEnabled}
-                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5, height: 50 }}
+                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5, height: 50, borderWidth: isAddPlayerEnabled ? 1 : 0 }}
                       />
                     </WWView>
                   </WWView>
                 </WWView>
               </WWAnimatedView>
             </WWView>
-            <AddPlayerSheet
+           
+              <AddPlayerSheet
               ref={sheetRef}
               dropdownItems={getAvailablePositions()}
               onSubmit={(playerData) => {
                 handleSubmit(playerData);
               }}
             />
+
+        
           </ScrollView>
         </KeyboardAvoidingView>
       </PageBackground>

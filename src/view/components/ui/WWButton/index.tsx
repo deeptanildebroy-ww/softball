@@ -198,7 +198,6 @@ export const WWButton: React.FC<ButtonProps> = ({
                 disabled && styles.disabledText,
                 labelStyle
               ]}
-              numberOfLines={1}
               ellipsizeMode="tail"
             >
               {label}
@@ -269,7 +268,6 @@ const styles = StyleSheet.create({
   label: {
     // textAlign: 'center',
     fontFamily: Fonts.FontFamily.OSWALD.BOLD,
-    letterSpacing: 3,
     flex: 1,
     textTransform: "uppercase",
   },

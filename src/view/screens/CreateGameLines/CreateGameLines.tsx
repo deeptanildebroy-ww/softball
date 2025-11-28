@@ -84,15 +84,13 @@ export default function CreateGameLines() {
     </>;
 
     const handleSubmit = () => {
-
-
         const res = validateFullLineup();
         console.log('res......', res)
         if (res.error) {
             setErrorMessage(res.message ?? 'Something went wrong.');
             openErrorModal();
             // setErrorModal(true);
-            
+
         } else {
             setConfirmationModal(true)
         }
@@ -116,74 +114,67 @@ export default function CreateGameLines() {
     }
 
 
-    console.log("=========alijan=======",gameState);
-    
-
     return (
-        <>
-            <WWView style={{ flex: 1, backgroundColor: "white" }}>
-                <Header title={gameState?.name} />
-                <WWView safeArea={{ bottom: true }} style={styles.container}>
-                    <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
-                        <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
-                            Create Your Game Line-Up
-                        </WWText>
-                        <WWBlankSpace height={hp(1)} />
-                        <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
-                            Hold and drag your player’s name to move their spot in the batting order, or to the bench.
-                        </WWText>
+        <PageBackground>
+            <Header title={gameState?.name} />
+            <WWView safeArea={{ bottom: true }} style={styles.container}>
+                <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
+                    <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
+                        Create Your Game Line-Up
+                    </WWText>
+                    <WWBlankSpace height={hp(1)} />
+                    <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
+                        Hold and drag your player’s name to move their spot in the batting order, or to the bench.
+                    </WWText>
 
-                        <FlatList
-                            data={gameState.lineup}
-                            renderItem={renderCard}
-                            keyExtractor={(item) => item.id}
-                            showsVerticalScrollIndicator={false}
-                        />
+                    <FlatList
+                        data={gameState.lineup}
+                        renderItem={renderCard}
+                        keyExtractor={(item) => item.id}
+                        showsVerticalScrollIndicator={false}
+                    />
 
+                    <WWView style={styles.bottomButtomConatainer}>
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                type="themed-outline"
+                                label="ADD PLAYER"
+                                rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
+                                onPress={() => sheetRef.current?.show()}
+                                style={[styles.Bottombutton, { backgroundColor: '#FFFFFF', }]}
 
-
-                        <WWView style={styles.bottomButtomConatainer}>
-                            <WWView style={{ flex: 1 }}>
-                                <WWButton
-                                    type="themed-outline"
-                                    label="ADD PLAYER"
-                                    rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
-                                    onPress={() => sheetRef.current?.show()}
-                                    style={styles.Bottombutton}
-
-                                />
-                            </WWView>
-
-                            <WWView style={{ flex: 1 }}>
-                                <WWButton
-                                    type='secondary'
-                                    label="Submit"
-                                    rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                    onPress={handleSubmit}
-                                    style={styles.Bottombutton}
-                                />
-                            </WWView>
+                            />
                         </WWView>
-                    </WWAnimatedView>
-                </WWView>
 
-                <AddPlayerSheet
-                    ref={sheetRef}
-                    dropdownItems={getAvailablePositions()}
-                    onSubmit={(playerData) => { addPlayer(playerData, gameState.name) }}
-                />
-
-                <AddPlayerSheet
-                    ref={editSheetRef}
-                    isEdited={editUserData}
-                    userdata={editUserData}
-                    dropdownItems={getAvailablePositions()}
-                    onSubmit={(playerData) => {
-                        updatePlayer(editUserData.id, { name: playerData.player });
-                        setEditUserData(null);
-                    }}
-                />
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                type='secondary'
+                                label="Submit"
+                                rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={handleSubmit}
+                                style={styles.Bottombutton}
+                            />
+                        </WWView>
+                    </WWView>
+                </WWAnimatedView>
             </WWView>
+
+            <AddPlayerSheet
+                ref={sheetRef}
+                dropdownItems={getAvailablePositions()}
+                onSubmit={(playerData) => { addPlayer(playerData, gameState.name) }}
+            />
+
+            <AddPlayerSheet
+                ref={editSheetRef}
+                isEdited={editUserData}
+                userdata={editUserData}
+                dropdownItems={getAvailablePositions()}
+                onSubmit={(playerData) => {
+                    updatePlayer(editUserData.id, { name: playerData.player });
+                    setEditUserData(null);
+                }}
+            />
 
             {/* Confirmation Modal */}
             <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
@@ -304,9 +295,6 @@ export default function CreateGameLines() {
 
                 </WWView>
             </WWModal>
-
-
-        </>
-
+        </PageBackground>
     )
 }

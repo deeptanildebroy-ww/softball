@@ -20,6 +20,7 @@ import { FontSize } from '../../../constants';
 import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import { ToastMessage } from '../../../adapter/alert/ToastMessage';
+import { StatusBar } from 'react-native';
 
 // Player Interface
 interface Player {
@@ -124,13 +125,8 @@ const Welcome = () => {
   }, [getVariant]);
 
 
-  console.log(validateFullLineup().error, validateFullLineup().message, '==============', "gamestate>>>>>>>>>>>>>>>>>", gameState);
-
-
   return (
-    <PageBackground ballImage={true}
-      source={ImageName.WelcomeScreenBG}
-    >
+    <PageBackground ballImage={true} source={ImageName.WelcomeScreenBG} statusBarStyle={"dark-content"}>
       <WWView style={styles.container}>
         <WWScrollView>
           <WWView style={styles.itemContainer}>
@@ -318,6 +314,7 @@ const Welcome = () => {
         </GestureHandlerRootView>
       </WWModal>
     </PageBackground>
+
   );
 };
 
