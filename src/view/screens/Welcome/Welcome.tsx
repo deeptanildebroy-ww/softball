@@ -128,19 +128,21 @@ const Welcome = () => {
 
 
   return (
-    <PageBackground ballImage={true}>
+    <PageBackground ballImage={true}
+      source={ImageName.WelcomeScreenBG}
+    >
       <WWView style={styles.container}>
         <WWScrollView>
           <WWView style={styles.itemContainer}>
-            <WWBlankSpace height={hp(15)} />
+            <WWBlankSpace height={hp(10)} />
             <WWText style={styles.headreText}>Optimize.{"\n"}Compete.{"\n"}Win Together.</WWText>
-            <WWBlankSpace height={hp(1)} />
+            <WWBlankSpace height={hp(1.5)} />
             <WWView style={styles.bodyContainer}>
               <WWText style={styles.bodyText}>
                 Welcome to the Softball Flex/DP Training Simulator. Create your line-up, save starting line-ups, and master all of the nuances of the Flex/DP rule.
               </WWText>
             </WWView>
-            <WWBlankSpace height={hp(2)} />
+            <WWBlankSpace height={hp(1.5)} />
             <WWButton
               type='outline'
               label="CREATE YOUR LINE-UP"
@@ -184,7 +186,7 @@ const Welcome = () => {
               }}
             />
             <WWBlankSpace height={hp(2)} />
-            <WWText style={styles.bottomText} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
+            <WWText style={[styles.bottomText]} onPress={() => tutorialRef.current?.start(tutorialSteps)}>
               VIEW TUTORIAL
             </WWText>
             <WWBlankSpace height={hp(2)} />

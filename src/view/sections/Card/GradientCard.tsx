@@ -922,7 +922,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     };
 
     const whiteVariantBorder = variant === 'white'
-        ? { borderWidth: 2, borderColor: '#B7E0FF', borderRadius: 15 }
+        ? { borderWidth: 1, borderColor: '#B7E0FF', borderRadius: 15 }
         : {};
 
     const buttonStyles = BUTTON_STYLES[buttonVariant];
@@ -990,11 +990,15 @@ const GradientCard: React.FC<GradientCardProps> = ({
                     <View style={[styles.content, whiteVariantBorder]}>
                         {showAvatar && (
                             <View style={styles.leftSection}>
-                                <View style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+
+                                <LinearGradient colors={['#233ACC', '#586EF6']}
+                                    start={{ x: 0, y: 0.7 }}
+                                    end={{ x: 1, y: 0.2 }}
+                                    style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
                                     <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
                                         {showNumber ? number : getInitial()}
                                     </Text>
-                                </View>
+                                </LinearGradient>
                             </View>
                         )}
 

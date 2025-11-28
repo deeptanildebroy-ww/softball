@@ -1,9 +1,10 @@
 import React from "react";
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from "react-native";
 import { IconComponent } from "../../../assets";
-import { WWBlankSpace, WWText } from "../../components";
+import { WWBlankSpace, WWLinearGradient, WWText, WWView } from "../../components";
 import { ColorName, useColor } from "../../../model";
 import { FontSize } from "../../../constants";
+import LinearGradient from "react-native-linear-gradient";
 
 type HeaderType = 'modal' | 'bottomSheet';
 
@@ -37,38 +38,36 @@ export default function ModalHeader({
         : type === 'modal';
 
     return (
-        <View style={[styles.container, { backgroundColor }, containerStyle]}>
-            {onClose && (
-                <>
-                    <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+        <LinearGradient
+            colors={[color?.[ColorName.primaryIndigo30], color?.[ColorName.primaryIndigo70], color?.[ColorName.primaryIndigo40],]}
+            style={[styles.container]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }} >
+            <WWView style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-between' }}>
+                <WWView style={{ flex: 1 }}>
+                    <WWText
+                        color={defaultTextColor}
+                        size={FontSize.Size.medium_2x}
+                        style={shouldCenterText && styles.centeredText}
+                    >
+                        {title}
+                    </WWText>
+                </WWView>
+                {onClose && (
+                    <>
+                        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
 
-                        <IconComponent.CrossIcon stroke={"white"} />
-                    </TouchableOpacity>
-                    <WWBlankSpace height={10} />
-                </>
-            )}
+                            <IconComponent.CrossIcon stroke={"white"} />
+                        </TouchableOpacity>
+                        <WWBlankSpace height={10} />
+                    </>
+                )}
 
-            {/* Empty space for alignment when centered */}
-
-            <WWText
-                color={defaultTextColor}
-                size={FontSize.Size.medium_2x}
-                style={shouldCenterText && styles.centeredText}
-            >
-                {title}
-            </WWText>
-
-
-            {subHeading && <WWText
-                color={defaultTextColor}
-                size={FontSize.Size.small_3x}
-                style={shouldCenterText && styles.centeredText}
-            >
-                {subHeading}
-            </WWText>}
+                {/* Empty space for alignment when centered */}
 
 
-        </View>
+            </WWView>
+        </LinearGradient>
     );
 }
 
@@ -77,8 +76,8 @@ const styles = StyleSheet.create({
         width: "100%",
         paddingVertical: 20,
         paddingHorizontal: 16,
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
         flexDirection: "column",
         justifyContent: "space-between",
         // alignItems: "center",
@@ -86,7 +85,7 @@ const styles = StyleSheet.create({
     },
     centeredText: {
         flex: 1,
-        width: "80%",
+
         // textAlign: "center",
     } as TextStyle,
     placeholder: {
@@ -98,9 +97,7 @@ const styles = StyleSheet.create({
         // backgroundColor: 'red',
         width: 25,
         height: 25,
-        position: 'absolute',
-        right: 10,
-        top: 10,
+
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 100,

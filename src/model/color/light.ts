@@ -5,6 +5,7 @@ export const light: ColorObject = {
   [ColorName.primaryIndigo100]: '#3544A7',
   [ColorName.primaryIndigo70]: '#3850E4',
   [ColorName.primaryIndigo30]: '#586EF6',
+  [ColorName.primaryIndigo40]: '#233ACC',
 
   // Slide Light Variants
   [ColorName.backgroundSlide30]: '#A6E4DC', // 30%

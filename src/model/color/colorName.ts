@@ -4,6 +4,7 @@ export enum ColorName {
   primaryIndigo100 = 'primaryIndigo100',
   primaryIndigo70 = 'primaryIndigo70',
   primaryIndigo30 = 'primaryIndigo30',
+  primaryIndigo40 = 'primaryIndigo40',
 
   // Slide Light Backgrounds
   backgroundSlide30 = 'backgroundSlide30',
@@ -22,7 +23,7 @@ export enum ColorName {
   grey8 = 'grey8',
   white = 'white',
   oysterWhite = 'oysterWhite',
-  
+
   // ripple color section
   ripple = 'ripple',
 

@@ -37,7 +37,7 @@ export default function MockLineUpScreen() {
     }, []);
 
 
-
+console.log('players', players);
 
     // Render active player
     const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<any>) => {

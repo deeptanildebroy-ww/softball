@@ -5,6 +5,7 @@ export const dark: ColorObject = {
   [ColorName.primaryIndigo100]: '#3544A7',
   [ColorName.primaryIndigo70]: '#3850E4',
   [ColorName.primaryIndigo30]: '#586EF6',
+  [ColorName.primaryIndigo40]: '#233ACC',
 
   // Slide Light Variants - darkened for dark theme
   [ColorName.backgroundSlide30]: '#357F78', // deeper

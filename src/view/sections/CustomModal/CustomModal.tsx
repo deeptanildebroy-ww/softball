@@ -123,14 +123,15 @@ const CustomModal = forwardRef<CustomModalRef, CustomModalProps>(
         }, [visible]);
 
         // ➤ Modal container position mapping
-        const positionStyle = {
+        const positionStyles: Record<ModalPosition, ViewStyle> = {
             top: { justifyContent: 'flex-start', paddingTop: 40 },
             middle: { justifyContent: 'center' },
             bottom: { justifyContent: 'flex-end', paddingBottom: 20 },
-        }[position];
+        };
+        const positionStyle = positionStyles[position];
 
         // ➤ Width presets
-        const widthStyle : StyleProp<Pick<ViewStyle,'width'>> =
+        const widthStyle: StyleProp<Pick<ViewStyle, 'width'>> =
             width === 'full'
                 ? { width: '100%' }
                 : width === 'auto'
@@ -169,6 +170,7 @@ const CustomModal = forwardRef<CustomModalRef, CustomModalProps>(
                             style={[
                                 styles.modalContent,
                                 widthStyle,
+                                width === 'auto' && styles.autoWidth,
                                 {
                                     opacity: fadeAnim,
                                     transform: [
@@ -214,5 +216,9 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         maxWidth: '90%',
         maxHeight: "80%",
+    },
+    autoWidth: {
+        alignSelf: 'stretch',
+        marginHorizontal: 24,
     },
 });
