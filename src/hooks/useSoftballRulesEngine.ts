@@ -4,6 +4,7 @@ import { StorageController } from '../store/mmkv/StorageController'; // Your pro
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
 import { ToastMessage } from '../adapter/alert/ToastMessage';
+import { useFocusEffect } from '@react-navigation/native';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
@@ -403,6 +404,20 @@ export const useSoftballRulesEngine = () => {
     return INITIAL_STATE;
   });
 
+  // ⬇️ ADD THIS — auto reload on screen focus
+  useFocusEffect(
+    useCallback(() => {
+      const savedData = StorageController.GET_STRING(PersistanceStorageKey.CURRENT_LINEUP_STATE);
+      if (savedData) {
+        try {
+          setGameState(JSON.parse(savedData));
+        } catch (e) {
+          console.error("Failed to parse saved game", e);
+        }
+      }
+    }, [])
+  );
+
   // --- HELPER: Save to State & MMKV ---
   const saveGame = (newState: SoftballLineup) => {
     setGameState(newState);
@@ -677,219 +692,6 @@ export const useSoftballRulesEngine = () => {
 
 
 
-
-
-  /**
-   * SUBSTITUTE PLAYER
-   * - Rule 3: Starters re-enter once (Flex unlimited).
-   * - Rule 4: Bench players sub once.
-   */
-  const substitutePlayer = useCallback((incomingId: string, outgoingId: string) => {
-    const incoming = gameState.lineup.find(p => p.id === incomingId);
-    const outgoing = gameState.lineup.find(p => p.id === outgoingId);
-
-    if (!incoming || !outgoing) return;
-
-    // Validate Rule 4 (Bench Sub Limit)
-    if (!incoming.starter && (gameState.status.subsUsed[incoming.id] || 0) >= 1) {
-      toastError(`${incoming.player} is a bench player who has already been used.`);
-      return;
-    }
-
-    // Validate Rule 3 (Starter Re-entry Limit) - Exception for Flex
-    if (incoming.starter) {
-      const usedCount = gameState.status.reentries[incoming.id] || 0;
-      if (incoming.originalType !== 'FLEX' && usedCount >= 1) {
-        toastError(`Starter ${incoming.player} has already re-entered once.`);
-        return;
-      }
-    }
-
-    // Perform Swap
-    const newLineup = gameState.lineup.map(p => {
-      if (p.id === outgoingId) {
-        return { ...p, isBenched: true, fielding: false, batting: false, position: null };
-      }
-      if (p.id === incomingId) {
-        return {
-          ...p,
-          isBenched: false,
-          battingOrder: outgoing.battingOrder,
-          fielding: true,
-          batting: true,
-          position: outgoing.position, // Inherit position
-          type: outgoing.type // Inherit role context (usually)
-        };
-      }
-      return p;
-    });
-
-    // Update Stats
-    const newStatus = { ...gameState.status };
-    if (!incoming.starter) {
-      newStatus.subsUsed[incoming.id] = (newStatus.subsUsed[incoming.id] || 0) + 1;
-    } else {
-      newStatus.reentries[incoming.id] = (newStatus.reentries[incoming.id] || 0) + 1;
-    }
-
-    // Update Field Map
-    let newFieldPositions = { ...gameState.fieldPositions };
-    if (outgoing.position) {
-      newFieldPositions[outgoing.position as keyof FieldPositions] = incoming.player;
-    }
-
-    saveGame({
-      ...gameState,
-      lineup: newLineup,
-      status: newStatus,
-      fieldPositions: newFieldPositions
-    });
-
-  }, [gameState]);
-
-  /**
-   * DP TAKES FIELD (Rule 5)
-   * - Logic: If DP fields for Flex -> Flex Benched.
-   * - Logic: If DP fields for Regular -> Regular becomes OP (Bat Only).
-   */
-  const dpTakesField = useCallback((dpId: string, positionToTake: keyof FieldPositions) => {
-    const dp = gameState.lineup.find(p => p.id === dpId);
-    if (!dp || dp.originalType !== 'DP') {
-      toastError("Selected player is not a DP.");
-      return;
-    }
-
-    const currentPlayerName = gameState.fieldPositions[positionToTake];
-    const playerBeingReplaced = gameState.lineup.find(p => p.player === currentPlayerName && !p.isBenched);
-
-    let updatedLineup = [...gameState.lineup];
-    let updatedOps = [...gameState.status.ops];
-
-    if (playerBeingReplaced) {
-      if (playerBeingReplaced.originalType === 'FLEX') {
-        // Case: Flex gets benched
-        updatedLineup = updatedLineup.map(p =>
-          p.id === playerBeingReplaced.id
-            ? { ...p, fielding: false, isBenched: true, position: null }
-            : p
-        );
-      } else {
-        // Case: Regular becomes OP
-        updatedLineup = updatedLineup.map(p =>
-          p.id === playerBeingReplaced.id
-            ? { ...p, fielding: false, position: null, type: 'OP' }
-            : p
-        );
-        if (!updatedOps.includes(playerBeingReplaced.id)) {
-          updatedOps.push(playerBeingReplaced.id);
-        }
-      }
-    }
-
-    // Update DP
-    updatedLineup = updatedLineup.map(p =>
-      p.id === dpId
-        ? { ...p, fielding: true, position: positionToTake, type: 'DP_FIELD' as const }
-        : p
-    );
-
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      fieldPositions: { ...gameState.fieldPositions, [positionToTake]: dp.player },
-      status: { ...gameState.status, ops: updatedOps }
-    });
-
-  }, [gameState]);
-
-  /**
-   * FLEX BATS (Rule 2)
-   * - Logic: Flex takes DP's batting spot.
-   * - Logic: Lineup drops to 9 active players (DP leaves game effectively).
-   */
-  const flexBats = useCallback((flexId: string) => {
-    const flex = gameState.lineup.find(p => p.id === flexId);
-    const dp = gameState.lineup.find(p => !p.isBenched && (p.type === 'DP' || p.type === 'DP_FIELD'));
-
-    if (!flex || flex.originalType !== 'FLEX') {
-      toastError("Player is not Flex.");
-      return;
-    }
-    if (!dp) {
-      toastError("No active DP found to replace.");
-      return;
-    }
-
-    const updatedLineup = gameState.lineup.map(p => {
-      if (p.id === dp.id) {
-        // DP stops batting
-        return { ...p, batting: false };
-      }
-      if (p.id === flex.id) {
-        // Flex starts batting in DP's spot
-        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' as const };
-      }
-      return p;
-    });
-
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      status: { ...gameState.status, activePlayerCount: 9 }
-    });
-
-  }, [gameState]);
-
-
- const checkAllPlayerAlignWithRules = useCallback(() => {
-  const lineup = gameState?.lineup || [];
-  const positions = lineup.map(p => p.position);
-
-  const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
-  const hasFlex = positions.includes("FLEX");
-
-  if (lineup.length === 0) {
-    return { success: false, message: "no lineup" };
-  }
-
-  // ---- 1. Check player count ----
-  if (hasFlex) {
-    if (lineup.length !== 10) {
-      return {
-        success: false,
-        message: `FLEX selected → You must have 10 players, current: ${lineup.length}`
-      };
-    }
-  } else {
-    if (lineup.length !== 9) {
-      return {
-        success: false,
-        message: `You must have 9 players if FLEX is not selected, current: ${lineup.length}`
-      };
-    }
-  }
-
-  // ---- 2. Check the mandatory 9 fielding positions ----
-  const availableCorePositions = positions.filter(pos =>
-    corePositions.includes(pos)
-  );
-
-  const missingPositions = corePositions.filter(
-    pos => !availableCorePositions.includes(pos)
-  );
-
-  if (missingPositions.length > 0) {
-    return {
-      success: false,
-      message: `Missing positions: ${missingPositions.join(", ")}`
-    };
-  }
-
-  return { success: true };
-}, [gameState]);
-
-
-
   /**
    * RESET GAME
    */
@@ -905,12 +707,8 @@ export const useSoftballRulesEngine = () => {
     addPlayer,
     updatePlayer,
     deletePlayer,
-    substitutePlayer,
-    dpTakesField,
-    flexBats,
     resetGame,
     validateFullLineup,
-    checkAllPlayerAlignWithRules
   };
 };
 

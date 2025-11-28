@@ -19,6 +19,7 @@ import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+import { ToastMessage } from '../../../adapter/alert/ToastMessage';
 
 // Player Interface
 interface Player {
@@ -42,7 +43,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, checkAllPlayerAlignWithRules } = useSoftballRulesEngine()
+  const { gameState, validateFullLineup, } = useSoftballRulesEngine()
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -123,6 +124,9 @@ const Welcome = () => {
   }, [getVariant]);
 
 
+  console.log(validateFullLineup().error, validateFullLineup().message, '==============', "gamestate>>>>>>>>>>>>>>>>>", gameState);
+
+
   return (
     <PageBackground ballImage={true}>
       <WWView style={styles.container}>
@@ -142,10 +146,13 @@ const Welcome = () => {
               label="CREATE YOUR LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                if (gameState.name) {
-                  navigation.navigate(Screens.CreateGameLinesUp)
+                if (gameState.lineup.length == 0) {
+                  navigation.navigate(Screens.CreateLineUp);
+                } else if (validateFullLineup().error) {
+                  navigation.navigate(Screens.CreateGameLinesUp);
                 } else {
-                  navigation.navigate(Screens.CreateLineUp)
+                  navigation.navigate(Screens.TabScreen);
+                  ToastMessage.TOAST_LONG_CENTER("You've already added your lineup!");
                 }
               }}
             />
@@ -164,11 +171,12 @@ const Welcome = () => {
               label="LOAD A PREVIOUS SAVE LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
               onPress={() => {
-                const { success, message } = checkAllPlayerAlignWithRules();
-                if (!success && message == "no lineup") {
-                  navigation.navigate(Screens.CreateLineUp)
-                } else if (!success) {
-                  navigation.navigate(Screens.CreateGameLinesUp)
+
+                if (gameState.lineup.length == 0) {
+                  navigation.navigate(Screens.CreateLineUp);
+                  ToastMessage.TOAST_LONG_CENTER("No lineup has been added yet!")
+                } else if (validateFullLineup().error) {
+                  navigation.navigate(Screens.CreateGameLinesUp);
                 } else {
                   navigation.navigate(Screens.TabScreen)
                 }

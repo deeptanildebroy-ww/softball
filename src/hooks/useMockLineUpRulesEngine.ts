@@ -72,7 +72,7 @@ const INITIAL_STATE: SoftballLineup = {
 
 
 export const useSoftballMockRulesEngine = () => {
-  const { gameState, saveGame } = useSoftballRulesEngine()
+ const { gameState, saveGame } = useSoftballRulesEngine()
 
   const [players, setPlayers] = useState<any>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);

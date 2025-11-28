@@ -101,6 +101,10 @@ export default function CreateGameLines() {
 
     }
 
+
+    console.log("=========alijan=======",gameState);
+    
+
     return (
         <>
             <WWView style={{ flex: 1, backgroundColor: "white" }}>
