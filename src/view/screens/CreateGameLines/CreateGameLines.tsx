@@ -1,5 +1,5 @@
-import { View, Text, FlatList } from 'react-native'
-import React, { useRef, useState } from 'react'
+import { View, Text, FlatList, ScrollView } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
 import { Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
@@ -18,7 +18,7 @@ import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
-import ActionSheet from "react-native-actions-sheet";
+
 
 
 export default function CreateGameLines() {
@@ -36,6 +36,36 @@ export default function CreateGameLines() {
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const [confirmation, setConfirmation] = useState('')
     const customModalRef = useRef<CustomModalRef>(null);
+    const [startPlayers, setStarterPlayers] = useState<any>([]);
+    const [benchPlayer, setBenchPlayer] = useState<any>([]);
+
+
+    useEffect(() => {
+        const filterStarterPlayers = gameState.lineup
+            .filter(pl => pl.position?.toLowerCase() !== "bench")
+            .sort((a, b) => {
+                const posA = a.position?.toLowerCase();
+                const posB = b.position?.toLowerCase();
+
+                // If A is FLEX, move A after B
+                if (posA === "flex" && posB !== "flex") return 1;
+
+                // If B is FLEX, move B after A
+                if (posB === "flex" && posA !== "flex") return -1;
+
+                return 0; // keep original order otherwise
+            });
+
+
+        const filterBenchPlayers = gameState.lineup.filter(
+            pl => pl.position?.toLowerCase() === "bench"
+        );
+
+        setStarterPlayers(filterStarterPlayers);
+        setBenchPlayer(filterBenchPlayers);
+    }, [gameState.lineup]);
+
+
     const openErrorModal = () => {
         customModalRef.current?.open();
     }
@@ -54,9 +84,35 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
-    const renderCard = ({ item }: any) => <>
+    const renderStartPlayerCard = (item: any) => <>
+        {item.position?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
+        <GradientCard
+            id={item.id}
+            title={item.player}
+            playingPosition={`Playing: ${item.position}`}
+            originalPosition={`Original: ${item.originalPosition}`}
+            showNumber={true}
+            number={item.battingOrder}
+            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+            showKebabIcon={true}
+            // onKebabPress={() => handleKebabPress(item.id)}
+            showButton={false}
+            buttonText="Edit"
+            buttonVariant="white"
+            onButtonPress={() => handleButtonPress(item.id)}
+            onDelete={(id) => {
+                setDeleteConfirmationModal(true)
+                deleteUserRef.current = id;
+            }}
+            onEdit={(id) => {
+                editSheetRef.current?.show()
+                const filterData = gameState.lineup.filter(ele => ele.id == id)
+                setEditUserData(filterData[0])
+            }}
+        />
+    </>;
 
-
+    const renderBenchPlayerCard = (item: any) => <>
         <GradientCard
             id={item.id}
             title={item.player}
@@ -113,6 +169,7 @@ export default function CreateGameLines() {
 
     }
 
+    console.log(gameState.lineup,);
 
     return (
         <PageBackground>
@@ -127,12 +184,18 @@ export default function CreateGameLines() {
                         Hold and drag your player’s name to move their spot in the batting order, or to the bench.
                     </WWText>
 
-                    <FlatList
-                        data={gameState.lineup}
-                        renderItem={renderCard}
-                        keyExtractor={(item) => item.id}
-                        showsVerticalScrollIndicator={false}
-                    />
+                    <ScrollView showsVerticalScrollIndicator={false}>
+                        {startPlayers.map((pl, i) => {
+                            return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
+                        })}
+                        <WWView>
+                            <LineHeading title='Available Bench' />
+                            {benchPlayer.map((pl, i) => {
+                                return <React.Fragment key={i}>{renderBenchPlayerCard(pl)}</React.Fragment>
+                            })}
+                        </WWView>
+
+                    </ScrollView>
 
                     <WWView style={styles.bottomButtomConatainer}>
                         <WWView style={{ flex: 1 }}>
