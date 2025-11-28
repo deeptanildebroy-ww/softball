@@ -72,7 +72,7 @@ const INITIAL_STATE: SoftballLineup = {
 
 
 export const useSoftballMockRulesEngine = () => {
- const { gameState, saveGame } = useSoftballRulesEngine()
+  const { gameState, saveGame } = useSoftballRulesEngine()
 
   const [players, setPlayers] = useState<any>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
@@ -129,8 +129,8 @@ export const useSoftballMockRulesEngine = () => {
   }, [players]);
 
   const checkLineupStatus = useCallback(() => {
-    
-    if (gameState.lineup.length!=0) {
+
+    if (gameState.lineup.length != 0) {
       return {
         error: true,
         message: "Lineup already exists — adding mock data will overwrite your current lineup.",
@@ -200,6 +200,269 @@ export const useSoftballMockRulesEngine = () => {
   }, [gameState, players]);
 
 
+  const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
+
+  /**
+   * Rule: Standard Substitution
+   * - Incoming must be on BENCH.
+   * - Outgoing must be ACTIVE.
+   * - Re-entry Rule: Starters can re-enter ONCE. Substitutes cannot re-enter.
+   */
+  const substitute = useCallback((incomingId: string, outgoingId: string) => {
+    const incoming = getPlayer(incomingId, gameState.lineup);
+    const outgoing = getPlayer(outgoingId, gameState.lineup);
+
+    if (!incoming || !outgoing) return;
+
+    // 1. Validate Status
+    if (!incoming.isBenched) {
+      toastError(`${incoming.player} is not on the bench.`);
+      return;
+    }
+
+    // 2. Validate Eligibility (Dead Sub Rule)
+    // If a non-starter has used re-entries (meaning they played and left), they are done.
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
+      return;
+    }
+
+    // 3. Validate Starter Re-entry Limit
+    // Starters can usually re-enter once. (0 used = fresh, 1 used = re-entering, 2 = done)
+    if (incoming.starter && incoming.reentriesUsed >= 2) {
+      toastError(`${incoming.player} has already used their re-entry allowance.`);
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === incomingId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: outgoing.batting,
+          fielding: outgoing.fielding,
+          battingOrder: outgoing.battingOrder,
+          position: outgoing.position,
+          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+        };
+      }
+      if (p.id === outgoingId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: null,
+          reentriesUsed: p.reentriesUsed + 1
+        };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: Defensive Swap
+   * - Both players must be currently fielding.
+   */
+  const swapPositions = useCallback((idA: string, idB: string) => {
+    const pA = getPlayer(idA, gameState.lineup);
+    const pB = getPlayer(idB, gameState.lineup);
+
+    if (!pA?.fielding || !pB?.fielding) {
+      toastError("Both players must be currently fielding to swap positions.");
+      return;
+    }
+
+    const posA = pA.position;
+    const posB = pB.position;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) return { ...p, position: posB };
+      if (p.id === idB) return { ...p, position: posA };
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: FLEX Bats for DP
+   * - FLEX batting becomes true.
+   * - DP leaves game (benched).
+   * - Lineup drops to 9 players.
+   */
+  const flexBatsForDP = useCallback((flexId: string, dpId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    if (!dp) return;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === flexId) {
+        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' as PlayerType };
+      }
+      if (p.id === dpId) {
+        return { ...p, batting: false, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: DP plays Defense for FLEX
+   * - DP fielding becomes true.
+   * - FLEX leaves game (benched).
+   */
+  const dpPlaysDefenseForFlex = useCallback((dpId: string, flexId: string) => {
+    const flex = getPlayer(flexId, gameState.lineup);
+    const dp = getPlayer(dpId, gameState.lineup);
+
+    if (flex?.type !== 'FLEX' || dp?.type !== 'DP') {
+      toastError("Invalid selection: Requires specific DP and FLEX players.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' as PlayerType };
+      }
+      if (p.id === flexId) {
+        return { ...p, fielding: false, position: null, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: DP plays Defense for REGULAR (Creating an 'OP')
+   * - DP fields at Regular's position.
+   * - Regular stops fielding (becomes OP - Offensive Player only).
+   * - Nobody leaves the game.
+   */
+  const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    const reg = getPlayer(regularId, gameState.lineup);
+
+    if (dp?.type !== 'DP') {
+      toastError("First player must be DP.");
+      return;
+    }
+    if (reg?.type === 'FLEX' || reg?.type === 'DP') {
+      toastError("Second player must be a regular player.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: reg!.position };
+      }
+      if (p.id === regularId) {
+        return { ...p, fielding: false, position: null, type: 'OP' as PlayerType };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  const reinstateDp = useCallback((incomingDpId: string) => {
+    const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+    const incoming = getPlayer(incomingDpId, gameState.lineup);
+
+    if (!currentFlex) {
+      toastError("The FLEX is not currently batting, so there is no DP to re-instate.");
+      return;
+    }
+    if (!incoming) return;
+
+    // Validation: Incoming must be on bench
+    if (!incoming.isBenched) {
+      toastError("The returning/new DP must be selected from the bench.");
+      return;
+    }
+
+    // Validation: Eligibility
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError("This substitute is ineligible to enter the game.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      // 1. Reset the FLEX (stops batting)
+      if (p.id === currentFlex.id) {
+        return {
+          ...p,
+          batting: false,
+          type: 'FLEX', // Goes back to normal FLEX
+        };
+      }
+
+      // 2. Activate the DP (starts batting)
+      if (p.id === incomingDpId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: true,
+          fielding: false, // DP usually doesn't field
+          type: 'DP',
+          battingOrder: currentFlex.battingOrder, // Inherit the slot the Flex was holding
+          position: 'DP', // Set explicit position string
+        };
+      }
+
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+
 
   return {
     players,
@@ -207,6 +470,12 @@ export const useSoftballMockRulesEngine = () => {
     saveMockGame,
     updatePlayerName,
     addingMockDataToOriginalLinesup,
-    checkLineupStatus
+    checkLineupStatus,
+    substitute,
+    swapPositions,
+    flexBatsForDP,
+    dpPlaysDefenseForFlex,
+    dpPlaysDefenseForRegular,
+    reinstateDp
   };
 };

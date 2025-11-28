@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { Alert } from 'react-native';
 import { StorageController } from '../store/mmkv/StorageController'; // Your provided file
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
@@ -67,326 +66,6 @@ const INITIAL_STATE: SoftballLineup = {
     ops: []
   }
 };
-
-
-
-
-// ==========================================
-// 2. THE HOOK
-// ==========================================
-
-
-// 2. HOOK RETURN TYPE
-interface UseSoftballRulesEngineReturn {
-  gameState: SoftballLineup;
-  summary: {
-    totalRules: number;
-    fieldLegal: boolean;
-    lineupLegal: boolean;
-  };
-
-  // Rule Enforcement Functions
-  enforceLineup10Players: (players: Player[]) => boolean;
-  enforceField9Positions: (fieldPositions: FieldPositions) => boolean;
-  enforceFlexOnlyFields: (flexPlayer: Player) => boolean;
-  enforceFlexSingleBatSpot: (flexPlayer: Player, dpPlayer: Player) => boolean;
-  enforceFlexReentryLimit: (flexPlayer: Player) => boolean;
-  enforceDPStartsBatting: (dpPlayer: Player) => boolean;
-  enforceDPFieldCreatesOP: (dpPlayer: Player, displacedPlayer: Player) => boolean;
-  enforceOPBatOnly: (opPlayer: Player) => boolean;
-  enforceOPPositionSwap: (opPlayer: Player, targetPlayer: Player) => boolean;
-  enforceStarterReentryOnce: (starterPlayer: Player) => boolean;
-  enforceBenchSubOnce: (benchPlayer: Player) => boolean;
-  enforceFlexAnyPosition: (flexPlayer: Player, position: keyof FieldPositions) => boolean;
-  enforceDPAnyPosition: (dpPlayer: Player, position: keyof FieldPositions) => boolean;
-  enforceFlexBatDropsTo9: (flexPlayer: Player) => boolean;
-  enforceDPFieldReturns10: (dpPlayer: Player) => boolean;
-  enforceNoDoubleFlex: (players: Player[]) => boolean;
-
-  // Main Game Moves
-  flexBatsForDP: (flexPlayer: Player, dpPlayer: Player) => boolean;
-  dpTakesFieldPosition: (dpPlayer: Player, position: keyof FieldPositions, displacedPlayer: Player) => boolean;
-
-  // Utilities
-  canReenter: (player: Player) => boolean;
-  canSubstitute: (player: Player) => boolean;
-}
-
-// 3. COMPLETE TYPESCRIPT HOOK
-// export const useSoftballRulesEngine = (initialState: SoftballLineup): UseSoftballRulesEngineReturn => {
-
-
-//   // ========== RULE 1: LINEUP VALIDATION ==========
-//   const enforceLineup10Players = useCallback((players: Player[]): boolean => {
-//     if (players.length !== 10) {
-//       Alert.alert("LINEUP_10_PLAYERS", "Must have exactly 10 players (9+1 Flex)");
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   const enforceField9Positions = useCallback((fieldPositions: FieldPositions): boolean => {
-//     const valid = Object.keys(fieldPositions).length === 9 &&
-//       Object.values(fieldPositions).every(p => p && p !== '');
-//     if (!valid) Alert.alert("FIELD_9_POSITIONS", "Exactly 9 field positions must be filled");
-//     return valid;
-//   }, []);
-
-//   // ========== RULE 2: FLEX PLAYER RULES ==========
-//   const enforceFlexOnlyFields = useCallback((flexPlayer: Player): boolean => {
-//     if (!flexPlayer || flexPlayer.fielding !== true) {
-//       Alert.alert("FLEX_ONLY_FIELDS", `${flexPlayer?.player || 'Flex'} must start fielding`);
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   const enforceFlexSingleBatSpot = useCallback((flexPlayer: Player, dpPlayer: Player): boolean => {
-//     if (flexPlayer.battingOrder !== dpPlayer.battingOrder) {
-//       Alert.alert("FLEX_SINGLE_BAT_SPOT", "Flex can only bat in DP spot");
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   const enforceFlexReentryLimit = useCallback((flexPlayer: Player): boolean => {
-//     if (gameState.status.reentries[flexPlayer.player] >= 1) {
-//       Alert.alert("FLEX_REENTRY_LIMIT", `${flexPlayer.player} already re-entered`);
-//       return false;
-//     }
-//     return true;
-//   }, [gameState.status.reentries]);
-
-//   // ========== RULE 3: DP PLAYER RULES ==========
-//   const enforceDPStartsBatting = useCallback((dpPlayer: Player): boolean => {
-//     if (dpPlayer.fielding === true) {
-//       Alert.alert("DP_STARTS_BATTING", `${dpPlayer.player} must start batting only`);
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   const enforceDPFieldCreatesOP = useCallback((dpPlayer: Player, displacedPlayer: Player): boolean => {
-//     if (!dpPlayer || !displacedPlayer) return false;
-//     setGameState(prev => ({
-//       ...prev,
-//       status: {
-//         ...prev.status,
-//         ops: displacedPlayer.type !== "FLEX"
-//           ? [...prev.status.ops, displacedPlayer.player]
-//           : prev.status.ops
-//       }
-//     }));
-//     return true;
-//   }, []);
-
-//   // ========== RULE 4: OP PLAYER RULES ==========
-//   const enforceOPBatOnly = useCallback((opPlayer: Player): boolean => {
-//     if (opPlayer.fielding === true) {
-//       Alert.alert("OP_BAT_ONLY", `${opPlayer.player} cannot field`);
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   const enforceOPPositionSwap = useCallback((opPlayer: Player, targetPlayer: Player): boolean => {
-//     if (opPlayer.type !== "OP") {
-//       Alert.alert("OP_POSITION_SWAP", `${opPlayer.player} is not OP`);
-//       return false;
-//     }
-//     setGameState(prev => ({
-//       ...prev,
-//       lineup: prev.lineup.map(p =>
-//         p.player === targetPlayer.player
-//           ? { ...p, type: "OP" as const, fielding: false }
-//           : p
-//       )
-//     }));
-//     return true;
-//   }, []);
-
-//   // ========== RULE 5: SUBSTITUTION RULES ==========
-//   const enforceStarterReentryOnce = useCallback((starterPlayer: Player): boolean => {
-//     if (gameState.status.reentries[starterPlayer.player] >= 1) {
-//       Alert.alert("STARTER_REENTRY_ONCE", `${starterPlayer.player} already re-entered`);
-//       return false;
-//     }
-//     setGameState(prev => ({
-//       ...prev,
-//       status: {
-//         ...prev.status,
-//         reentries: { ...prev.status.reentries, [starterPlayer.player]: 1 }
-//       }
-//     }));
-//     return true;
-//   }, [gameState.status.reentries]);
-
-//   const enforceBenchSubOnce = useCallback((benchPlayer: BenchPlayer): boolean => {
-//     if (gameState.status.subsUsed[benchPlayer.name] >= 1) {
-//       Alert.alert("BENCH_SUB_ONCE", `${benchPlayer.name} already substituted`);
-//       return false;
-//     }
-//     setGameState(prev => ({
-//       ...prev,
-//       status: {
-//         ...prev.status,
-//         subsUsed: { ...prev.status.subsUsed, [benchPlayer.name]: 1 }
-//       }
-//     }));
-//     return true;
-//   }, [gameState.status.subsUsed]);
-
-//   // ========== RULE 6: POSITION RULES ==========
-//   const enforceFlexAnyPosition = useCallback((
-//     flexPlayer: Player,
-//     position: keyof FieldPositions
-//   ): boolean => {
-//     setGameState(prev => ({
-//       ...prev,
-//       fieldPositions: { ...prev.fieldPositions, [position]: flexPlayer.player }
-//     }));
-//     return true;
-//   }, []);
-
-//   const enforceDPAnyPosition = useCallback((
-//     dpPlayer: Player,
-//     position: keyof FieldPositions
-//   ): boolean => {
-//     const current = gameState.fieldPositions[position];
-//     setGameState(prev => ({
-//       ...prev,
-//       fieldPositions: { ...prev.fieldPositions, [position]: dpPlayer.player }
-//     }));
-//     if (current && current !== dpPlayer.player) {
-//       enforceDPFieldCreatesOP(dpPlayer, {
-//         player: current,
-//         type: "regular" as const
-//       });
-//     }
-//     return true;
-//   }, [gameState.fieldPositions, enforceDPFieldCreatesOP]);
-
-//   // ========== RULE 7: GAME FLOW RULES ==========
-//   const enforceFlexBatDropsTo9 = useCallback((flexPlayer: Player): boolean => {
-//     setGameState(prev => ({
-//       ...prev,
-//       status: { ...prev.status, activePlayerCount: 9 }
-//     }));
-//     return true;
-//   }, []);
-
-//   const enforceDPFieldReturns10 = useCallback((dpPlayer: Player): boolean => {
-//     setGameState(prev => ({
-//       ...prev,
-//       status: { ...prev.status, activePlayerCount: 10 }
-//     }));
-//     return true;
-//   }, []);
-
-//   const enforceNoDoubleFlex = useCallback((players: Player[]): boolean => {
-//     const flexCount = players.filter(p => p.type === "FLEX").length;
-//     if (flexCount > 1) {
-//       Alert.alert("NO_DOUBLE_FLEX", "Only 1 Flex player allowed");
-//       return false;
-//     }
-//     return true;
-//   }, []);
-
-//   // ========== MAIN GAME MOVES ==========
-//   const flexBatsForDP = useCallback((
-//     flexPlayer: Player,
-//     dpPlayer: Player
-//   ): boolean => {
-//     if (!enforceFlexOnlyFields(flexPlayer)) return false;
-//     if (!enforceFlexSingleBatSpot(flexPlayer, dpPlayer)) return false;
-//     if (!enforceFlexBatDropsTo9(flexPlayer)) return false;
-
-//     const dpIndex = gameState.lineup.findIndex(p => p.player === dpPlayer.player);
-//     setGameState(prev => ({
-//       ...prev,
-//       lineup: prev.lineup.map(p =>
-//         p.player === flexPlayer.player
-//           ? { ...p, batting: true, fielding: false, active: false }
-//           : p.player === dpPlayer.player
-//             ? { ...p, player: flexPlayer.player, type: "FLEX_BAT" as const }
-//             : p
-//       ),
-//       status: { ...prev.status, flexInField: false }
-//     }));
-//     return true;
-//   }, [gameState.lineup, enforceFlexOnlyFields, enforceFlexSingleBatSpot, enforceFlexBatDropsTo9]);
-
-//   const dpTakesFieldPosition = useCallback((
-//     dpPlayer: Player,
-//     position: keyof FieldPositions,
-//     displacedPlayer: Player
-//   ): boolean => {
-//     if (!enforceDPStartsBatting(dpPlayer)) return false;
-//     if (!enforceDPFieldCreatesOP(dpPlayer, displacedPlayer)) return false;
-//     if (!enforceDPFieldReturns10(dpPlayer)) return false;
-
-//     setGameState(prev => ({
-//       ...prev,
-//       fieldPositions: { ...prev.fieldPositions, [position]: dpPlayer.player },
-//       status: { ...prev.status, dpInField: true }
-//     }));
-//     return true;
-//   }, [gameState.fieldPositions, enforceDPStartsBatting, enforceDPFieldCreatesOP, enforceDPFieldReturns10]);
-
-//   // ========== SUMMARY & UTILITIES ==========
-//   const summary = useMemo(() => ({
-//     totalRules: 25,
-//     fieldLegal: enforceField9Positions(gameState.fieldPositions),
-//     lineupLegal: enforceLineup10Players(gameState.lineup)
-//   }), [gameState, enforceField9Positions, enforceLineup10Players]);
-
-//   // UTILITIES WITH PROPER TYPING
-//   const canReenter = useCallback((player: Player): boolean => {
-//     return gameState.status.reentries[player.player] < 1;
-//   }, [gameState.status.reentries]);
-
-//   const canSubstitute = useCallback((player: BenchPlayer): boolean => {
-//     return gameState.status.subsUsed[player.name] < 1;
-//   }, [gameState.status.subsUsed]);
-
-//   return {
-//     gameState,
-//     summary,
-
-//     // Every single rule as a function
-//     enforceLineup10Players,
-//     enforceField9Positions,
-//     enforceFlexOnlyFields,
-//     enforceFlexSingleBatSpot,
-//     enforceFlexReentryLimit,
-//     enforceDPStartsBatting,
-//     enforceDPFieldCreatesOP,
-//     enforceOPBatOnly,
-//     enforceOPPositionSwap,
-//     enforceStarterReentryOnce,
-//     enforceBenchSubOnce,
-//     enforceFlexAnyPosition,
-//     enforceDPAnyPosition,
-//     enforceFlexBatDropsTo9,
-//     enforceDPFieldReturns10,
-//     enforceNoDoubleFlex,
-
-//     // Main game moves
-//     flexBatsForDP,
-//     dpTakesFieldPosition,
-
-//     // Utilities
-//     canReenter,
-//     canSubstitute
-//   };
-// };
-
-
-
-
-
-
-
 
 export const useSoftballRulesEngine = () => {
 
@@ -551,9 +230,6 @@ export const useSoftballRulesEngine = () => {
 
 
 
-
-
-
   /**
  * DELETE PLAYER
  * - Removes player from lineup.
@@ -597,8 +273,6 @@ export const useSoftballRulesEngine = () => {
     });
 
   }, [gameState]);
-
-
 
 
   /**
@@ -691,6 +365,269 @@ export const useSoftballRulesEngine = () => {
   }, [gameState]);
 
 
+  const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
+
+  /**
+   * Rule: Standard Substitution
+   * - Incoming must be on BENCH.
+   * - Outgoing must be ACTIVE.
+   * - Re-entry Rule: Starters can re-enter ONCE. Substitutes cannot re-enter.
+   */
+  const substitute = useCallback((incomingId: string, outgoingId: string) => {
+    const incoming = getPlayer(incomingId, gameState.lineup);
+    const outgoing = getPlayer(outgoingId, gameState.lineup);
+
+    if (!incoming || !outgoing) return;
+
+    // 1. Validate Status
+    if (!incoming.isBenched) {
+      toastError(`${incoming.player} is not on the bench.`);
+      return;
+    }
+
+    // 2. Validate Eligibility (Dead Sub Rule)
+    // If a non-starter has used re-entries (meaning they played and left), they are done.
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
+      return;
+    }
+
+    // 3. Validate Starter Re-entry Limit
+    // Starters can usually re-enter once. (0 used = fresh, 1 used = re-entering, 2 = done)
+    if (incoming.starter && incoming.reentriesUsed >= 2) {
+      toastError(`${incoming.player} has already used their re-entry allowance.`);
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === incomingId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: outgoing.batting,
+          fielding: outgoing.fielding,
+          battingOrder: outgoing.battingOrder,
+          position: outgoing.position,
+          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+        };
+      }
+      if (p.id === outgoingId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: null,
+          reentriesUsed: p.reentriesUsed + 1
+        };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: Defensive Swap
+   * - Both players must be currently fielding.
+   */
+  const swapPositions = useCallback((idA: string, idB: string) => {
+    const pA = getPlayer(idA, gameState.lineup);
+    const pB = getPlayer(idB, gameState.lineup);
+
+    if (!pA?.fielding || !pB?.fielding) {
+      toastError("Both players must be currently fielding to swap positions.");
+      return;
+    }
+
+    const posA = pA.position;
+    const posB = pB.position;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) return { ...p, position: posB };
+      if (p.id === idB) return { ...p, position: posA };
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: FLEX Bats for DP
+   * - FLEX batting becomes true.
+   * - DP leaves game (benched).
+   * - Lineup drops to 9 players.
+   */
+  const flexBatsForDP = useCallback((flexId: string, dpId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    if (!dp) return;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === flexId) {
+        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' as PlayerType };
+      }
+      if (p.id === dpId) {
+        return { ...p, batting: false, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: DP plays Defense for FLEX
+   * - DP fielding becomes true.
+   * - FLEX leaves game (benched).
+   */
+  const dpPlaysDefenseForFlex = useCallback((dpId: string, flexId: string) => {
+    const flex = getPlayer(flexId, gameState.lineup);
+    const dp = getPlayer(dpId, gameState.lineup);
+
+    if (flex?.type !== 'FLEX' || dp?.type !== 'DP') {
+      toastError("Invalid selection: Requires specific DP and FLEX players.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' as PlayerType };
+      }
+      if (p.id === flexId) {
+        return { ...p, fielding: false, position: null, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  /**
+   * Rule: DP plays Defense for REGULAR (Creating an 'OP')
+   * - DP fields at Regular's position.
+   * - Regular stops fielding (becomes OP - Offensive Player only).
+   * - Nobody leaves the game.
+   */
+  const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    const reg = getPlayer(regularId, gameState.lineup);
+
+    if (dp?.type !== 'DP') {
+      toastError("First player must be DP.");
+      return;
+    }
+    if (reg?.type === 'FLEX' || reg?.type === 'DP') {
+      toastError("Second player must be a regular player.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: reg!.position };
+      }
+      if (p.id === regularId) {
+        return { ...p, fielding: false, position: null, type: 'OP' as PlayerType };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+  const reinstateDp = useCallback((incomingDpId: string) => {
+    const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+    const incoming = getPlayer(incomingDpId, gameState.lineup);
+
+    if (!currentFlex) {
+      toastError("The FLEX is not currently batting, so there is no DP to re-instate.");
+      return;
+    }
+    if (!incoming) return;
+
+    // Validation: Incoming must be on bench
+    if (!incoming.isBenched) {
+      toastError("The returning/new DP must be selected from the bench.");
+      return;
+    }
+
+    // Validation: Eligibility
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError("This substitute is ineligible to enter the game.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      // 1. Reset the FLEX (stops batting)
+      if (p.id === currentFlex.id) {
+        return {
+          ...p,
+          batting: false,
+          type: 'FLEX', // Goes back to normal FLEX
+        };
+      }
+
+      // 2. Activate the DP (starts batting)
+      if (p.id === incomingDpId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: true,
+          fielding: false, // DP usually doesn't field
+          type: 'DP',
+          battingOrder: currentFlex.battingOrder, // Inherit the slot the Flex was holding
+          position: 'DP', // Set explicit position string
+        };
+      }
+
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+  }, [gameState]);
+
+
 
   /**
    * RESET GAME
@@ -709,6 +646,12 @@ export const useSoftballRulesEngine = () => {
     deletePlayer,
     resetGame,
     validateFullLineup,
+    substitute,
+    swapPositions,
+    flexBatsForDP,
+    dpPlaysDefenseForFlex,
+    dpPlaysDefenseForRegular,
+    reinstateDp
   };
 };
 
