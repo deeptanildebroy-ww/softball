@@ -8,6 +8,7 @@ import { WWText, WWView } from '../../components';
 import { BluecardsvgIcon, CardTriangleOrange } from '../../../assets/iconsComponents';
 import CardTriangleGreen from '../../../assets/iconsComponents/CardTriangleGreen';
 import { hp } from '../../../controller';
+import { ColorName, useColor } from '../../../model';
 
 type LogType = 'tick' | 'exclaimation' | 'box_tick' | 'goal';
 
@@ -30,6 +31,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
     styles.logcard,
     index === 0 && styles.highlightedCard
   ].filter(Boolean);
+    const color = useColor();
 
   return (
     <WWView style={cardStyles}>
@@ -40,7 +42,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
         />
       </WWView>
       <WWView style={styles.textContainer}>
-        <WWText style={styles.descriptionText}>
+        <WWText style={styles.descriptionText} color={color?.[ColorName.grey4]}>
           {item.des}
         </WWText>
       </WWView>
@@ -96,7 +98,6 @@ const styles = StyleSheet.create({
   },
   descriptionText: {
     fontSize: FontSize.Size.small_3x,
-    color: "#333",
     fontWeight: "500",
     fontFamily: FontFamily.INTER.MEDIUM,
   },

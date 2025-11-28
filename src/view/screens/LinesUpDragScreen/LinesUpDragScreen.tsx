@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useStylesheet } from '../../../controller';
 import { LinesUpDragScreenStyle } from './Style';
 import { WWActionSheetRef, WWView } from '../../components';
-import { GradientCard, Header } from '../../sections';
+import { GradientCard, Header, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
@@ -16,9 +16,9 @@ export default function LinesUpDragScreen() {
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
 
-    useEffect(()=>{
+    useEffect(() => {
         setPlayers(gameState.lineup)
-    },[gameState.lineup])
+    }, [gameState.lineup])
 
 
     const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
@@ -49,13 +49,13 @@ export default function LinesUpDragScreen() {
             </ScaleDecorator>
         );
     };
+
     return (
-        <WWView style={{ flex: 1, backgroundColor: "white" }}>
+        <PageBackground>
             <Header
                 title='Reorder Players'
                 isBack={true}
             />
-
             <WWView
                 style={{ flex: 1 }}
             >
@@ -90,7 +90,7 @@ export default function LinesUpDragScreen() {
                         contentContainerStyle={{
                             paddingHorizontal: 16,
                             paddingVertical: 8,
-                            backgroundColor: '#fff',
+                            paddingBottom:40,
                             borderBottomLeftRadius: 25,
                             borderBottomRightRadius: 25
                         }}
@@ -109,7 +109,9 @@ export default function LinesUpDragScreen() {
                     setEditUserData(null);
                 }}
             />
-        </WWView>
+
+        </PageBackground>
+
 
     )
 }

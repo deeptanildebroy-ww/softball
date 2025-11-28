@@ -61,7 +61,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
 
     return (
-        <ActionSheet ref={internalRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22 }} >
+        <ActionSheet ref={internalRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22}} >
             <ModalHeader
                 title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}
@@ -85,7 +85,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                         <WWBlankSpace height={10} />
 
                         <WWView>
-                            <WWText>Fielding Position</WWText>
+                            <WWText style={{marginBottom:8}}>Fielding Position</WWText>
                             <WWSingleSelectDropdown
                                 placeholder="Select Fielding Position"
                                 items={dropdownItems}

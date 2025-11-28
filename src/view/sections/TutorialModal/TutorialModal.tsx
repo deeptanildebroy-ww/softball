@@ -12,6 +12,8 @@ import { useDimensions, useFontSize } from '../../../hooks';
 import { ImageStyle, StyleProp, ViewStyle } from 'react-native';
 import { AnimatedFile, IconComponent } from '../../../assets';
 import LottieView from 'lottie-react-native';
+import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+import { ToastMessage } from '../../../adapter/alert/ToastMessage';
 
 // --- Types ---
 export type TutorialStep = {
@@ -30,6 +32,7 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
   const [isVisible, setIsVisible] = useState(false);
   const [steps, setSteps] = useState<TutorialStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const { gameState, validateFullLineup, } = useSoftballRulesEngine()
 
   const styles = useStylesheet(tutorialModalStyles);
   const color = useColor();
@@ -62,7 +65,14 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
 
   const handleFinish = () => {
     setIsVisible(false);
-    navigation.dispatch(StackActions.replace(Screens.TabScreen));
+
+    if (gameState.lineup.length == 0) {
+      navigation.navigate(Screens.CreateLineUp);
+    } else if (validateFullLineup().error) {
+      navigation.navigate(Screens.CreateGameLinesUp);
+    } else {
+      navigation.navigate(Screens.TabScreen)
+    }
     // Optional: Navigate after tutorial
 
   };
@@ -94,7 +104,7 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
           >
             <WWView style={{ position: 'absolute', top: 8, right: 12 }}>
               <WWPressable style={styles.closeIconContainer} onPress={handleSkip}>
-                <IconComponent.CrossIcon width={20} height={20} stroke={color?.[ColorName.white]} />
+                <IconComponent.CrossIcon width={15} height={15} stroke={color?.[ColorName.white]} />
               </WWPressable>
             </WWView>
             {currentStep && (
@@ -118,7 +128,7 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
             <WWBlankSpace height={hp(0.5)} />
             <WWText
               size={FontSize.Size.small_3x}
-              color={color?.[ColorName?.grey1]}
+              color={color?.[ColorName?.grey4]}
               family={FontFamily.INTER.REGULAR}
             >
               {currentStep?.description}

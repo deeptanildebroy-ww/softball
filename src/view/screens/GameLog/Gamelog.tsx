@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Header } from '../../sections';
+import { Header, PageBackground } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWScrollView, WWText, WWView } from '../../components';
 import { useStylesheet } from '../../../controller';
 import { GamelogStyles } from './Style';
@@ -48,17 +48,17 @@ const Gamelog = () => {
   const color = useColor();
   const insets = useSafeAreaInsets();
   return (
-    <WWView style={{ flex: 1, backgroundColor: "white" }}>
+    <PageBackground>
       <Header
         title="Game Log"
       />
       <WWView style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
-          <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} >
+          <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.medium_5x} >
             View Game Log
           </WWText>
           <WWBlankSpace height={10} />
-          <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_4x} family={FontFamily.INTER.REGULAR} >
+          <WWText color={color?.[ColorName.grey4]} size={FontSize.Size.small_4x} family={FontFamily.INTER.REGULAR} >
             Track every change you’ve made
           </WWText>
           <WWScrollView style={[styles.logsContainer, { marginBottom: insets.bottom }]} showIndicator={false}>
@@ -70,8 +70,9 @@ const Gamelog = () => {
 
 
         </WWAnimatedView>
-      </WWView>
-    </WWView>
+      </WWView></PageBackground>
+
+
   );
 };
 

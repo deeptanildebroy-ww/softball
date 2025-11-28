@@ -866,7 +866,7 @@ const TEXT_COLORS: Record<CardVariant, string> = {
     blue: '#FFFFFF',
     orange: '#FFFFFF',
     white: '#3544A7',
-    grey: '#3544A7',
+    grey: '#7F7F7F',
     green: '#FFFFFF',
 };
 
@@ -892,7 +892,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     originalPosition = 'DP',
     showNumber = true,
     number = 7,
-    variant = 'blue',
+    variant = 'grey',
     showKebabIcon = true,
     onKebabPress,
     showButton = false,
@@ -915,6 +915,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     const colors = GRADIENTS[variant];
     const textColor = TEXT_COLORS[variant];
     const isLightVariant = variant === 'white' || variant === 'grey' || variant === 'orange';
+    
 
     const avatarStyles = {
         backgroundColor: variant === 'white' ? '#233ACC' : '#FFFFFF',
@@ -995,7 +996,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                     start={{ x: 0, y: 0.7 }}
                                     end={{ x: 1, y: 0.2 }}
                                     style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                    <Text style={[styles.avatarText, { color: avatarStyles.color }]}>
+                                    <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
                                         {showNumber ? number : getInitial()}
                                     </Text>
                                 </LinearGradient>
@@ -1006,8 +1007,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
                             <Text style={[styles.title, { color: textColor }]} >
                                 {title}
                             </Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
-                            <Text style={[styles.subtitle, { color: textColor }]}>{originalPosition}</Text>
+                            <Text style={[styles.subtitle, { color: "#7F7F7F" }]}>{playingPosition}</Text>
+                            <Text style={[styles.subtitle, { color: "#7F7F7F" }]}>{originalPosition}</Text>
                         </View>
 
                         <View style={styles.rightSection}>

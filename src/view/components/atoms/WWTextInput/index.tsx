@@ -84,7 +84,7 @@ export const WWTextInput: React.FC<InputFieldProps> = ({
               style={[
                 styles.label,
                 {
-                  color: color?.[ColorName.black] ?? "#999",
+                  color: color?.[ColorName.grey4] ?? "#999",
                   fontSize: labelFontSize
                 }
               ]}

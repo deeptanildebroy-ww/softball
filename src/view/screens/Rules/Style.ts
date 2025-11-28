@@ -13,7 +13,7 @@ export const RulesStyle = createStyle(({ colors }) => ({
         paddingTop: 16,
     },
     title: {
-        fontSize: FontSize.Size.large_1x, 
+        fontSize: FontSize.Size.medium_4x, 
         color: colors ?.[ColorName.primaryIndigo100],
         textAlign: 'center',
         fontFamily: FontFamily.OSWALD.BOLD,
