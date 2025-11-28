@@ -7,18 +7,20 @@ import CardTriangleBlue from '../../../assets/iconsComponents/CardTriangleBlue';
 import { hp } from '../../../controller';
 
 export interface BlueInfoCardProps {
+    onPress?: () => void;
     heading?: string;
     bulletPoints?: string[]; // optional
     containerStyle?: ViewStyle;
 }
 
 export const BlueInfoCard: React.FC<BlueInfoCardProps> = ({
+    onPress,
     heading,
     bulletPoints = [],
     containerStyle,
 }) => {
     return (
-        <View style={[styles.container,
+        <View onTouchEnd={onPress} style={[styles.container,
             containerStyle]}>
             <WWView style={{
                 position: "absolute",

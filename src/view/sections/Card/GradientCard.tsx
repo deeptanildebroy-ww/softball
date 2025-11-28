@@ -827,6 +827,7 @@ import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { IconComponent } from '../../../assets';
 import { useColor } from '../../../model';
+import { WWView } from '../../components';
 
 type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
 type ButtonVariant = 'white' | 'orange';
@@ -844,7 +845,7 @@ interface GradientCardProps {
     showButton?: boolean;
     buttonText?: string;
     buttonColor?: string;
-    onButtonPress?: () => void;
+    onButtonPress?: (id?: string | number) => void; // Callback accepts ID
     buttonVariant?: ButtonVariant;
     onEdit?: (id?: string | number) => void; // Callback accepts ID
     onDelete?: (id?: string | number) => void; // Callback accepts ID
@@ -865,7 +866,7 @@ const GRADIENTS: Record<CardVariant, string[]> = {
 const TEXT_COLORS: Record<CardVariant, string> = {
     blue: '#FFFFFF',
     orange: '#FFFFFF',
-    white: '#3544A7',
+    white: '#7F7F7F',
     grey: '#7F7F7F',
     green: '#FFFFFF',
 };
@@ -892,14 +893,14 @@ const GradientCard: React.FC<GradientCardProps> = ({
     originalPosition = 'DP',
     showNumber = true,
     number = 7,
-    variant = 'grey',
+    variant = 'blue',
     showKebabIcon = true,
     onKebabPress,
     showButton = false,
     buttonText = 'Action',
     buttonColor,
     buttonVariant = 'white',
-    onButtonPress = () => { },
+    onButtonPress,
     onEdit,
     onDelete,
     showAvatar = true,
@@ -915,7 +916,6 @@ const GradientCard: React.FC<GradientCardProps> = ({
     const colors = GRADIENTS[variant];
     const textColor = TEXT_COLORS[variant];
     const isLightVariant = variant === 'white' || variant === 'grey' || variant === 'orange';
-    
 
     const avatarStyles = {
         backgroundColor: variant === 'white' ? '#233ACC' : '#FFFFFF',
@@ -951,6 +951,11 @@ const GradientCard: React.FC<GradientCardProps> = ({
         // Pass the ID back to parent
         onDelete?.(id);
     }, [onDelete, isActive, id]);
+
+  const handleButtonPress = useCallback(() => {
+    if (isActive) return;
+    onButtonPress?.(id); // Pass ID to callback
+  }, [onButtonPress, isActive, id]);
 
     return (
         <>
@@ -992,23 +997,30 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         {showAvatar && (
                             <View style={styles.leftSection}>
 
-                                <LinearGradient colors={['#233ACC', '#586EF6']}
-                                    start={{ x: 0, y: 0.7 }}
-                                    end={{ x: 1, y: 0.2 }}
-                                    style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                    <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
-                                        {showNumber ? number : getInitial()}
-                                    </Text>
-                                </LinearGradient>
+                                {variant == "blue" || variant == "green" || variant == "orange" ?
+                                    <WWView style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+                                        <Text style={[styles.avatarText, { color: "#3544A7" }]}>
+                                            {showNumber ? number : getInitial()}
+                                        </Text>
+                                    </WWView> : <LinearGradient colors={['#233ACC', '#586EF6']}
+                                        start={{ x: 0, y: 0.7 }}
+                                        end={{ x: 1, y: 0.2 }}
+                                        style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+                                        <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
+                                            {showNumber ? number : getInitial()}
+                                        </Text>
+                                    </LinearGradient>}
+
+
                             </View>
                         )}
 
                         <View style={styles.middleSection}>
-                            <Text style={[styles.title, { color: textColor }]} >
+                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }]} >
                                 {title}
                             </Text>
-                            <Text style={[styles.subtitle, { color: "#7F7F7F" }]}>{playingPosition}</Text>
-                            <Text style={[styles.subtitle, { color: "#7F7F7F" }]}>{originalPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
+                            <Text style={[styles.subtitle, { color: textColor }]}>{originalPosition}</Text>
                         </View>
 
                         <View style={styles.rightSection}>
@@ -1048,7 +1060,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                             {showButton && !isActive && (
                                 <Pressable
-                                    onPress={onButtonPress}
+                                    onPress={handleButtonPress}
                                     disabled={isActive}
                                     style={({ pressed }) => [
                                         styles.actionButton,

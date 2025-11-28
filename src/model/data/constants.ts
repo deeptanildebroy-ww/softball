@@ -93,7 +93,7 @@ export const MOCK_INITIAL_STATE: any = [
       batting: true,
       fielding: false,
       battingOrder: 7,
-      position: null,
+      position: 'DP',
       originalPosition: 'DP',
       type: 'DP',
       originalType: 'DP',

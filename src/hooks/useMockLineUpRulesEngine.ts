@@ -311,12 +311,13 @@ export const useSoftballMockRulesEngine = () => {
     const dp = getPlayer(dpId, gameState.lineup);
     if (!dp) return;
 
+
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === flexId) {
-        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' as PlayerType };
+        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, batting: false, isBenched: true, reentriesUsed: p.reentriesUsed + 1 , type : 'BENCH' };
       }
       return p;
     });
@@ -405,7 +406,10 @@ export const useSoftballMockRulesEngine = () => {
   }, [gameState]);
 
   const reinstateDp = useCallback((incomingDpId: string) => {
+
     const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+
+
     const incoming = getPlayer(incomingDpId, gameState.lineup);
 
     if (!currentFlex) {
@@ -432,6 +436,7 @@ export const useSoftballMockRulesEngine = () => {
         return {
           ...p,
           batting: false,
+          battingOrder : 10,
           type: 'FLEX', // Goes back to normal FLEX
         };
       }
