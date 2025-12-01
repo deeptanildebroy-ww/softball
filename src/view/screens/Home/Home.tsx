@@ -650,7 +650,8 @@ const Home = () => {
                     showButton={true}
                     buttonText='Move'
                     onButtonPress={(id) => {
-                      const dpPlayerId = getDpPlayerId()
+                      const dpPlayerId = getDpPlayerId();
+                      console.log('dpPlayerId', dpPlayerId);
                       dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
                       setShowDpTakeField(false)
                       actionSheetRef?.current?.hide()

@@ -687,6 +687,7 @@ export const useSoftballRulesEngine = () => {
    */
   const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
     const dp = getPlayer(dpId, gameState.lineup);
+
     const reg = getPlayer(regularId, gameState.lineup);
 
     if (dp?.type !== 'DP') {

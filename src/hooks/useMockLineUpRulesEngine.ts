@@ -104,9 +104,9 @@ export const useSoftballMockRulesEngine = () => {
     ToastMessage.TOAST_LONG_BOTTOM(message);
   };
 
-  useEffect(() => {
-    setPlayers(gameState.lineup);
-  }, [gameState.lineup]);
+  // useEffect(() => {
+  //   setPlayers(gameState.lineup);
+  // }, [gameState.lineup]);
 
 
 
@@ -382,11 +382,15 @@ export const useSoftballMockRulesEngine = () => {
     const dp = getPlayer(dpId, gameState.lineup);
     const reg = getPlayer(regularId, gameState.lineup);
 
-    if (dp?.type !== 'DP') {
+    console.log('dp', dp);
+    console.log('reg', reg);
+
+
+    if (dp?.position !== 'DP') {
       toastError("First player must be DP.");
       return;
     }
-    if (reg?.type === 'FLEX' || reg?.type === 'DP') {
+    if (reg?.type === 'FLEX' || reg?.position === 'DP') {
       toastError("Second player must be a regular player.");
       return;
     }
@@ -396,7 +400,7 @@ export const useSoftballMockRulesEngine = () => {
         return { ...p, fielding: true, position: reg!.position };
       }
       if (p.id === regularId) {
-        return { ...p, fielding: false, position: null, type: 'OP' as PlayerType };
+        return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };
       }
       return p;
     });
