@@ -852,7 +852,9 @@ interface GradientCardProps {
     showAvatar?: boolean;
     onLongPress?: () => void;
     isActive?: boolean;
-    notAllowedDelete?: boolean
+    notAllowedDelete?: boolean;
+    isTwoButtonEnabled?: boolean
+    OnClickUponChangeButton?: (id?: string | number) => void;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -906,7 +908,10 @@ const GradientCard: React.FC<GradientCardProps> = ({
     showAvatar = true,
     onLongPress,
     isActive = false,
-    notAllowedDelete = false
+    notAllowedDelete = false,
+    isTwoButtonEnabled = false,
+    OnClickUponChangeButton
+
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
 
@@ -952,10 +957,10 @@ const GradientCard: React.FC<GradientCardProps> = ({
         onDelete?.(id);
     }, [onDelete, isActive, id]);
 
-  const handleButtonPress = useCallback(() => {
-    if (isActive) return;
-    onButtonPress?.(id); // Pass ID to callback
-  }, [onButtonPress, isActive, id]);
+    const handleButtonPress = useCallback(() => {
+        if (isActive) return;
+        onButtonPress?.(id); // Pass ID to callback
+    }, [onButtonPress, isActive, id]);
 
     return (
         <>
@@ -1024,7 +1029,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         </View>
 
                         <View style={styles.rightSection}>
-                            {showKebabIcon && (
+                            {showKebabIcon && !isTwoButtonEnabled && (
                                 <View style={styles.kebabWrapper}>
                                     <Pressable
                                         onPress={handleKebabPress}
@@ -1058,7 +1063,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                 </View>
                             )}
 
-                            {showButton && !isActive && (
+                            {showButton && !isActive && !isTwoButtonEnabled && (
                                 <Pressable
                                     onPress={handleButtonPress}
                                     disabled={isActive}
@@ -1076,6 +1081,40 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                     </Text>
                                 </Pressable>
                             )}
+
+                            {isMenuVisible == false && isTwoButtonEnabled && <>
+                                <WWView style={{ gap: 4 }}>
+                                    <Pressable
+                                        onPress={() => OnClickUponChangeButton?.(id)}
+                                        // disabled={isActive}
+                                        style={({ pressed }) => [
+                                            styles.actionButton,
+                                            {
+                                                backgroundColor: variant == "orange" ? "white" : "#FF8017",
+                                                borderWidth: buttonStyles.borderWidth,
+                                                borderColor: variant == "orange" ? "white" : "#FF8017"
+                                            },
+                                            pressed && styles.actionButtonPressed,
+                                        ]}>
+                                        <Text style={[styles.buttonText, { color: variant == "orange" ? "#3544A7" : "white" }]}>
+                                            Change
+                                        </Text>
+                                    </Pressable>
+
+                                    <Pressable
+                                        onPress={() => onEdit?.(id)}
+                                        style={({ pressed }) => [styles.actionButton, {
+                                            backgroundColor: buttonColor || buttonStyles.backgroundColor,
+                                            borderWidth: buttonStyles.borderWidth,
+                                            borderColor: variant == "orange" ? "white" : buttonStyles.borderColor,
+                                        },
+                                        pressed && styles.actionButtonPressed,]}>
+                                        <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
+                                            Edit
+                                        </Text>
+                                    </Pressable>
+                                </WWView>
+                            </>}
                         </View>
                     </View>
                 </LinearGradient>

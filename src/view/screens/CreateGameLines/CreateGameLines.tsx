@@ -41,29 +41,28 @@ export default function CreateGameLines() {
 
 
     useEffect(() => {
+        // Filter out bench players
         const filterStarterPlayers = gameState.lineup
-            .filter(pl => pl.position?.toLowerCase() !== "bench")
-            .sort((a, b) => {
-                const posA = a.position?.toLowerCase();
-                const posB = b.position?.toLowerCase();
+            .filter(pl => pl.position?.toLowerCase() !== "bench");
 
-                // If A is FLEX, move A after B
-                if (posA === "flex" && posB !== "flex") return 1;
+        // Separate FLEX players (based on type)
+        const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
 
-                // If B is FLEX, move B after A
-                if (posB === "flex" && posA !== "flex") return -1;
+        // Other players (non-FLEX)
+        const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex");
 
-                return 0; // keep original order otherwise
-            });
+        // Combine: non-FLEX first, FLEX last
+        const sortedStarterPlayers = [...nonFlexPlayers, ...flexPlayers];
 
-
+        // Bench players
         const filterBenchPlayers = gameState.lineup.filter(
             pl => pl.position?.toLowerCase() === "bench"
         );
 
-        setStarterPlayers(filterStarterPlayers);
+        setStarterPlayers(sortedStarterPlayers);
         setBenchPlayer(filterBenchPlayers);
     }, [gameState.lineup]);
+
 
 
     const openErrorModal = () => {
@@ -120,7 +119,7 @@ export default function CreateGameLines() {
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
             number={item.player?.charAt(0).toUpperCase()}
-            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+            variant={"grey"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}
             showButton={false}
