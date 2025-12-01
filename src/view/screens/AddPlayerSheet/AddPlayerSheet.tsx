@@ -85,7 +85,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                         <WWBlankSpace height={10} />
 
                         <WWView>
-                            <WWText style={{marginBottom:8}}>Fielding Position</WWText>
+                            <WWText style={{marginBottom:8}}>Select Position</WWText>
                             <WWSingleSelectDropdown
                                 placeholder="Select Fielding Position"
                                 items={dropdownItems}

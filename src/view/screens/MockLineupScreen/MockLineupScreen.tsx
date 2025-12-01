@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
 import { WWActionSheetRef, WWBlankSpace, WWButton, WWModal, WWView } from '../../components';
-import { GradientCard, Header, ModalHeader, PageBackground } from '../../sections';
+import { GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
@@ -15,8 +15,9 @@ import { AnimatedFile } from '../../../assets';
 import { useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
 import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
-import { Alert } from 'react-native';
+import { Alert, FlatList, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getVariant } from '../../../utils/getVariant';
 
 export default function MockLineUpScreen() {
     const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus } = useSoftballMockRulesEngine();
@@ -28,27 +29,87 @@ export default function MockLineUpScreen() {
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const { error, message, type } = checkLineupStatus();
     const insets = useSafeAreaInsets();
+    const [startPlayers, setStarterPlayers] = useState<any>([]);
+    const [benchPlayer, setBenchPlayer] = useState<any>([]);
 
 
-    // Variant helper
-    const getVariant = useCallback((type: string) => {
-        if (type === 'DP') return 'blue';
-        if (type === 'FLEX') return 'orange';
-        if (type === 'BENCH') return 'grey';
-        return 'white';
-    }, []);
+    useEffect(() => {
+        const filterStarterPlayers = players
+            .filter(pl => pl.position?.toLowerCase() !== "bench")
+            .sort((a, b) => {
+                const posA = a.position?.toLowerCase();
+                const posB = b.position?.toLowerCase();
+
+                // If A is FLEX, move A after B
+                if (posA === "flex" && posB !== "flex") return 1;
+
+                // If B is FLEX, move B after A
+                if (posB === "flex" && posA !== "flex") return -1;
+
+                return 0; // keep original order otherwise
+            });
 
 
-    console.log('players', players);
+        const filterBenchPlayers = players.filter(
+            pl => pl.position?.toLowerCase() === "bench"
+        );
 
-    // Render active player
-    const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<any>) => {
-        const displayPosition = item.fielding && item.position
-            ? item.position
-            : item.type === 'DP' ? 'DP (Bat Only)' : item.type === 'BENCH' ? 'BENCH' : 'FLEX (Field)';
+        setStarterPlayers(filterStarterPlayers);
+        setBenchPlayer(filterBenchPlayers);
+    }, [players]);
 
-        return (
-            <ScaleDecorator>
+
+
+    const renderActiveItem = useCallback(
+        ({ item }: any) => {
+            const displayPosition =
+                item?.fielding && item?.position
+                    ? item?.position
+                    : item?.type === "DP"
+                        ? "DP (Bat Only)"
+                        : item?.type === "BENCH"
+                            ? "BENCH"
+                            : "FLEX (Field)";
+
+            return (
+                <WWView>
+                    {item?.position?.toLowerCase() == "flex" && <LineHeading title='Flex Player' />}
+                    <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.battingOrder}
+                        variant={getVariant(item.position)}
+                        showKebabIcon={true}
+                        onEdit={(id) => {
+                            editSheetRef.current?.show();
+                            const filterData = players.filter(ele => ele.id === id);
+                            setEditUserData(filterData[0]);
+                        }}
+                        notAllowedDelete={true}
+                        showButton={false}
+                        showAvatar={true}
+
+                    />
+                </WWView>
+            );
+        },
+        [players] // dependencies
+    );
+
+    const renderBenchItem = useCallback(
+        ({ item }: any) => {
+            const displayPosition =
+                item?.fielding && item?.position
+                    ? item?.position
+                    : item?.type === "DP"
+                        ? "DP (Bat Only)"
+                        : item?.type === "BENCH"
+                            ? "BENCH"
+                            : "FLEX (Field)";
+
+            return (
                 <WWView>
                     <GradientCard
                         id={item.id}
@@ -59,26 +120,22 @@ export default function MockLineUpScreen() {
                         variant={getVariant(item.type)}
                         showKebabIcon={true}
                         onEdit={(id) => {
-                            console.log('====================================');
-                            console.log('EDIT', id);
-                            console.log('====================================');
-
                             editSheetRef.current?.show();
-                            const filterData = players.filter(ele => ele.id == id)
+                            const filterData = players.filter(ele => ele.id === id);
                             setEditUserData(filterData[0]);
-                            // console.log('EDIT', id);
                         }}
                         notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
-                        onLongPress={drag}
-                        isActive={isActive}
                     />
                 </WWView>
-            </ScaleDecorator>
-        );
-    }, [getVariant]);
-    
+            );
+        },
+        [players] // dependencies
+    );
+
+
+
     return (
         <PageBackground >
             <GestureHandlerRootView style={{ flex: 1 }}>
@@ -87,92 +144,24 @@ export default function MockLineUpScreen() {
                     title='Mock Lineup'
                     isBack={true}
                 />
+                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
+                    {startPlayers.map((pl, i) => {
+                        return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
+                    })}
+                    <WWView>
+                        <LineHeading title='Available Bench' />
+                        {benchPlayer.map((pl, i) => {
+                            return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
+                        })}
+                    </WWView>
 
-                {/* Draggable List Area */}
-                <WWView style={{ flex: 1 }}>
-                    <DraggableFlatList
-                        data={players}
-                        keyExtractor={(item) => item.id}
-                        renderItem={renderActiveItem}
-                        onDragEnd={({ data, from, to }) => {
-                            if (from === to) return;
-
-
-                            console.log('====================================');
-                            console.log('data', data);
-                            console.log('====================================');
-
-                            const playerMoving = players[from];
-                            const playerDisplaced = players[to];
-
-                            console.log('====================================');
-                            console.log('playerMoving', playerMoving);
-                            console.log('playerDisplaced', playerDisplaced);
-                            console.log('====================================');
-
-
-                            if (playerMoving.type === 'FLEX' && playerDisplaced.type !== 'DP') {
-                                Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
-                                return;
-                            }
-                            if (playerDisplaced.type === 'FLEX' && playerMoving.type !== 'DP') {
-                                Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
-                                return;
-                            }
-
-                            // --- 2. SWAP LOGIC ---
-                            // This keeps the array size the same but swaps the 'battingOrder' property
-                            const newPlayers = players.map((p) => {
-                                if (p.id === playerMoving.id) {
-                                    return { ...p, battingOrder: playerDisplaced.battingOrder };
-                                }
-                                if (p.id === playerDisplaced.id) {
-                                    return { ...p, battingOrder: playerMoving.battingOrder };
-                                }
-                                return p;
-                            });
-
-                            // --- 3. SPECIAL CASE LOGIC (Optional) ---
-                            /* 
-                            if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
-                               // Logic to set Flex to batting=true, DP to inactive, etc.
-                            }
-                            */
-
-                            console.log('====================================');
-                            console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
-                            console.log('NEW PLAYERS');
-                            console.log(newPlayers);
-                            console.log('====================================');
-
-                            // --- 4. SORT & SAVE ---
-                            // We must sort the array so the UI index matches the battingOrder for the next drag
-                            const sortedPlayers = newPlayers.sort((a, b) => a.battingOrder - b.battingOrder);
-
-                            // Update local state for immediate UI feedback
-                            setPlayers(sortedPlayers);
-
-                            // Persist to parent/storage
-                            if (saveMockGame) saveMockGame(sortedPlayers);
-                        }}
-                        showsVerticalScrollIndicator={false}
-                        activationDistance={20} // Lowered for better responsiveness
-                        autoscrollThreshold={100}
-                        autoscrollSpeed={200}
-                        contentContainerStyle={{
-                            paddingHorizontal: 16,
-                            paddingVertical: 8,
-                            paddingBottom: 20, // Extra padding at bottom of list content
-
-                        }}
-                    />
-                </WWView>
+                </ScrollView>
 
                 {/* Sticky Footer Button */}
                 <WWView style={{
                     paddingHorizontal: 16,
                     paddingTop: 16,
-                    paddingBottom: insets.bottom?insets.bottom:20,
+                    paddingBottom: insets.bottom ? insets.bottom : 20,
 
                 }}>
                     <WWButton
@@ -293,3 +282,84 @@ export default function MockLineUpScreen() {
 
     )
 }
+
+
+
+
+
+//  <DraggableFlatList
+//                         data={players}
+//                         keyExtractor={(item) => item.id}
+//                         renderItem={renderActiveItem}
+//                         onDragEnd={({ data, from, to }) => {
+//                             if (from === to) return;
+
+
+//                             console.log('====================================');
+//                             console.log('data', data);
+//                             console.log('====================================');
+
+//                             const playerMoving = players[from];
+//                             const playerDisplaced = players[to];
+
+//                             console.log('====================================');
+//                             console.log('playerMoving', playerMoving);
+//                             console.log('playerDisplaced', playerDisplaced);
+//                             console.log('====================================');
+
+
+//                             if (playerMoving.type === 'FLEX' && playerDisplaced.type !== 'DP') {
+//                                 Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
+//                                 return;
+//                             }
+//                             if (playerDisplaced.type === 'FLEX' && playerMoving.type !== 'DP') {
+//                                 Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
+//                                 return;
+//                             }
+
+//                             // --- 2. SWAP LOGIC ---
+//                             // This keeps the array size the same but swaps the 'battingOrder' property
+//                             const newPlayers = players.map((p) => {
+//                                 if (p.id === playerMoving.id) {
+//                                     return { ...p, battingOrder: playerDisplaced.battingOrder };
+//                                 }
+//                                 if (p.id === playerDisplaced.id) {
+//                                     return { ...p, battingOrder: playerMoving.battingOrder };
+//                                 }
+//                                 return p;
+//                             });
+
+//                             // --- 3. SPECIAL CASE LOGIC (Optional) ---
+//                             /* 
+//                             if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
+//                                // Logic to set Flex to batting=true, DP to inactive, etc.
+//                             }
+//                             */
+
+//                             console.log('====================================');
+//                             console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
+//                             console.log('NEW PLAYERS');
+//                             console.log(newPlayers);
+//                             console.log('====================================');
+
+//                             // --- 4. SORT & SAVE ---
+//                             // We must sort the array so the UI index matches the battingOrder for the next drag
+//                             const sortedPlayers = newPlayers.sort((a, b) => a.battingOrder - b.battingOrder);
+
+//                             // Update local state for immediate UI feedback
+//                             setPlayers(sortedPlayers);
+
+//                             // Persist to parent/storage
+//                             if (saveMockGame) saveMockGame(sortedPlayers);
+//                         }}
+//                         showsVerticalScrollIndicator={false}
+//                         activationDistance={20} // Lowered for better responsiveness
+//                         autoscrollThreshold={100}
+//                         autoscrollSpeed={200}
+//                         contentContainerStyle={{
+//                             paddingHorizontal: 16,
+//                             paddingVertical: 8,
+//                             paddingBottom: 20, // Extra padding at bottom of list content
+
+//                         }}
+//                     />

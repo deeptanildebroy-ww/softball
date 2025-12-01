@@ -115,76 +115,203 @@ export const useSoftballRulesEngine = () => {
 
   /**
    * GET AVAILABLE POSITIONS FOR DROPDOWN
-   * - Shows only BENCH when all field positions are taken
-   * - Excludes BENCH from normal filtering logic
-   * - DP, FLEX always available
+   *
+   * Rules:
+   * ✔ Keep exact softball order (1B → SS → DP → FLEX → BENCH)
+   * ✔ BENCH must ALWAYS be visible (should NOT count toward starter total)
+   * ✔ < 8 starters → only remaining defensive positions + BENCH
+   * ✔ 8 starters & SS not selected:
+   *      → Show DP next (because DP fills batting only)
+   * ✔ If DP selected (8 starters) & SS not selected:
+   *      → Show FLEX next
+   * ✔ If SS selected before DP:
+   *      → 9 starters completed → only BENCH allowed
+   * ✔ 10 players total (DP + FLEX + 8 fielders) → only BENCH
+   * ✔ FLEX detection is based on TYPE (not position)
    */
-  const getAvailablePositions = useCallback((): Array<{ label: string; value: string }> => {
-    const allPositions = [
-      { label: "1B", value: "1B" },
-      { label: "2B", value: "2B" },
-      { label: "3B", value: "3B" },
-      { label: "C", value: "C" },
-      { label: "P", value: "P" },
-      { label: "LF", value: "LF" },
-      { label: "CF", value: "CF" },
-      { label: "RF", value: "RF" },
-      { label: "SS", value: "SS" },
-      { label: "DP", value: "DP" },
-      { label: "FLEX", value: "FLEX" },
-      { label: "BENCH", value: "BENCH" },
-    ];
 
-    // get already assigned positions
-    const assigned = gameState?.lineup?.map(i => i.position) ?? [];
+  const getAvailablePositions = useCallback(() => {
+    const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
 
-    // remove already taken positions, but DO NOT remove BENCH
-    const available = allPositions.filter(
-      item => item.value === "BENCH" || !assigned.includes(item.value)
-    );
+    const lineup = gameState?.lineup ?? [];
 
-    return available;
-  }, [gameState.lineup]);
+    // Count players who are fielding (defenders only)
+    const takenFieldPositions = lineup
+      .filter(p => p.fielding === true)
+      .map(p => p.position);
+
+    const defensiveCount = takenFieldPositions.length;
+
+    const dpSelected = lineup.some(p => p.type === "DP");
+    const flexSelected = lineup.some(p => p.type === "FLEX");
+
+    const remainingFieldPositions = FIELD_ORDER
+      .filter(pos => !takenFieldPositions.includes(pos))
+      .map(pos => ({ label: pos, value: pos }));
+
+    const dropdown: { label: string; value: string }[] = [];
+
+    // ============================================================
+    // CASE 1: < 8 defenders → remaining positions + DP not allowed yet
+    // ============================================================
+    if (defensiveCount < 8) {
+      dropdown.push(...remainingFieldPositions);
+      dropdown.push({ label: "BENCH", value: "BENCH" });
+      return dropdown;
+    }
+
+    // ============================================================
+    // CASE 2: Exactly 8 defenders
+    // ============================================================
+    if (defensiveCount === 8) {
+      if (!dpSelected) {
+        dropdown.push(...remainingFieldPositions);
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+
+      if (dpSelected && !flexSelected) {
+        // DP already selected → FLEX (NOT remaining field), BENCH still remains
+        dropdown.push({ label: "FLEX", value: "FLEX" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+    // ============================================================
+    // CASE 2: Exactly 9 defenders without dp and flex
+    // ============================================================
+    if (defensiveCount === 9 && !flexSelected && !dpSelected) {
+      if (!dpSelected) {
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+    // ============================================================
+    // CASE 3: 9 defenders and DP selected and FLEX not selected
+    // ============================================================
+    if (defensiveCount === 9 && dpSelected && !flexSelected) {
+      dropdown.push({ label: "FLEX", value: "FLEX" });
+      dropdown.push({ label: "BENCH", value: "BENCH" });
 
 
+      console.log(dropdown, "=====fggfg=======");
+
+      return dropdown;
+    }
+
+    // ============================================================
+    // CASE 4: FLEX already selected OR 10 full defenders
+    // ============================================================
+    dropdown.push({ label: "BENCH", value: "BENCH" });
+    return dropdown;
+  }, [gameState]);
 
 
 
   /**
    * ADD PLAYER
-   * - Auto-detects starter vs bench based on count (<10).
-   * - Validates DP/Flex uniqueness if starter.
-   * - Validates Position uniqueness if starter & fielding.
+   *
+   * Responsibilities:
+   * -----------------------------------------------------
+   * 1️⃣ Auto-detect Starter vs Bench
+   *    - If total non-bench players < 10 → player becomes a starter.
+   *    - Else → player automatically becomes BENCH.
+   *
+   * 2️⃣ DP / FLEX Logic
+   *    - If "DP" selected → added as DP (batting only).
+   *    - If "FLEX" selected → auto-assigns the last remaining defensive position.
+   *    - FLEX cannot be assigned a manual position.
+   *
+   * 3️⃣ Position & Role Integrity
+   *    - Starters must have unique fielding positions (except DP).
+   *    - BENCH never contributes to defensive positions or starting count.
+   *    - DP becomes the 10th starter (even if 9 defensive positions already filled).
+   *
+   * 4️⃣ System Behavior After Add
+   *    - Updates fieldPositions map only for fielding players (not DP or BENCH).
+   *    - Auto-increments batting order in starter sequence.
+   *    - Preserves originalPosition / originalType for later substitutions.
    */
   const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
-    // 1. Check Lineup Size for Auto-Assignment
+    const lineup = gameState.lineup;
 
-    const currentCount = gameState.lineup.length;
-    const isStarter = currentCount < 10;
+    // Count starters excluding BENCH
+    const startersCount = lineup.filter(p => p.type !== "BENCH").length;
 
-    // 2. Configure Player Object
-    const playerToAdd: Player = {
-      ...newPlayer,
-      id: generateUUID(),
-      starter: isStarter,
-      isBenched: !isStarter,
-      fielding: false,
-      batting: true,
-      battingOrder: currentCount + 1,
-      position: newPlayer.position,
-      originalPosition: newPlayer.position,
-      reentriesUsed: 0,
-      type: newPlayer?.position == "DP" ? "DP" : !isStarter ? "BENCH" : currentCount + 1 == 10 ? "FLEX" : 'regular',
-      originalType: 'regular'
+    const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
+    const getRemainingPosition = () => {
+      const taken = lineup.map(p => p.position);
+      return FIELD_ORDER.find(pos => !taken.includes(pos)) ?? null;
     };
 
-    const updatedLineup = [...gameState.lineup, playerToAdd];
-    let updatedFieldPositions = { ...gameState.fieldPositions };
+    let playerToAdd: Player;
 
-    if (playerToAdd.starter && playerToAdd.fielding && playerToAdd.position) {
-      updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
+    if (newPlayer?.position === "FLEX") {
+      // FLEX selected → assign remaining fielding position
+      const remainingPos = getRemainingPosition();
+      if (!remainingPos) {
+        console.warn("No remaining fielding position available for FLEX");
+        return;
+      }
+
+      playerToAdd = {
+        ...newPlayer,
+        id: generateUUID(),
+        starter: true,
+        isBenched: false,
+        batting: true,
+        fielding: true,
+        battingOrder: startersCount + 1,
+        position: remainingPos,
+        originalPosition: remainingPos,
+        type: "FLEX",
+        originalType: "FLEX",
+        reentriesUsed: 0,
+      };
+    } else if (newPlayer?.position === "DP") {
+      // DP selected → assign "DP" to position & originalPosition
+      playerToAdd = {
+        ...newPlayer,
+        id: generateUUID(),
+        starter: true,
+        isBenched: false,
+        batting: true,
+        fielding: false, // DP does not field
+        battingOrder: startersCount + 1,
+        position: "DP",           // <-- set position
+        originalPosition: "DP",   // <-- set originalPosition
+        type: "DP",
+        originalType: "DP",       // <-- set originalType as DP
+        reentriesUsed: 0,
+      };
+    } else {
+      // Normal add (any other position / regular / BENCH)
+      playerToAdd = {
+        ...newPlayer,
+        id: generateUUID(),
+        starter: newPlayer.position !== "BENCH",
+        isBenched: newPlayer.position === "BENCH",
+        batting: true,
+        fielding: newPlayer.position !== "BENCH",
+        battingOrder: startersCount + 1,
+        position: newPlayer.position,
+        originalPosition: newPlayer.position,
+        type: newPlayer.position === "BENCH" ? "BENCH" : "regular",
+        originalType: "regular",
+        reentriesUsed: 0,
+      };
     }
 
+    const updatedLineup = [...lineup, playerToAdd];
+    let updatedFieldPositions = { ...gameState.fieldPositions };
+
+    // Assign fieldPositions for actual fielding players
+    if (playerToAdd.fielding && playerToAdd.position) {
+      updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
+    }
 
     saveGame({
       ...gameState,
@@ -193,11 +320,13 @@ export const useSoftballRulesEngine = () => {
       name: lineupname,
       status: {
         ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+        activePlayerCount: updatedLineup.filter(p => p.type !== "BENCH").length,
       }
     });
 
   }, [gameState]);
+
+
 
 
   /**
@@ -275,68 +404,80 @@ export const useSoftballRulesEngine = () => {
   }, [gameState]);
 
 
-  /**
- * VALIDATE FULL LINEUP (Submit Check)
- * Checks:
- * 1. Exact Player Count (Must be 10 for a standard game with DP/Flex).
- * 2. Role Integrity (Must have exactly 1 DP and 1 Flex if playing that format).
- * 3. Field Completeness (All 9 positions filled).
- * 4. Position Uniqueness (No two players sharing a spot).
- */
+  // **
+  //  * VALIDATE FULL LINEUP (Submit Check)
+  //  *
+  //  * Rules Checked:
+  //  * -----------------------------------------------------
+  //  * 1️⃣ Exact Player Count
+  //  *    - Standard lineup requires 9 starters.
+  //  *    - If DP or FLEX is selected → total must become 10 starters.
+  //  *
+  //  * 2️⃣ Role Integrity
+  //  *    - FLEX cannot exist without DP.
+  //  *    - BENCH players never count toward starting lineup count.
+  //  *
+  //  * 3️⃣ Field Completeness
+  //  *    - All 9 defensive positions must be filled:
+  //  *      P, C, 1B, 2B, 3B, SS, LF, CF, RF
+  //  *
+  //  * 4️⃣ Position Uniqueness
+  //  *    - No two players can be assigned the same defensive position.
+  //  *
+  //  * Result:
+  //  *    - Returns { error: false } if lineup is valid.
+  //  *    - Returns { error: true, message: "...reason..." } if any rule fails.
+  //  */
   const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
-
     const activePlayers = gameState.lineup;
 
-    const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]; // Mandatory 9
-    const flexPosition = "FLEX";
+    const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
 
     const positions = activePlayers.map(p => p.position);
-    const hasFlex = positions.includes(flexPosition);
+    const types = activePlayers.map(p => p.type);
+
+    const hasDP = positions.includes("DP");
+    const hasFlex = types.includes("FLEX");   // FLEX is stored in type
+    const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
+
+    // Always exclude BENCH from count
+    const starterCount = activePlayers.filter(p => p.position !== "BENCH").length;
 
     // -----------------------------
-    // 1️⃣  CHECK REQUIRED PLAYER COUNT WITH DETAIL
+    // 1️⃣  Player count rule
     // -----------------------------
-    const required = hasFlex ? 10 : 9;
-    const diff = required - activePlayers.length;
+    const requiredCount = hasFlex || hasDP ? 10 : 9;
 
-    if (diff > 0) {
-      const missingCore = corePositions.filter(pos => !positions.includes(pos));
+    if (starterCount < requiredCount) {
+      const missing = requiredCount - starterCount;
+      const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
 
-      // diff = 1 → show exact missing position
-      if (diff === 1 && missingCore.length === 1) {
+      // If only 1 missing and it's clear
+      if (missing === 1 && missingCorePositions.length === 1) {
         return {
           error: true,
-          message: hasFlex
-            ? `FLEX selected → You need 1 more player: ${missingCore[0]}`
-            : `You need 1 more player: ${missingCore[0]}`
+          message: `You need 1 more player: ${missingCorePositions[0]}`
         };
       }
 
-      // diff = 2 → show both missing positions
-      if (diff === 2 && missingCore.length === 2) {
+      // If 2 missing & clear
+      if (missing === 2 && missingCorePositions.length === 2) {
         return {
           error: true,
-          message: hasFlex
-            ? `FLEX selected → You need 2 more players: ${missingCore.join(", ")}`
-            : `You need 2 more players: ${missingCore.join(", ")}`
+          message: `You need 2 more players: ${missingCorePositions.join(", ")}`
         };
       }
 
-      // diff > 2 → show only count
       return {
         error: true,
-        message: hasFlex
-          ? `FLEX selected → You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
-          : `You need ${diff} more player${diff > 1 ? "s" : ""} to continue.`
+        message: `You need ${missing} more player${missing > 1 ? "s" : ""} to continue.`
       };
     }
 
     // -----------------------------
-    // 2️⃣  ENSURE ALL 9 CORE POSITIONS EXIST
+    // 2️⃣  Must have all 9 core positions
     // -----------------------------
-    const coreFieldPositions = positions.filter(pos => corePositions.includes(pos));
-    const missingCore = corePositions.filter(pos => !coreFieldPositions.includes(pos));
-
+    const missingCore = corePositions.filter(pos => !coreFilledPositions.includes(pos));
     if (missingCore.length > 0) {
       return {
         error: true,
@@ -345,10 +486,10 @@ export const useSoftballRulesEngine = () => {
     }
 
     // -----------------------------
-    // 3️⃣  DUPLICATE CHECK FOR CORE POSITIONS
+    // 3️⃣  Duplicate core positions not allowed
     // -----------------------------
-    const duplicateCore = coreFieldPositions.filter(
-      (pos, index) => coreFieldPositions.indexOf(pos) !== index
+    const duplicateCore = coreFilledPositions.filter(
+      (pos, idx) => coreFilledPositions.indexOf(pos) !== idx
     );
     if (duplicateCore.length > 0) {
       return {
@@ -358,11 +499,19 @@ export const useSoftballRulesEngine = () => {
     }
 
     // -----------------------------
-    // VALID
+    // 4️⃣  DP + FLEX rule check
+    // FLEX is only valid if DP also exists
     // -----------------------------
-    return { error: false };
+    if (hasFlex && !hasDP) {
+      return {
+        error: true,
+        message: `FLEX can be selected only when DP is selected.`
+      };
+    }
 
+    return { error: false };
   }, [gameState]);
+
 
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);

@@ -85,7 +85,7 @@ export default function CreateGameLines() {
     };
 
     const renderStartPlayerCard = (item: any) => <>
-        {item.position?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
+        {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
         <GradientCard
             id={item.id}
             title={item.player}
@@ -93,7 +93,7 @@ export default function CreateGameLines() {
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
             number={item.battingOrder}
-            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+            variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}
             showButton={false}
@@ -119,7 +119,7 @@ export default function CreateGameLines() {
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
-            number={item.battingOrder}
+            number={item.player?.charAt(0).toUpperCase()}
             variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}
@@ -169,8 +169,6 @@ export default function CreateGameLines() {
 
     }
 
-    console.log(gameState.lineup,);
-
     return (
         <PageBackground>
             <Header title={gameState?.name} />
@@ -188,12 +186,14 @@ export default function CreateGameLines() {
                         {startPlayers.map((pl, i) => {
                             return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
                         })}
-                        <WWView>
+
+                        {benchPlayer.length != 0 && <WWView>
                             <LineHeading title='Available Bench' />
                             {benchPlayer.map((pl, i) => {
                                 return <React.Fragment key={i}>{renderBenchPlayerCard(pl)}</React.Fragment>
                             })}
-                        </WWView>
+                        </WWView>}
+
 
                     </ScrollView>
 
