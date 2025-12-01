@@ -6,6 +6,7 @@ import { ToastMessage } from "../adapter/alert/ToastMessage";
 export interface GameLogState {
     id: string;
     log: string;
+    type: "target" | "info" | "swap" | "success"
     timestamp: string;
 }
 
