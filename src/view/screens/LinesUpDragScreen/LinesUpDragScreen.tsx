@@ -1,9 +1,9 @@
-import { View, Text } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
-import { useStylesheet } from '../../../controller';
+import { View, Text, ScrollView, FlatList } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { hp, useStylesheet } from '../../../controller';
 import { LinesUpDragScreenStyle } from './Style';
-import { WWActionSheetRef, WWView } from '../../components';
-import { GradientCard, Header, PageBackground } from '../../sections';
+import { WWActionSheetRef, WWModal, WWView } from '../../components';
+import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
@@ -11,42 +11,153 @@ import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 
 export default function LinesUpDragScreen() {
     const { gameState, getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
-    const [players, setPlayers] = useState<any>([...gameState.lineup]);
     const styles = useStylesheet(LinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
+    const [startPlayers, setStarterPlayers] = useState<any>([]);
+    const [benchPlayer, setBenchPlayer] = useState<any>([]);
+    const [changePositionModal, setChangePositionModal] = useState(false);
+    const changeUserData = useRef<any>(null);
+    const [restPlayer, setRestPlayer] = useState([]);
 
     useEffect(() => {
-        setPlayers(gameState.lineup)
-    }, [gameState.lineup])
+        // Filter out bench players
+        const filterStarterPlayers = gameState.lineup
+            .filter(pl => pl.position?.toLowerCase() !== "bench");
+
+        // Separate FLEX players (based on type)
+        const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
+
+        // Other players (non-FLEX)
+        const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex");
+
+        // Combine: non-FLEX first, FLEX last
+        const sortedStarterPlayers = [...nonFlexPlayers, ...flexPlayers];
+
+        // Bench players
+        const filterBenchPlayers = gameState.lineup.filter(
+            pl => pl.position?.toLowerCase() === "bench"
+        );
+
+        setStarterPlayers(sortedStarterPlayers);
+        setBenchPlayer(filterBenchPlayers);
+    }, [gameState.lineup]);
+
+
+    useEffect(() => {
+        const restPlayer = gameState.lineup.filter(ele => ele.id != changeUserData.current?.id);
+        setRestPlayer(restPlayer)
+    }, [changeUserData.current])
+
+
+    const renderActiveItem = useCallback(
+        ({ item }: any) => {
+            const displayPosition =
+                item?.fielding && item?.position
+                    ? item?.position
+                    : item?.type === "DP"
+                        ? "DP (Bat Only)"
+                        : item?.type === "BENCH"
+                            ? "BENCH"
+                            : "FLEX (Field)";
+
+            return (
+                <WWView>
+                    {item?.type?.toLowerCase() == "flex" && <LineHeading title='Flex Player' />}
+                    <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.battingOrder}
+                        variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        showKebabIcon={false}
+                        isTwoButtonEnabled={true}
+                        onEdit={(id) => {
+                            editSheetRef.current?.show();
+                            const filterData = gameState.lineup.filter(ele => ele.id === id);
+                            setEditUserData(filterData[0]);
+                        }}
+                        OnClickUponChangeButton={(id) => {
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
+                        }}
+                        notAllowedDelete={true}
+                        showButton={false}
+                        showAvatar={true}
+
+                    />
+                </WWView>
+            );
+        },
+        [gameState.lineup] // dependencies
+    );
+
+    const renderBenchItem = useCallback(
+        ({ item }: any) => {
+            const displayPosition =
+                item?.fielding && item?.position
+                    ? item?.position
+                    : item?.type === "DP"
+                        ? "DP (Bat Only)"
+                        : item?.type === "BENCH"
+                            ? "BENCH"
+                            : "FLEX (Field)";
+
+            return (
+                <WWView>
+                    <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.player?.charAt(0).toUpperCase()}
+                        variant={"grey"}
+                        showKebabIcon={false}
+                        isTwoButtonEnabled={true}
+                        onEdit={(id) => {
+                            editSheetRef.current?.show();
+                            const filterData = gameState.lineup.filter(ele => ele.id === id);
+                            setEditUserData(filterData[0]);
+                        }}
+                        OnClickUponChangeButton={(id) => {
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
+                        }}
+                        notAllowedDelete={true}
+                        showButton={false}
+                        showAvatar={true}
+                    />
+                </WWView>
+            );
+        },
+        [gameState.lineup] // dependencies
+    );
 
 
     const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
-        return (
-            <ScaleDecorator>
-                <GradientCard
-                    id={item.id}
-                    title={item.player}
-                    playingPosition={`Playing: ${item.position}`}
-                    originalPosition={`Original: ${item.originalPosition}`}
-                    number={item.battingOrder}
-                    variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-                    showKebabIcon={true}
-                    showButton={false}
-                    showAvatar={true}
-                    onEdit={(id) => {
-                        editSheetRef.current?.show()
-                        const filterData = gameState.lineup.filter(ele => ele.id == id)
-                        setEditUserData(filterData[0]);
+        return (<GradientCard
+            id={item.id}
+            title={item.player}
+            playingPosition={`Playing: ${item.position}`}
+            originalPosition={`Original: ${item.originalPosition}`}
+            number={item.battingOrder}
+            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+            showKebabIcon={true}
+            showButton={false}
+            showAvatar={true}
+            onEdit={(id) => {
+                editSheetRef.current?.show()
+                const filterData = gameState.lineup.filter(ele => ele.id == id)
+                setEditUserData(filterData[0]);
 
-                    }}
-                    onDelete={() => { }}
-                    notAllowedDelete={true}
-                    // Add long press to the entire card for dragging
-                    onLongPress={drag}
-                    isActive={isActive}
-                />
-            </ScaleDecorator>
+            }}
+            onDelete={() => { }}
+            notAllowedDelete={true}
+            // Add long press to the entire card for dragging
+            onLongPress={drag}
+            isActive={isActive}
+        />
         );
     };
 
@@ -59,43 +170,18 @@ export default function LinesUpDragScreen() {
             <WWView
                 style={{ flex: 1 }}
             >
-                <GestureHandlerRootView >
-                    <DraggableFlatList
-                        key={players?.map((p: any) => p.id).join('-')}
-                        data={players}
-                        keyExtractor={(item) => item.id}
-                        renderItem={renderItem}
-                        onDragEnd={({ data, from, to }) => {
-                            if (from === to) return;
-                            // Get the original array before library's reorder
-                            // We need to perform a SWAP, not a reorder
-                            const newPlayers = [...players];
+                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
+                    {startPlayers.map((pl, i) => {
+                        return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
+                    })}
+                    <WWView>
+                        <LineHeading title='Available Bench' />
+                        {benchPlayer.map((pl, i) => {
+                            return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
+                        })}
+                    </WWView>
 
-                            // Swap using temp variable
-                            const temp = newPlayers[from];
-                            newPlayers[from] = newPlayers[to];
-                            newPlayers[to] = temp;
-
-                            // Update positions
-                            newPlayers[from] = { ...newPlayers[from], position: from + 1 };
-                            newPlayers[to] = { ...newPlayers[to], position: to + 1 };
-
-                            setPlayers(newPlayers);
-                        }}
-                        extraData={players}
-                        showsVerticalScrollIndicator={false}
-                        activationDistance={120}
-                        autoscrollThreshold={100}
-                        autoscrollSpeed={200}
-                        contentContainerStyle={{
-                            paddingHorizontal: 16,
-                            paddingVertical: 8,
-                            paddingBottom:40,
-                            borderBottomLeftRadius: 25,
-                            borderBottomRightRadius: 25
-                        }}
-                    />
-                </GestureHandlerRootView>
+                </ScrollView>
             </WWView>
 
 
@@ -109,6 +195,49 @@ export default function LinesUpDragScreen() {
                     setEditUserData(null);
                 }}
             />
+
+
+            <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
+                <ModalHeader
+                    title="Change Positions"
+                    onClose={() => setChangePositionModal(false)}
+                />
+
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16, paddingBottom: 0
+                }}>
+                    <BlueInfoCard
+                        heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
+                    />
+                    <WWView style={{ height: "82%" }}>
+                        <FlatList
+                            showsVerticalScrollIndicator={false}
+                            data={restPlayer}
+                            renderItem={({ item, index }) =>
+                                <>
+                                    <GradientCard
+                                        id={item.id}
+                                        title={item.player}
+                                        playingPosition={`Playing: ${item.position}`}
+                                        originalPosition={`Original: ${item.originalPosition}`}
+                                        showNumber={true}
+                                        number={item.player?.charAt(0).toUpperCase()}
+                                        variant={"grey"}
+                                        showKebabIcon={false}
+                                        showButton={true}
+                                        buttonText="Click"
+                                        buttonVariant="orange"
+                                        onButtonPress={() => { }}
+                                    />
+                                </>
+                            }
+                            keyExtractor={(_, index) => index.toString()}
+                        />
+
+                    </WWView>
+                </WWView>
+            </WWModal>
 
         </PageBackground>
 
