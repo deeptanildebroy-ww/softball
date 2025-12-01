@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
 import { WWActionSheetRef, WWBlankSpace, WWButton, WWModal, WWView } from '../../components';
-import { GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
+import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
@@ -31,33 +31,38 @@ export default function MockLineUpScreen() {
     const insets = useSafeAreaInsets();
     const [startPlayers, setStarterPlayers] = useState<any>([]);
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
-
+    const [changePositionModal, setChangePositionModal] = useState(false);
+    const changeUserData = useRef<any>(null);
+    const [restPlayer, setRestPlayer] = useState([]);
 
     useEffect(() => {
+        // Filter out bench players
         const filterStarterPlayers = players
-            .filter(pl => pl.position?.toLowerCase() !== "bench")
-            .sort((a, b) => {
-                const posA = a.position?.toLowerCase();
-                const posB = b.position?.toLowerCase();
+            .filter(pl => pl.position?.toLowerCase() !== "bench");
 
-                // If A is FLEX, move A after B
-                if (posA === "flex" && posB !== "flex") return 1;
+        // Separate FLEX players (based on type)
+        const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
 
-                // If B is FLEX, move B after A
-                if (posB === "flex" && posA !== "flex") return -1;
+        // Other players (non-FLEX)
+        const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex");
 
-                return 0; // keep original order otherwise
-            });
+        // Combine: non-FLEX first, FLEX last
+        const sortedStarterPlayers = [...nonFlexPlayers, ...flexPlayers];
 
-
+        // Bench players
         const filterBenchPlayers = players.filter(
             pl => pl.position?.toLowerCase() === "bench"
         );
 
-        setStarterPlayers(filterStarterPlayers);
+        setStarterPlayers(sortedStarterPlayers);
         setBenchPlayer(filterBenchPlayers);
     }, [players]);
 
+
+    useEffect(() => {
+        const restPlayer = players.filter(ele => ele.id != changeUserData.current?.id);
+        setRestPlayer(restPlayer)
+    }, [changeUserData.current])
 
 
     const renderActiveItem = useCallback(
@@ -73,19 +78,24 @@ export default function MockLineUpScreen() {
 
             return (
                 <WWView>
-                    {item?.position?.toLowerCase() == "flex" && <LineHeading title='Flex Player' />}
+                    {item?.type?.toLowerCase() == "flex" && <LineHeading title='Flex Player' />}
                     <GradientCard
                         id={item.id}
                         title={item.player}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.battingOrder}
-                        variant={getVariant(item.position)}
-                        showKebabIcon={true}
+                        variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        showKebabIcon={false}
+                        isTwoButtonEnabled={true}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
                             setEditUserData(filterData[0]);
+                        }}
+                        OnClickUponChangeButton={(id) => {
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
                         }}
                         notAllowedDelete={true}
                         showButton={false}
@@ -116,13 +126,18 @@ export default function MockLineUpScreen() {
                         title={item.player}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
-                        number={item.battingOrder}
-                        variant={getVariant(item.type)}
-                        showKebabIcon={true}
+                        number={item.player?.charAt(0).toUpperCase()}
+                        variant={"grey"}
+                        showKebabIcon={false}
+                        isTwoButtonEnabled={true}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
                             setEditUserData(filterData[0]);
+                        }}
+                        OnClickUponChangeButton={(id) => {
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
                         }}
                         notAllowedDelete={true}
                         showButton={false}
@@ -133,6 +148,10 @@ export default function MockLineUpScreen() {
         },
         [players] // dependencies
     );
+
+
+    console.log(restPlayer, "===============");
+
 
 
 
@@ -275,6 +294,48 @@ export default function MockLineUpScreen() {
                     </WWView>
                 </WWModal>
 
+
+                <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
+                    <ModalHeader
+                        title="Change Positions"
+                        onClose={() => setChangePositionModal(false)}
+                    />
+
+                    <WWView style={{
+                        backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16, paddingBottom: 0
+                    }}>
+                        <BlueInfoCard
+                            heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
+                        />
+                        <WWView style={{ height: "82%" }}>
+                            <FlatList
+                                showsVerticalScrollIndicator={false}
+                                data={restPlayer}
+                                renderItem={({ item, index }) =>
+                                    <>
+                                        <GradientCard
+                                            id={item.id}
+                                            title={item.player}
+                                            playingPosition={`Playing: ${item.position}`}
+                                            originalPosition={`Original: ${item.originalPosition}`}
+                                            showNumber={true}
+                                            number={item.player?.charAt(0).toUpperCase()}
+                                            variant={"grey"}
+                                            showKebabIcon={false}
+                                            showButton={true}
+                                            buttonText="Click"
+                                            buttonVariant="orange"
+                                            onButtonPress={() => { }}
+                                        />
+                                    </>
+                                }
+                                keyExtractor={(_, index) => index.toString()}
+                            />
+
+                        </WWView>
+                    </WWView>
+                </WWModal>
 
 
             </GestureHandlerRootView>
