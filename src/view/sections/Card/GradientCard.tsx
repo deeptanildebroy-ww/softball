@@ -845,7 +845,7 @@ interface GradientCardProps {
     showButton?: boolean;
     buttonText?: string;
     buttonColor?: string;
-    onButtonPress?: () => void;
+    onButtonPress?: (id?: string | number) => void; // Callback accepts ID
     buttonVariant?: ButtonVariant;
     onEdit?: (id?: string | number) => void; // Callback accepts ID
     onDelete?: (id?: string | number) => void; // Callback accepts ID
@@ -900,7 +900,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     buttonText = 'Action',
     buttonColor,
     buttonVariant = 'white',
-    onButtonPress = () => { },
+    onButtonPress,
     onEdit,
     onDelete,
     showAvatar = true,
@@ -951,6 +951,11 @@ const GradientCard: React.FC<GradientCardProps> = ({
         // Pass the ID back to parent
         onDelete?.(id);
     }, [onDelete, isActive, id]);
+
+  const handleButtonPress = useCallback(() => {
+    if (isActive) return;
+    onButtonPress?.(id); // Pass ID to callback
+  }, [onButtonPress, isActive, id]);
 
     return (
         <>
@@ -1055,7 +1060,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                             {showButton && !isActive && (
                                 <Pressable
-                                    onPress={onButtonPress}
+                                    onPress={handleButtonPress}
                                     disabled={isActive}
                                     style={({ pressed }) => [
                                         styles.actionButton,

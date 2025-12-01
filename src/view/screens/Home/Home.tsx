@@ -18,6 +18,7 @@ import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine'
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
+import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine'
 
 const Home = () => {
   const colors = useColor()
@@ -55,29 +56,48 @@ const Home = () => {
 
   const { gameState } = useSoftballRulesEngine();
 
+  console.log('gameState', gameState);
+
+
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
+
+  console.log('startPlayers', startPlayers);
+  console.log('benchPlayer', benchPlayer);
+
+
+
+
+  //* Position Change Modal States
+  const [fromPositionId, setFromPositionId] = useState<string>("");
+  const [toPositionId, setToPositionId] = useState<string>("");
+
+  const {flexBatsForDP ,reinstateDp} = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
-      .filter(pl => pl.position?.toLowerCase() !== "bench")
+      .filter(pl => pl.starter === true && pl.type !== 'BENCH')
       .sort((a, b) => {
-        const posA = a.position?.toLowerCase();
-        const posB = b.position?.toLowerCase();
+        // const posA = a.position?.toLowerCase();
+        // const posB = b.position?.toLowerCase();
 
-        // If A is FLEX, move A after B
-        if (posA === "flex" && posB !== "flex") return 1;
+        // // If A is FLEX, move A after B
+        // if (posA === "flex" && posB !== "flex") return 1;
 
-        // If B is FLEX, move B after A
-        if (posB === "flex" && posA !== "flex") return -1;
+        // // If B is FLEX, move B after A
+        // if (posB === "flex" && posA !== "flex") return -1;
 
-        return 0; // keep original order otherwise
+        // return 0; // keep original order otherwise
+
+        // based on batting order
+        return a.battingOrder - b.battingOrder;
       });
 
+    console.log('filterStarterPlayers', filterStarterPlayers);
 
     const filterBenchPlayers = gameState.lineup.filter(
-      pl => pl.position?.toLowerCase() === "bench"
+      pl => pl.type === "BENCH"
     );
 
     setStarterPlayers(filterStarterPlayers);
@@ -86,9 +106,10 @@ const Home = () => {
 
 
   const getBenchedPlayerList = useCallback(() => {
-    return gameState.lineup.filter(p => p.starter == false)
+    return gameState.lineup.filter(p => p.type === 'BENCH')
   },
-    [gameState]);
+  [gameState]);
+
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
@@ -96,15 +117,15 @@ const Home = () => {
     [gameState]);
 
   const getFlexPlayerName = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'FLEX')?.player;
+    return gameState.lineup.find(p => p.type === 'FLEX')?.player ?? 'N/A';
   }, [gameState]);
 
   const getDpPlayerName = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'DP')?.player;
+    return gameState.lineup.find(p => p.originalPosition === 'DP')?.player ?? 'N/A';
   }, [gameState]);
 
   const getDPPlayerbattingOrder = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'DP')?.battingOrder;
+    return gameState.lineup.find(p =>p.originalPosition === 'DP')?.battingOrder ?? 'N/A';
   }, [gameState]);
 
   const getFlexPlayerId = useCallback(() => {
@@ -113,38 +134,9 @@ const Home = () => {
     [gameState]);
 
   const getDpPlayerId = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'DP')?.id;
+    return gameState.lineup.find(p => p.originalPosition === 'DP')?.id;
   },
     [gameState]);
-
-  const handleSwap = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) return;
-
-    setPlayers((prevPlayers: any[]) => {
-      const newPlayers = [...prevPlayers];
-
-      // Log before swap
-      console.log(`🔄 SWAPPING:`);
-      console.log(`   From [${fromIndex}]: ${newPlayers[fromIndex].title}`);
-      console.log(`   To [${toIndex}]: ${newPlayers[toIndex].title}`);
-
-      // Swap using temp variable (clearest method)
-      const temp = newPlayers[fromIndex];
-      newPlayers[fromIndex] = newPlayers[toIndex];
-      newPlayers[toIndex] = temp;
-
-      // Update positions
-      newPlayers[fromIndex].position = fromIndex + 1;
-      newPlayers[toIndex].position = toIndex + 1;
-
-      // Log after swap
-      console.log(`✅ RESULT:`);
-      console.log(`   [${fromIndex}]: ${newPlayers[fromIndex].title}`);
-      console.log(`   [${toIndex}]: ${newPlayers[toIndex].title}`);
-
-      return newPlayers;
-    });
-  };
 
   const renderStartPlayerCard = (item: any) => <>
     {item.position?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
@@ -155,7 +147,7 @@ const Home = () => {
       originalPosition={`Original: ${item.originalPosition}`}
       showNumber={true}
       number={item.battingOrder}
-      variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+      variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.type == "regular" && item.position == "BENCH" ? "grey" : "white"}
       showKebabIcon={false}
       // onKebabPress={() => handleKebabPress(item.id)}
       showButton={false}
@@ -175,8 +167,7 @@ const Home = () => {
     title={item.player}
     playingPosition={`Playing: ${item.position}`}
     originalPosition={`Original: ${item.originalPosition}`}
-    showNumber={true}
-    number={item.battingOrder}
+    showNumber={false}
     variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
     showKebabIcon={false}
     // onKebabPress={() => handleKebabPress(item.id)}
@@ -334,13 +325,9 @@ const Home = () => {
                   onPress={() => {
                     const flexPlayerId = getFlexPlayerId()
                     const dpPlayerId = getDpPlayerId()
-
-                    console.log('====================================');
-                    console.log('flexPlayerId', flexPlayerId);
-                    console.log('dpPlayerId', dpPlayerId);
-                    console.log('====================================');
-                    // flexBatsForDP(flexPlayerId, dpPlayerId)
+                    flexBatsForDP(flexPlayerId as string, dpPlayerId as string)
                     setOpenSubstitution(false)
+                    actionSheetRef?.current?.hide()
                   }}
                 />
               </WWView>
@@ -362,16 +349,23 @@ const Home = () => {
             onClose={() => setReinstateFlexModal(false)}
           />
 
-          <ScrollView style={{
-            padding: 20, backgroundColor: "white",
-            borderBottomLeftRadius: 21,
-            borderBottomRightRadius: 21,
-          }}
+          <ScrollView
+            style={{
+              padding: 20, backgroundColor: "white",
+              borderBottomLeftRadius: 21,
+              borderBottomRightRadius: 21,
+            }}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 40 }}
           >
             <BlueInfoCard
               heading={`${getDpPlayerName()} (Original DP) Re-enters`}
+              onPress={() => {
+                const dpPlayerId = getDpPlayerId()
+                reinstateDp(dpPlayerId as string)
+                setReinstateFlexModal(false)
+                actionSheetRef?.current?.hide()
+              }}
             />
             <WWBlankSpace height={hp(1)} />
             <BlueInfoCard
@@ -388,14 +382,19 @@ const Home = () => {
                   </WWText>
                 </WWView>
               )}
-              data={getBenchedPlayerList()}
+              data={getBenchedPlayerList().filter(p => !p.starter)}
               renderItem={({ item }) => {
                 return <GradientCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.player}
+                  playingPosition={`Playing: ${item.position}`}
+                  originalPosition={`Original: ${item.originalPosition}`}
                   variant="grey"
                   showKebabIcon={false}
                   showButton={true}
-                  buttonText='Click DP'
                   showNumber={false}
+                  buttonText="Click for DP"
                 />
               }}
               keyExtractor={(_, index) => index.toString()}
@@ -448,6 +447,10 @@ const Home = () => {
                     showKebabIcon={false}
                     showButton={true}
                     buttonText='Change'
+                    onButtonPress={(id) => {
+                      console.log('id', id);
+                      setChangePositionSecond(true);
+                    }}
                     // buttonColor="#FF8017"
                     buttonVariant='orange'
                     showNumber={true}
@@ -827,7 +830,11 @@ const Home = () => {
             <WWView>
               <LineHeading title='Available Bench' />
               {benchPlayer.map((pl, i) => {
-                return <React.Fragment key={i}>{renderBenchPlayerCard(pl)}</React.Fragment>
+                return (
+                  <React.Fragment key={i}>
+                    {renderBenchPlayerCard(pl)}
+                  </React.Fragment>
+                )
               })}
             </WWView>
 
