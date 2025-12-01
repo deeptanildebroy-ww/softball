@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Alert } from 'react-native';
 import { mmkvStorage, StorageController } from '../store/mmkv/StorageController'; // Your provided file
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
@@ -103,6 +103,11 @@ export const useSoftballMockRulesEngine = () => {
   const toastError = (message: string) => {
     ToastMessage.TOAST_LONG_BOTTOM(message);
   };
+
+  useEffect(() => {
+    setPlayers(gameState.lineup);
+  }, [gameState.lineup]);
+
 
 
   // ==========================================
@@ -252,7 +257,7 @@ export const useSoftballMockRulesEngine = () => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: null,
+          position: 'Bench',
           reentriesUsed: p.reentriesUsed + 1
         };
       }
@@ -276,6 +281,7 @@ export const useSoftballMockRulesEngine = () => {
   const swapPositions = useCallback((idA: string, idB: string) => {
     const pA = getPlayer(idA, gameState.lineup);
     const pB = getPlayer(idB, gameState.lineup);
+
 
     if (!pA?.fielding || !pB?.fielding) {
       toastError("Both players must be currently fielding to swap positions.");
@@ -317,7 +323,7 @@ export const useSoftballMockRulesEngine = () => {
         return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, isBenched: true, reentriesUsed: p.reentriesUsed + 1 , type : 'BENCH' };
+        return { ...p, batting: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
       }
       return p;
     });
@@ -471,6 +477,7 @@ export const useSoftballMockRulesEngine = () => {
 
   return {
     players,
+    getPlayer,
     setPlayers,
     saveMockGame,
     updatePlayerName,

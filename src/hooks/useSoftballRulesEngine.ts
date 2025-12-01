@@ -94,7 +94,7 @@ export const useSoftballRulesEngine = () => {
           console.error("Failed to parse saved game", e);
         }
       }
-    }, [])
+    },[])
   );
 
   // --- HELPER: Save to State & MMKV ---
