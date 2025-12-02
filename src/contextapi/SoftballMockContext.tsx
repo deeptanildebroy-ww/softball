@@ -22,7 +22,8 @@ interface SoftballMockContextType {
   updatePlayerName: (playerId: string, newName: string) => void;
   checkLineupStatus: () => { error: boolean; message: string; type?: boolean };
   addingMockDataToOriginalLinesup: (isLinesupAlreadyCreated: boolean) => void;
-  
+  swapPlayersPropertiesMock: (idA: string, idB: string) => void;
+
   // Game Actions (Wrapped with Toasts/Logging)
   swapPlayersProperties: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
@@ -111,7 +112,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   }, [gameState]);
 
   const addingMockDataToOriginalLinesup = useCallback((isLinesupAlreadyCreated: boolean) => {
-    const mockPlayers = players; 
+    const mockPlayers = players;
 
     // Map mock players to lineup format
     const formattedPlayers = mockPlayers.map((pl: any, index: number) => ({
@@ -147,7 +148,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       saveGameLog({
         id: generateUUID(),
         log: "Mock Line Up updated.",
-        type: 'success',
+        type: 'target',
         timestamp: new Date().toISOString()
       });
     } else {
@@ -158,17 +159,44 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       saveGameLog({
         id: generateUUID(),
         log: "Mock Line Up created.",
-        type: 'success',
+        type: 'target',
         timestamp: new Date().toISOString()
       });
     }
   }, [gameState, players, saveGame, saveGameLog]);
+
+  const swapPlayersPropertiesMock = useCallback((idA: string, idB: string) => {
+    const playerA = players.find(p => p.id === idA);
+    const playerB = players.find(p => p.id === idB);
+
+    if (!playerA || !playerB) {
+      toastError("One or both players not found.");
+      return;
+    }
+
+    const updatedPlayers = players.map(p => {
+      if (p.id === idA) return { ...p, player: playerB.player };
+      if (p.id === idB) return { ...p, player: playerA.player };
+      return p;
+    });
+
+    saveMockGame(updatedPlayers);
+
+    toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
+
+  }, [players, saveMockGame, toastError, toastSuccess, saveGameLog, generateUUID]);
+
+
 
   // --- WRAPPED GAME ACTIONS (With Toast/Logs) ---
 
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
     const playerA = getPlayer(idA, gameState.lineup);
     const playerB = getPlayer(idB, gameState.lineup);
+
+    console.log('playerA', playerA);
+    console.log('playerB', playerB);
+
 
     if (!playerA || !playerB) {
       toastError("One or both players not found.");
@@ -192,7 +220,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     saveGame(JSON.parse(JSON.stringify(newState)));
     toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
-    
+
     saveGameLog({
       id: generateUUID(),
       log: `${playerA.player} and ${playerB.player} swapped names.`,
@@ -329,7 +357,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     saveGameLog({
       id: generateUUID(),
       log: `${flexName} now bats for ${dpName}(DP left the field).`,
-      type: "swap",
+      type: 'info',
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog, toastSuccess, getPlayer]);
@@ -366,7 +394,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     saveGameLog({
       id: generateUUID(),
       log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
-      type: "swap",
+      type: "info",
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
@@ -407,7 +435,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     saveGameLog({
       id: generateUUID(),
       log: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`,
-      type: 'swap',
+      type: 'info',
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
@@ -474,6 +502,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     updatePlayerName,
     checkLineupStatus,
     addingMockDataToOriginalLinesup,
+    swapPlayersPropertiesMock,
     swapPlayersProperties,
     substitute,
     swapPositions,

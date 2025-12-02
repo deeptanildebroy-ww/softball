@@ -115,6 +115,10 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     ToastMessage.TOAST_LONG_BOTTOM(message);
   }, []);
 
+  const toastSuccess = useCallback((message: string) => {
+    ToastMessage.TOAST_LONG_BOTTOM(message);
+  }, []);
+
   // ==========================================
   // 3. LOGIC FUNCTIONS
   // ==========================================
@@ -163,7 +167,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         return dropdown;
       }
       // Note: Logic derived from your provided code
-      if (!dpSelected && flexSelected) { 
+      if (!dpSelected && flexSelected) {
          dropdown.push({ label: "DP", value: "DP" });
          dropdown.push({ label: "BENCH", value: "BENCH" });
          return dropdown;
@@ -192,7 +196,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const lineup = gameState.lineup;
 
     if (newPlayer.position !== "BENCH") {
-      const exists = lineup.some(ele => 
+      const exists = lineup.some(ele =>
         ele.position === newPlayer.position || ele.type === newPlayer.position
       );
       if (exists) {
@@ -207,9 +211,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         .sort((a, b) => a - b);
 
       for (let i = 1; i <= starterOrders.length; i++) {
-        if (!starterOrders.includes(i)) return i; 
+        if (!starterOrders.includes(i)) return i;
       }
-      return starterOrders.length + 1; 
+      return starterOrders.length + 1;
     };
 
     const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
@@ -289,6 +293,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: updatedLineup.filter(p => p.type !== "BENCH").length,
       }
     });
+
+    toastSuccess(`${playerToAdd.player} has been added.`);
   }, [gameState, saveGame, toastError]);
 
   const updatePlayer = useCallback((
@@ -306,6 +312,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     };
 
     saveGame({ ...gameState, lineup: updatedLineup });
+
+    toastSuccess(`${updates.name} has been updated.`)
   }, [gameState, saveGame, toastError]);
 
   const deletePlayer = useCallback((playerId: string) => {
@@ -334,6 +342,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
+
+    toastSuccess(`${playerToDelete.player} has been removed.`);
   }, [gameState, saveGame, toastError]);
 
   const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
@@ -420,6 +430,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       type: 'info',
       timestamp: new Date().toISOString()
     });
+    toastSuccess(`${playerA?.player} and ${playerB?.player} swapped properties.`);
   }, [gameState, saveGame, saveGameLog, toastError]);
 
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
@@ -477,6 +488,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
+    toastSuccess(`${incoming?.player} substituted in for ${outgoing?.player}.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${incoming?.player} substituted in for ${outgoing?.player}.`,
@@ -512,6 +525,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
+    toastSuccess(`${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
@@ -543,10 +558,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
+    toastSuccess(`${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`,
-      type: "swap",
+      type: "info",
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog]);
@@ -579,10 +596,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
+    toastSuccess(`${dp.player} now fields at ${flex.position} as FLEX leaves the field.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
-      type: "swap",
+      type: "info",
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog, toastError]);
@@ -619,10 +638,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
+    toastSuccess(`${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`,
-      type: 'swap',
+      type: 'info',
       timestamp: new Date().toISOString()
     });
   }, [gameState, saveGame, saveGameLog, toastError]);
@@ -673,6 +694,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
+
+    toastSuccess(`${incoming?.player} reinstated as DP, FLEX stopped batting.`);
 
     saveGameLog({
       id: generateUUID(),

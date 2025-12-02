@@ -29,7 +29,7 @@ const GameLogContext = createContext<GameLogContextType | undefined>(undefined);
 // ==========================================
 
 export const GameLogProvider = ({ children }: { children: ReactNode }) => {
-    
+
     // --- INITIALIZE STATE ---
     const [gameLogState, setGameLogState] = useState<GameLogState[]>(() => {
         const savedData = StorageController.GET_STRING(PersistanceStorageKey.GAMELOG_STATE);
@@ -50,18 +50,18 @@ export const GameLogProvider = ({ children }: { children: ReactNode }) => {
 
     /**
      * SAVE GAME LOG
-     * Uses functional state update (prevLogs) to ensure we always have 
+     * Uses functional state update (prevLogs) to ensure we always have
      * the latest list without adding 'gameLogState' as a dependency.
      */
     const saveGameLog = useCallback((newState: GameLogState) => {
         console.log('Saving Log:', newState);
-        
+
         setGameLogState((prevLogs) => {
             const updatedLogs = [...prevLogs, newState];
-            
+
             // Persist to MMKV immediately inside the setter to ensure sync
             StorageController.SET_DATA(PersistanceStorageKey.GAMELOG_STATE, updatedLogs);
-            
+
             return updatedLogs;
         });
     }, []);

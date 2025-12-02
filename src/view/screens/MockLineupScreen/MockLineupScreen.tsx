@@ -20,7 +20,7 @@ import { getVariant } from '../../../utils/getVariant';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 
 export default function MockLineUpScreen() {
-    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus } = useSoftballMockRulesEngine();
+    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus , swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
 
@@ -33,6 +33,7 @@ export default function MockLineUpScreen() {
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
     const [changePositionModal, setChangePositionModal] = useState(false);
     const changeUserData = useRef<any>(null);
+    const OtherUserData = useRef<any>(null);
     const [restPlayer, setRestPlayer] = useState([]);
 
     useEffect(() => {
@@ -326,7 +327,11 @@ export default function MockLineUpScreen() {
                                             showButton={true}
                                             buttonText="Click"
                                             buttonVariant="orange"
-                                            onButtonPress={() => { }}
+                                            onButtonPress={(id) => {
+                                              const changePlayerData = changeUserData.current;
+                                              swapPlayersPropertiesMock(changePlayerData.id, id);
+                                              setChangePositionModal(false);
+                                            }}
                                         />
                                     </>
                                 }
@@ -391,7 +396,7 @@ export default function MockLineUpScreen() {
 //                             });
 
 //                             // --- 3. SPECIAL CASE LOGIC (Optional) ---
-//                             /* 
+//                             /*
 //                             if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
 //                                // Logic to set Flex to batting=true, DP to inactive, etc.
 //                             }
