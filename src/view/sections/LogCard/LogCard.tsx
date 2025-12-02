@@ -16,7 +16,7 @@ export interface GameLogItem {
   id: string,
   type: LogType;
   log: string;
-  time: string;
+  timestamp: string;
 }
 
 const iconMap = {
@@ -52,7 +52,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
         {item.type != "success" ? <CardTriangleOrange /> : <CardTriangleGreen />}
       </WWView>
       <WWText style={styles.timeText}>
-        {item.time}
+       {new Date(item.timestamp).toLocaleTimeString(undefined, { hour12: false })}
       </WWText>
     </WWView>
   );

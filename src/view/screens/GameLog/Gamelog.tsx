@@ -11,33 +11,6 @@ import LogCard, { GameLogItem } from '../../sections/LogCard/LogCard';  // impor
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGameLogEngine } from '../../../hooks/useGameLogEngine';
 
-const gameLogs: GameLogItem[] = [
-  {
-    id: 1,
-    type: 'success',
-    log: "Casey Weiss (DP) now plays P; Flex removed (drop to 9).",
-    time: "19:50:57"
-  },
-  {
-    id: 2,
-    type: 'target',
-    log: "Position validation is active — all 9 defensive Position changes must always be filled!",
-    time: "19:50:57"
-  },
-  {
-    id: 3,
-    type: 'swap',
-    log: `Try "DP Takes Field" to create an OP, or "Flex Bats for DP" to drop to 9 players.`,
-    time: "19:50:57"
-  },
-  {
-    id: 4,
-    type: 'info',
-    log: `drop to 9 players.`,
-    time: "19:50:57"
-  },
-
-];
 
 const Gamelog = () => {
   const styles = useStylesheet(GamelogStyles);
@@ -45,7 +18,7 @@ const Gamelog = () => {
   const insets = useSafeAreaInsets();
   const { gameLogState } = useGameLogEngine();
 
-
+console.log("jsdjhjsbdj", gameLogState);
 
   return (
     <PageBackground>
