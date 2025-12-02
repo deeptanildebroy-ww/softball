@@ -14,10 +14,10 @@ import LottieView from 'lottie-react-native';
 import { AnimatedFile } from '../../../assets';
 import { useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
-import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
 import { Alert, FlatList, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getVariant } from '../../../utils/getVariant';
+import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 
 export default function MockLineUpScreen() {
     const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus } = useSoftballMockRulesEngine();

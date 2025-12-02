@@ -9,7 +9,8 @@ import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import LogCard, { GameLogItem } from '../../sections/LogCard/LogCard';  // import your extracted component
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useGameLogEngine } from '../../../hooks/useGameLogEngine';
+import { useGameLogEngine } from '../../../contextapi/GameLogContext';
+
 
 
 const Gamelog = () => {
