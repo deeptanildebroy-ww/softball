@@ -1,0 +1,503 @@
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { StorageController } from '../store/mmkv/StorageController';
+import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
+import { generateUUID } from '../utils/uuid';
+import { ToastMessage } from '../adapter/alert/ToastMessage';
+import { MOCK_INITIAL_STATE } from '../model/data/constants'; // Ensure this path is correct
+import { useSoftballRulesEngine } from './SoftballContext'; // The context we created in Step 1
+
+
+// ==========================================
+// 1. TYPE DEFINITIONS
+// ==========================================
+
+// Re-exporting types if needed, or import them from SoftballContext
+import { Player, SoftballLineup } from './SoftballContext';
+import { useGameLogEngine } from './GameLogContext';
+
+interface SoftballMockContextType {
+  players: any[]; // Or Player[] if the mock data matches exactly
+  setPlayers: (players: any[]) => void;
+  saveMockGame: (newPlayers: any[]) => void;
+  updatePlayerName: (playerId: string, newName: string) => void;
+  checkLineupStatus: () => { error: boolean; message: string; type?: boolean };
+  addingMockDataToOriginalLinesup: (isLinesupAlreadyCreated: boolean) => void;
+  
+  // Game Actions (Wrapped with Toasts/Logging)
+  swapPlayersProperties: (idA: string, idB: string) => void;
+  substitute: (incomingId: string, outgoingId: string) => void;
+  swapPositions: (idA: string, idB: string) => void;
+  flexBatsForDP: (flexId: string, dpId: string) => void;
+  dpPlaysDefenseForFlex: (dpId: string, flexId: string) => void;
+  dpPlaysDefenseForRegular: (dpId: string, regularId: string) => void;
+  reinstateDp: (incomingDpId: string) => void;
+  getPlayer: (id: string, list: Player[]) => Player | undefined;
+}
+
+const SoftballMockContext = createContext<SoftballMockContextType | undefined>(undefined);
+
+// ==========================================
+// 2. PROVIDER COMPONENT
+// ==========================================
+
+export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
+  // --- CONSUME OTHER CONTEXTS ---
+  // We use the "Real" engine for saving the final game and getting current state
+  const { gameState, saveGame } = useSoftballRulesEngine();
+  // We use the Log engine for recording history
+  const { saveGameLog } = useGameLogEngine();
+
+  // --- LOCAL MOCK STATE ---
+  const [players, setPlayers] = useState<any>(() => {
+    const savedData = StorageController.GET_STRING(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
+    if (savedData) {
+      try {
+        console.log('=== LOADED MOCK FROM MMKV ===');
+        return JSON.parse(savedData);
+      } catch (e) {
+        console.error("Failed to parse saved mock game", e);
+        return MOCK_INITIAL_STATE;
+      }
+    }
+    return MOCK_INITIAL_STATE;
+  });
+
+  // --- HELPERS ---
+  const toastError = useCallback((message: string) => {
+    ToastMessage.TOAST_LONG_BOTTOM(message);
+  }, []);
+
+  const toastSuccess = useCallback((message: string) => {
+    ToastMessage.TOAST_LONG_BOTTOM(message);
+  }, []);
+
+  const getPlayer = useCallback((id: string, list: Player[]) => {
+    return list.find(p => p.id === id);
+  }, []);
+
+  // --- MOCK SPECIFIC ACTIONS ---
+
+  const saveMockGame = useCallback((newPlayers: any) => {
+    setPlayers(newPlayers);
+    StorageController.SET_DATA(
+      PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+      JSON.stringify(newPlayers) // Ensure SET_DATA handles stringification or do it here
+    );
+  }, []);
+
+  const updatePlayerName = useCallback((playerId: string, newName: string) => {
+    const updatedPlayers = players.map((p: any) => {
+      if (p.id === playerId) {
+        return { ...p, player: newName };
+      }
+      return p;
+    });
+    saveMockGame(updatedPlayers);
+  }, [players, saveMockGame]);
+
+  const checkLineupStatus = useCallback(() => {
+    if (gameState.lineup.length !== 0) {
+      return {
+        error: true,
+        message: "Lineup already exists — adding mock data will overwrite your current lineup.",
+        type: true
+      };
+    } else {
+      return {
+        error: true,
+        message: "No lineup detected. Mock lineup has been applied."
+      };
+    }
+  }, [gameState]);
+
+  const addingMockDataToOriginalLinesup = useCallback((isLinesupAlreadyCreated: boolean) => {
+    const mockPlayers = players; 
+
+    // Map mock players to lineup format
+    const formattedPlayers = mockPlayers.map((pl: any, index: number) => ({
+      ...pl,
+      id: generateUUID(),
+      starter: index < 10,
+      isBenched: index >= 10,
+      fielding: index < 10,
+      batting: true,
+      battingOrder: index + 1,
+    }));
+
+    const updatedFieldPositions = { ...gameState.fieldPositions };
+    formattedPlayers.forEach((p: any) => {
+      if (p.starter && p.fielding && p.position) {
+        updatedFieldPositions[p.position] = p.player;
+      }
+    });
+
+    // Common save object logic
+    const newGameState = {
+        ...gameState,
+        lineup: formattedPlayers,
+        fieldPositions: updatedFieldPositions,
+        status: {
+          ...gameState.status,
+          activePlayerCount: formattedPlayers.filter((p:any) => p.starter && !p.isBenched).length
+        }
+    };
+
+    if (isLinesupAlreadyCreated) {
+      saveGame(newGameState);
+      saveGameLog({
+        id: generateUUID(),
+        log: "Mock Line Up updated.",
+        type: 'success',
+        timestamp: new Date().toISOString()
+      });
+    } else {
+      saveGame({
+        ...newGameState,
+        name: "Mock Line Up"
+      });
+      saveGameLog({
+        id: generateUUID(),
+        log: "Mock Line Up created.",
+        type: 'success',
+        timestamp: new Date().toISOString()
+      });
+    }
+  }, [gameState, players, saveGame, saveGameLog]);
+
+  // --- WRAPPED GAME ACTIONS (With Toast/Logs) ---
+
+  const swapPlayersProperties = useCallback((idA: string, idB: string) => {
+    const playerA = getPlayer(idA, gameState.lineup);
+    const playerB = getPlayer(idB, gameState.lineup);
+
+    if (!playerA || !playerB) {
+      toastError("One or both players not found.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) return { ...p, player: playerB.player };
+      if (p.id === idB) return { ...p, player: playerA.player };
+      return p;
+    });
+
+    const newState = {
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+      }
+    };
+
+    saveGame(JSON.parse(JSON.stringify(newState)));
+    toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
+    
+    saveGameLog({
+      id: generateUUID(),
+      log: `${playerA.player} and ${playerB.player} swapped names.`,
+      type: 'info',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  const substitute = useCallback((incomingId: string, outgoingId: string) => {
+    const incoming = getPlayer(incomingId, gameState.lineup);
+    const outgoing = getPlayer(outgoingId, gameState.lineup);
+
+    if (!incoming || !outgoing) return;
+
+    if (!incoming.isBenched) {
+      toastError(`${incoming.player} is not on the bench.`);
+      return;
+    }
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
+      return;
+    }
+    if (incoming.starter && incoming.reentriesUsed >= 2) {
+      toastError(`${incoming.player} has already used their re-entry allowance.`);
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === incomingId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: outgoing.batting,
+          fielding: outgoing.fielding,
+          battingOrder: outgoing.battingOrder,
+          position: outgoing.position,
+          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+        };
+      }
+      if (p.id === outgoingId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: 'Bench',
+          reentriesUsed: p.reentriesUsed + 1
+        };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    toastSuccess(`${incoming?.player} substituted in for ${outgoing?.player}.`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${incoming?.player} substituted in for ${outgoing?.player}.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  const swapPositions = useCallback((idA: string, idB: string) => {
+    const pA = getPlayer(idA, gameState.lineup);
+    const pB = getPlayer(idB, gameState.lineup);
+
+    if (!pA?.fielding || !pB?.fielding) {
+      toastError("Both players must be currently fielding to swap positions.");
+      return;
+    }
+
+    const posA = pA.position;
+    const posB = pB.position;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) return { ...p, position: posB };
+      if (p.id === idB) return { ...p, position: posA };
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    toastSuccess(`${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  const flexBatsForDP = useCallback((flexId: string, dpId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    if (!dp) return;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === flexId) {
+        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
+      }
+      if (p.id === dpId) {
+        return { ...p, batting: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
+      }
+      return p;
+    });
+
+    saveGame(JSON.parse(JSON.stringify({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+      }
+    })));
+
+    const flexName = getPlayer(flexId, updatedLineup)?.player;
+    const dpName = getPlayer(dpId, updatedLineup)?.player;
+
+    toastSuccess(`${flexName} now bats for ${dpName}(DP left the field).`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${flexName} now bats for ${dpName}(DP left the field).`,
+      type: "swap",
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastSuccess, getPlayer]);
+
+  const dpPlaysDefenseForFlex = useCallback((dpId: string, flexId: string) => {
+    const flex = getPlayer(flexId, gameState.lineup);
+    const dp = getPlayer(dpId, gameState.lineup);
+
+    if (flex?.type !== 'FLEX' || dp?.type !== 'DP') {
+      toastError("Invalid selection: Requires specific DP and FLEX players.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' };
+      }
+      if (p.id === flexId) {
+        return { ...p, fielding: false, position: null, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    toastSuccess(`${dp.player} now fields at ${flex.position} as FLEX leaves the field.`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
+      type: "swap",
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
+    const dp = getPlayer(dpId, gameState.lineup);
+    const reg = getPlayer(regularId, gameState.lineup);
+
+    if (dp?.position !== 'DP') {
+      toastError("First player must be DP.");
+      return;
+    }
+    if (reg?.type === 'FLEX' || reg?.position === 'DP') {
+      toastError("Second player must be a regular player.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === dpId) {
+        return { ...p, fielding: true, position: reg!.position };
+      }
+      if (p.id === regularId) {
+        return { ...p, fielding: false, position: 'OP', type: 'OP' };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    toastSuccess(`${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  const reinstateDp = useCallback((incomingDpId: string) => {
+    const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+    const incoming = getPlayer(incomingDpId, gameState.lineup);
+
+    if (!currentFlex) {
+      toastError("The FLEX is not currently batting, so there is no DP to re-instate.");
+      return;
+    }
+    if (!incoming) return;
+    if (!incoming.isBenched) {
+      toastError("The returning/new DP must be selected from the bench.");
+      return;
+    }
+    if (!incoming.starter && incoming.reentriesUsed > 0) {
+      toastError("This substitute is ineligible to enter the game.");
+      return;
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === currentFlex.id) {
+        return { ...p, batting: false, battingOrder: 10, type: 'FLEX' };
+      }
+      if (p.id === incomingDpId) {
+        return {
+          ...p,
+          isBenched: false,
+          batting: true,
+          fielding: false,
+          type: 'DP',
+          battingOrder: currentFlex.battingOrder,
+          position: 'DP',
+        };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    toastSuccess(`${incoming?.player} reinstated as DP, FLEX stopped batting.`);
+    saveGameLog({
+      id: generateUUID(),
+      log: `${incoming?.player} reinstated as DP, FLEX stopped batting.`,
+      type: 'success',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+
+  // --- VALUE ---
+  const value = {
+    players,
+    setPlayers,
+    saveMockGame,
+    updatePlayerName,
+    checkLineupStatus,
+    addingMockDataToOriginalLinesup,
+    swapPlayersProperties,
+    substitute,
+    swapPositions,
+    flexBatsForDP,
+    dpPlaysDefenseForFlex,
+    dpPlaysDefenseForRegular,
+    reinstateDp,
+    getPlayer
+  };
+
+  return (
+    <SoftballMockContext.Provider value={value}>
+      {children}
+    </SoftballMockContext.Provider>
+  );
+};
+
+// ==========================================
+// 3. CUSTOM HOOK
+// ==========================================
+export const useSoftballMockRulesEngine = () => {
+  const context = useContext(SoftballMockContext);
+  if (!context) {
+    throw new Error("useSoftballMockRulesEngine must be used within a SoftballMockProvider");
+  }
+  return context;
+};

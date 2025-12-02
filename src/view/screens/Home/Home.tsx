@@ -14,12 +14,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // import { Modal } from 'react-native/types_generated/index'
 import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine'
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
-import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine'
 import ActionSheet from 'react-native-actions-sheet'
+import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
+import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
 
 const Home = () => {
   const colors = useColor()

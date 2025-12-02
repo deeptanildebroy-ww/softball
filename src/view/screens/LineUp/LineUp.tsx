@@ -19,8 +19,8 @@ import * as Yup from 'yup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import { useKeyboardVisible } from '../../../utils/useKeyboardVisible';
+import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 
 
 const CreateLineUp = () => {

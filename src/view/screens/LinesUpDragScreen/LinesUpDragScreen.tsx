@@ -6,15 +6,17 @@ import { WWActionSheetRef, WWModal, WWView } from '../../components';
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
+
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
-import { useGameLogEngine } from '../../../hooks/useGameLogEngine';
-import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine';
+import { useGameLogEngine } from '../../../contextapi/GameLogContext';
+import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
+import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
+
 
 export default function LinesUpDragScreen() {
     const { gameState, getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
     const { swapPlayersProperties } = useSoftballMockRulesEngine();
-    const {saveGameLog} = useGameLogEngine();
+    const { saveGameLog } = useGameLogEngine();
     const styles = useStylesheet(LinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
@@ -29,7 +31,7 @@ export default function LinesUpDragScreen() {
     useEffect(() => {
         // Filter out bench players
         const filterStarterPlayers = gameState.lineup
-            .filter(pl => pl.position?.toLowerCase() !== "bench").sort((a,b) => a.battingOrder - b.battingOrder);
+            .filter(pl => pl.position?.toLowerCase() !== "bench").sort((a, b) => a.battingOrder - b.battingOrder);
 
         // Separate FLEX players (based on type)
         const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
@@ -235,9 +237,9 @@ export default function LinesUpDragScreen() {
                                         buttonText="Click"
                                         buttonVariant="orange"
                                         onButtonPress={(id) => {
-                                          const changePlayerData = changeUserData.current;
-                                          swapPlayersProperties(changePlayerData.id, id);
-                                          setChangePositionModal(false);
+                                            const changePlayerData = changeUserData.current;
+                                            swapPlayersProperties(changePlayerData.id, id);
+                                            setChangePositionModal(false);
                                         }}
                                     />
                                 </>

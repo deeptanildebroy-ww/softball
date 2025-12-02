@@ -18,9 +18,9 @@ import { generateUUID } from '../../../utils/uuid';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
-import { useSoftballRulesEngine } from '../../../hooks/useSoftballRulesEngine';
 import { ToastMessage } from '../../../adapter/alert/ToastMessage';
 import { StatusBar } from 'react-native';
+import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 
 // Player Interface
 interface Player {
