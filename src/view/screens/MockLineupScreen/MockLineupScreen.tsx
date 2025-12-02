@@ -151,8 +151,6 @@ export default function MockLineUpScreen() {
     );
 
 
-    console.log(restPlayer, "===============");
-
 
 
 
@@ -241,7 +239,8 @@ export default function MockLineUpScreen() {
 
                 <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                     <ModalHeader
-                        title={message}
+                        // title={message}
+                         title="Are you sure you want to proceed?"
                     // onClose={() => setConfirmationModal(false)}
                     />
 
