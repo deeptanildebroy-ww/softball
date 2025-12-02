@@ -990,7 +990,13 @@ const Home = () => {
             )}
           </WWView>
 
+<<<<<<< HEAD
           {/* <WWButton
+=======
+          <WWBlankSpace height={hp(1)} />
+{/*
+          <WWButton
+>>>>>>> origin/new_feat
             label="APPLY"
             type="filled"
             backgroundColor={"#FF8017"}
