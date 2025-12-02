@@ -20,6 +20,7 @@ import { Screens } from '../../../types'
 import ActionSheet from 'react-native-actions-sheet'
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
 
 const Home = () => {
   const colors = useColor()
@@ -64,7 +65,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute ,substituteBenchForDP} = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
@@ -170,7 +171,10 @@ const Home = () => {
       originalPosition={`Original: ${item.originalPosition}`}
       showNumber={true}
       number={item.battingOrder}
-      variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.type == "regular" && item.position == "BENCH" ? "grey" : "white"}
+      variant={item.type === "FLEX" ? "orange" :
+        item.position === "DP" ? "blue" :
+          item.position === "OP" ? "green" :
+            item.type === "regular" && item.position === "BENCH" ? "grey" : "white"}
       showKebabIcon={false}
       // onKebabPress={() => handleKebabPress(item.id)}
       showButton={false}
@@ -304,11 +308,16 @@ const Home = () => {
           <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 21, borderBottomRightRadius: 21 }}>
             <BlueInfoCard
               heading='Flex Bats for DP'
-              bulletPoints={[
-                `${getFlexPlayerName()}(Flex) will take ${getDpPlayerName()}’s batting spot #${getDPPlayerbattingOrder()}, ${getDpPlayerName()} leaves the game.`,
-                "Team drops to 9 (temporarily removing the flex)"
-              ]}
+              bulletPoints={
+                getFlexPlayerName() != "N/A"
+                  ? [
+                    `${getFlexPlayerName()}(Flex) will take ${getDpPlayerName()}’s batting spot #${getDPPlayerbattingOrder()}, ${getDpPlayerName()} leaves the game.`,
+                    "Team drops to 9 (temporarily removing the flex)"
+                  ]
+                  : ["Flex is already batting"]
+              }
             />
+
             <WWView style={{
               // flex: 1,
               flexDirection: "row",
@@ -337,7 +346,7 @@ const Home = () => {
                 flex: 1
               }}>
 
-                <WWButton
+                {getFlexPlayerName() != "N/A" && <WWButton
                   label='Confirm'
                   type='outline'
                   // backgroundColor="#F5523C"
@@ -352,7 +361,7 @@ const Home = () => {
                     setOpenSubstitution(false)
                     actionSheetRef?.current?.hide()
                   }}
-                />
+                />}
               </WWView>
             </WWView>
           </WWView>
@@ -418,6 +427,9 @@ const Home = () => {
                   showButton={true}
                   showNumber={false}
                   buttonText="Click for DP"
+                  onButtonPress={(id) => {
+                    substituteBenchForDP(id as string);
+                  }}
                 />
               }}
               keyExtractor={(_, index) => index.toString()}
