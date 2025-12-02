@@ -30,7 +30,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
   // Compose conditional styles (no inline)
   const cardStyles = [
     styles.logcard,
-    index === 0 && styles.highlightedCard
+    item.type === "success" && styles.highlightedCard
   ].filter(Boolean);
   const color = useColor();
 
@@ -52,7 +52,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
         {item.type != "success" ? <CardTriangleOrange /> : <CardTriangleGreen />}
       </WWView>
       <WWText style={styles.timeText}>
-       {new Date(item.timestamp).toLocaleTimeString(undefined, { hour12: false })}
+        {new Date(item.timestamp).toLocaleTimeString(undefined, { hour12: false })}
       </WWText>
     </WWView>
   );

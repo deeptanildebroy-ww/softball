@@ -180,7 +180,7 @@ export default function CreateGameLines() {
                     </WWText>
                     <WWBlankSpace height={hp(1)} />
                     <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
-                        Hold and drag your player’s name to move their spot in the batting order, or to the bench.
+                       Add your player’s name to place them in the batting order or move them to the bench.
                     </WWText>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
