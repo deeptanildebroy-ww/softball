@@ -412,7 +412,7 @@ export const useSoftballRulesEngine = () => {
     });
 
     // add success toast
-    toastSuccess(`${updates.name} updated.`);
+    toastSuccess(`${updates.name} has been updated.`)
 
   }, [gameState]);
 
