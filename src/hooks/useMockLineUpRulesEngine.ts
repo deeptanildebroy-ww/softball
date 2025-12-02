@@ -6,6 +6,7 @@ import { generateUUID } from '../utils/uuid';
 import { ToastMessage } from '../adapter/alert/ToastMessage';
 import { MOCK_INITIAL_STATE } from '../model/data/constants';
 import { useSoftballRulesEngine } from './useSoftballRulesEngine';
+import { useGameLogEngine } from './useGameLogEngine';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
@@ -73,6 +74,7 @@ const INITIAL_STATE: SoftballLineup = {
 
 export const useSoftballMockRulesEngine = () => {
   const { gameState, saveGame } = useSoftballRulesEngine()
+  const { saveGameLog } = useGameLogEngine()
 
   const [players, setPlayers] = useState<any>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
@@ -183,7 +185,12 @@ export const useSoftballMockRulesEngine = () => {
           activePlayerCount: formattedPlayers.filter(p => p.starter && !p.isBenched).length
         }
       });
-
+      saveGameLog({
+        id: generateUUID(),
+        log: "Mock Line Up updated.",
+        type: 'success',
+        timestamp: new Date().toISOString()
+      });
     } else {
       saveGame({
         ...gameState,
@@ -195,6 +202,12 @@ export const useSoftballMockRulesEngine = () => {
           activePlayerCount: formattedPlayers.filter(p => p.starter && !p.isBenched).length
         }
       });
+      saveGameLog({
+        id: generateUUID(),
+        log: "Mock Line Up created.",
+        type: 'success',
+        timestamp: new Date().toISOString()
+      });
     }
 
 
@@ -205,6 +218,86 @@ export const useSoftballMockRulesEngine = () => {
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
+/**
+ * Rule: Swap Players Properties
+ * - Swaps all properties of two players except id.
+ * - Keeps id of both players unchanged.
+ * - Saves the updated lineup.
+ *
+ * Example: Swapping playerA's position to playerB's position.
+ *
+ * Before:
+ *
+ * Lineup:
+ *
+ * 1. playerA (P)
+ * 2. playerB (C)
+ * 3. playerC (1B)
+ * 4. playerD (2B)
+ * 5. playerE (3B)
+ * 6. playerF (SS)
+ * 7. playerG (LF)
+ * 8. playerH (CF)
+ * 9. playerI (RF)
+ * 10. playerJ (BENCH)
+ *
+ * After:
+ *
+ * Lineup:
+ *
+ * 1. playerB (P)
+ * 2. playerA (C)
+ * 3. playerC (1B)
+ * 4. playerD (2B)
+ * 5. playerE (3B)
+ * 6. playerF (SS)
+ * 7. playerG (LF)
+ * 8. playerH (CF)
+ * 9. playerI (RF)
+ * 10. playerJ (BENCH)
+ * */
+  const swapPlayersProperties = useCallback((idA: string, idB: string) => {
+    // Find players
+    const playerA = getPlayer(idA, gameState.lineup);
+    const playerB = getPlayer(idB, gameState.lineup);
+
+    if (!playerA || !playerB) {
+      toastError("One or both players not found.");
+      return;
+    }
+
+    // Swap all properties except id and keep id unchanged
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) {
+        // Swap playerB's properties to playerA, but keep idA
+        const { id, ...propsB } = playerB;
+        return { ...propsB, id: idA };
+      }
+      if (p.id === idB) {
+        // Swap playerA's properties to playerB, but keep idB
+        const { id, ...propsA } = playerA;
+        return { ...propsA, id: idB };
+      }
+      return p;
+    });
+
+    // Save updated lineup with deep clone to avoid mutation detection issues
+    saveGame(JSON.parse(JSON.stringify({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+      }
+    })));
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${playerA?.player} and ${playerB?.player} swapped properties.`,
+      type: 'info',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, getPlayer, saveGame, toastError]);
   /**
    * Rule: Standard Substitution
    * - Incoming must be on BENCH.
@@ -217,21 +310,16 @@ export const useSoftballMockRulesEngine = () => {
 
     if (!incoming || !outgoing) return;
 
-    // 1. Validate Status
     if (!incoming.isBenched) {
       toastError(`${incoming.player} is not on the bench.`);
       return;
     }
 
-    // 2. Validate Eligibility (Dead Sub Rule)
-    // If a non-starter has used re-entries (meaning they played and left), they are done.
     if (!incoming.starter && incoming.reentriesUsed > 0) {
       toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
       return;
     }
 
-    // 3. Validate Starter Re-entry Limit
-    // Starters can usually re-enter once. (0 used = fresh, 1 used = re-entering, 2 = done)
     if (incoming.starter && incoming.reentriesUsed >= 2) {
       toastError(`${incoming.player} has already used their re-entry allowance.`);
       return;
@@ -270,7 +358,14 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-  }, [gameState]);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${incoming?.player} substituted in for ${outgoing?.player}.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID]);
 
   /**
    * Rule: Defensive Swap
@@ -279,7 +374,6 @@ export const useSoftballMockRulesEngine = () => {
   const swapPositions = useCallback((idA: string, idB: string) => {
     const pA = getPlayer(idA, gameState.lineup);
     const pB = getPlayer(idB, gameState.lineup);
-
 
     if (!pA?.fielding || !pB?.fielding) {
       toastError("Both players must be currently fielding to swap positions.");
@@ -303,7 +397,14 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-  }, [gameState]);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID]);
 
   /**
    * Rule: FLEX Bats for DP
@@ -326,14 +427,21 @@ export const useSoftballMockRulesEngine = () => {
       return p;
     });
 
-    saveGame({
+    saveGame(JSON.parse(JSON.stringify({
       ...gameState,
       lineup: updatedLineup,
       status: {
         ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
       }
-    });
+    })));
+
+    saveGameLog({
+      id: generateUUID(), // generate unique id
+      log: `${getPlayer(flexId, updatedLineup)?.player } now bats for ${ getPlayer(dpId, updatedLineup)?.player }(DP left the field).`,
+      type: "swap",
+      timestamp: new Date().toLocaleDateString()
+  });
   }, [gameState]);
 
   /**
@@ -360,15 +468,24 @@ export const useSoftballMockRulesEngine = () => {
       return p;
     });
 
-    saveGame({
+    const newState = {
       ...gameState,
       lineup: updatedLineup,
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
+    };
+
+    saveGame(newState);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
+      type: "swap",
+      timestamp: new Date().toISOString()
     });
-  }, [gameState]);
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID])
 
   /**
    * Rule: DP plays Defense for REGULAR (Creating an 'OP')
@@ -379,10 +496,6 @@ export const useSoftballMockRulesEngine = () => {
   const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
     const dp = getPlayer(dpId, gameState.lineup);
     const reg = getPlayer(regularId, gameState.lineup);
-
-    console.log('dp', dp);
-    console.log('reg', reg);
-
 
     if (dp?.position !== 'DP') {
       toastError("First player must be DP.");
@@ -411,13 +524,24 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-  }, [gameState]);
 
+    saveGameLog({
+      id: generateUUID(),
+      log: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, saveGame, getPlayer, saveGameLog, toastError, generateUUID]);
+
+
+  /**
+   * Rule: DP re-instates FLEX
+   * - FLEX is currently batting.
+   * - Incoming DP must be on bench.
+   * - Lineup drops to 9 players.
+   */
   const reinstateDp = useCallback((incomingDpId: string) => {
-
     const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
-
-
     const incoming = getPlayer(incomingDpId, gameState.lineup);
 
     if (!currentFlex) {
@@ -426,39 +550,35 @@ export const useSoftballMockRulesEngine = () => {
     }
     if (!incoming) return;
 
-    // Validation: Incoming must be on bench
     if (!incoming.isBenched) {
       toastError("The returning/new DP must be selected from the bench.");
       return;
     }
 
-    // Validation: Eligibility
     if (!incoming.starter && incoming.reentriesUsed > 0) {
       toastError("This substitute is ineligible to enter the game.");
       return;
     }
 
     const updatedLineup = gameState.lineup.map(p => {
-      // 1. Reset the FLEX (stops batting)
       if (p.id === currentFlex.id) {
         return {
           ...p,
           batting: false,
-          battingOrder : 10,
-          type: 'FLEX', // Goes back to normal FLEX
+          battingOrder: 10,
+          type: 'FLEX',
         };
       }
 
-      // 2. Activate the DP (starts batting)
       if (p.id === incomingDpId) {
         return {
           ...p,
           isBenched: false,
           batting: true,
-          fielding: false, // DP usually doesn't field
+          fielding: false,
           type: 'DP',
-          battingOrder: currentFlex.battingOrder, // Inherit the slot the Flex was holding
-          position: 'DP', // Set explicit position string
+          battingOrder: currentFlex.battingOrder,
+          position: 'DP',
         };
       }
 
@@ -473,7 +593,14 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-  }, [gameState]);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${incoming?.player} reinstated as DP, FLEX stopped batting.`,
+      type: 'success',
+      timestamp: new Date().toISOString()
+    });
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID]);
 
 
 
@@ -485,6 +612,7 @@ export const useSoftballMockRulesEngine = () => {
     updatePlayerName,
     addingMockDataToOriginalLinesup,
     checkLineupStatus,
+    swapPlayersProperties,
     substitute,
     swapPositions,
     flexBatsForDP,

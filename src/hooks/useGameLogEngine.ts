@@ -32,6 +32,7 @@ export const useGameLogEngine = () => {
 
     // --- HELPER: Save to State & MMKV ---
     const saveGameLog = (newState: GameLogState) => {
+        console.log('newState', newState);
         const logs = [...gameLogState, newState]
         setGameLogState(logs);
         StorageController.SET_DATA(PersistanceStorageKey.GAMELOG_STATE, logs);

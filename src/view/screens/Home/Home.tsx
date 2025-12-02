@@ -82,7 +82,7 @@ const Home = () => {
 
     setStarterPlayers(filterStarterPlayers);
     setBenchPlayer(filterBenchPlayers);
-  }, [gameState.lineup]);
+  }, [gameState]);
 
   const NonBenchedPlayers = useMemo(() => {
     return gameState.lineup.filter(p => !p.isBenched).sort((a,b) => a.battingOrder - b.battingOrder);
@@ -988,6 +988,8 @@ const Home = () => {
             )}
           </WWView>
 
+          <WWBlankSpace height={hp(1)} />
+{/*
           <WWButton
             label="APPLY"
             type="filled"
@@ -998,7 +1000,7 @@ const Home = () => {
             }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
             onPress={() => { actionSheetRef?.current?.hide() }}
             style={{ marginBottom: insets.bottom ? insets.bottom : 20 }}
-          />
+          /> */}
         </WWView>
       </WWActionSheet>
 
