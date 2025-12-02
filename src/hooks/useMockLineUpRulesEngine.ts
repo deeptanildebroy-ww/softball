@@ -218,44 +218,12 @@ export const useSoftballMockRulesEngine = () => {
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
-/**
- * Rule: Swap Players Properties
- * - Swaps all properties of two players except id.
- * - Keeps id of both players unchanged.
- * - Saves the updated lineup.
- *
- * Example: Swapping playerA's position to playerB's position.
- *
- * Before:
- *
- * Lineup:
- *
- * 1. playerA (P)
- * 2. playerB (C)
- * 3. playerC (1B)
- * 4. playerD (2B)
- * 5. playerE (3B)
- * 6. playerF (SS)
- * 7. playerG (LF)
- * 8. playerH (CF)
- * 9. playerI (RF)
- * 10. playerJ (BENCH)
- *
- * After:
- *
- * Lineup:
- *
- * 1. playerB (P)
- * 2. playerA (C)
- * 3. playerC (1B)
- * 4. playerD (2B)
- * 5. playerE (3B)
- * 6. playerF (SS)
- * 7. playerG (LF)
- * 8. playerH (CF)
- * 9. playerI (RF)
- * 10. playerJ (BENCH)
- * */
+  /**
+   * Rule: Swap Players Properties
+   * - Swaps all properties of two players except id.
+   * - Keeps id of both players unchanged.
+   * - Saves the updated lineup.
+   * */
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
     // Find players
     const playerA = getPlayer(idA, gameState.lineup);
@@ -281,6 +249,19 @@ export const useSoftballMockRulesEngine = () => {
       return p;
     });
 
+
+    const data = {
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+      }
+    }
+
+    console.log('>>', data);
+
+
     // Save updated lineup with deep clone to avoid mutation detection issues
     saveGame(JSON.parse(JSON.stringify({
       ...gameState,
@@ -298,6 +279,7 @@ export const useSoftballMockRulesEngine = () => {
       timestamp: new Date().toISOString()
     });
   }, [gameState, getPlayer, saveGame, toastError]);
+
   /**
    * Rule: Standard Substitution
    * - Incoming must be on BENCH.
@@ -438,10 +420,10 @@ export const useSoftballMockRulesEngine = () => {
 
     saveGameLog({
       id: generateUUID(), // generate unique id
-      log: `${getPlayer(flexId, updatedLineup)?.player } now bats for ${ getPlayer(dpId, updatedLineup)?.player }(DP left the field).`,
+      log: `${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`,
       type: "swap",
-      timestamp: new Date().toLocaleDateString()
-  });
+      timestamp: new Date().toISOString()
+    });
   }, [gameState]);
 
   /**
