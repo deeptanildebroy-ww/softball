@@ -259,6 +259,32 @@ export const useSoftballRulesEngine = () => {
   const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
     const lineup = gameState.lineup;
 
+    // checking if player is already existed or not  except bench
+    if (newPlayer.position != "BENCH") {
+      const player = lineup.map(ele => {
+        if (ele.position == newPlayer.position) {
+          return toastError("Player already exists");
+        };
+
+        if (ele.type == newPlayer.position) {
+          return toastError("Player already exists");
+        }
+      })
+    }
+
+
+    const getNextBattingOrder = () => {
+      const starterOrders = lineup
+        .filter(p => p.type !== "BENCH")
+        .map(p => p.battingOrder)
+        .sort((a, b) => a - b);
+
+      for (let i = 1; i <= starterOrders.length; i++) {
+        if (!starterOrders.includes(i)) return i; // fill missing number first
+      }
+      return starterOrders.length + 1; // otherwise next number
+    };
+
     // Count starters excluding BENCH
     const startersCount = lineup.filter(p => p.type !== "BENCH").length;
 
@@ -285,7 +311,7 @@ export const useSoftballRulesEngine = () => {
         isBenched: false,
         batting: true,
         fielding: true,
-        battingOrder: startersCount + 1,
+        battingOrder: getNextBattingOrder(),
         position: remainingPos,
         originalPosition: remainingPos,
         type: "FLEX",
@@ -301,7 +327,7 @@ export const useSoftballRulesEngine = () => {
         isBenched: false,
         batting: true,
         fielding: false, // DP does not field
-        battingOrder: startersCount + 1,
+        battingOrder: getNextBattingOrder(),
         position: "DP",           // <-- set position
         originalPosition: "DP",   // <-- set originalPosition
         type: "DP",
@@ -317,7 +343,7 @@ export const useSoftballRulesEngine = () => {
         isBenched: newPlayer.position === "BENCH",
         batting: true,
         fielding: newPlayer.position !== "BENCH",
-        battingOrder: startersCount + 1,
+        battingOrder: getNextBattingOrder(),
         position: newPlayer.position,
         originalPosition: newPlayer.position,
         type: newPlayer.position === "BENCH" ? "BENCH" : "regular",

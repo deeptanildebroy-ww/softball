@@ -57,6 +57,7 @@ export const useGameLogEngine = () => {
 
     return {
         saveGameLog,
-        resetGameLog
+        resetGameLog,
+        gameLogState
     };
 };

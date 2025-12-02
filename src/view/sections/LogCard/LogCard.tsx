@@ -3,26 +3,27 @@ import React from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { FontFamily } from "../../../assets/fonts";
 import { FontSize } from "../../../constants";
-import { tick, exclaimation, box_tick, goal } from '../../../assets/images';
+import { success, info, target, swap } from '../../../assets/images';
 import { WWText, WWView } from '../../components';
 import { BluecardsvgIcon, CardTriangleOrange } from '../../../assets/iconsComponents';
 import CardTriangleGreen from '../../../assets/iconsComponents/CardTriangleGreen';
 import { hp } from '../../../controller';
 import { ColorName, useColor } from '../../../model';
 
-type LogType = 'tick' | 'exclaimation' | 'box_tick' | 'goal';
+type LogType = "target" | "info" | "swap" | "success"
 
 export interface GameLogItem {
+  id: string,
   type: LogType;
-  des: string;
+  log: string;
   time: string;
 }
 
 const iconMap = {
-  tick,
-  exclaimation,
-  box_tick,
-  goal,
+  success,
+  info,
+  swap,
+  target,
 };
 
 const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }) => {
@@ -31,7 +32,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
     styles.logcard,
     index === 0 && styles.highlightedCard
   ].filter(Boolean);
-    const color = useColor();
+  const color = useColor();
 
   return (
     <WWView style={cardStyles}>
@@ -43,12 +44,12 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
       </WWView>
       <WWView style={styles.textContainer}>
         <WWText style={styles.descriptionText} color={color?.[ColorName.grey4]}>
-          {item.des}
+          {item.log}
         </WWText>
       </WWView>
 
       <WWView style={styles.svgContainer}>
-        {item.type != "tick" ? <CardTriangleOrange /> : <CardTriangleGreen />}
+        {item.type != "success" ? <CardTriangleOrange /> : <CardTriangleGreen />}
       </WWView>
       <WWText style={styles.timeText}>
         {item.time}

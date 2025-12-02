@@ -149,8 +149,8 @@ export const MOCK_INITIAL_STATE: any = [
     batting: false,
     fielding: false,
     battingOrder: 11,
-    position: 'Bench',
-    originalPosition: 'Bench',
+    position: 'BENCH',
+    originalPosition: 'BENCH',
     type: 'BENCH',
     originalType: 'regular',
     reentriesUsed: 0
@@ -163,8 +163,8 @@ export const MOCK_INITIAL_STATE: any = [
     batting: false,
     fielding: false,
     battingOrder: 12,
-    position: 'Bench',
-    originalPosition: 'Bench',
+    position: 'BENCH',
+    originalPosition: 'BENCH',
     type: 'BENCH',
     originalType: 'regular',
     reentriesUsed: 0
@@ -177,8 +177,8 @@ export const MOCK_INITIAL_STATE: any = [
     batting: false,
     fielding: false,
     battingOrder: 13,
-    position: 'Bench',
-    originalPosition: 'Bench',
+    position: 'BENCH',
+    originalPosition: 'BENCH',
     type: 'BENCH',
     originalType: 'regular',
     reentriesUsed: 0
@@ -191,8 +191,8 @@ export const MOCK_INITIAL_STATE: any = [
     batting: false,
     fielding: false,
     battingOrder: 14,
-    position: 'Bench',
-    originalPosition: 'Bench',
+    position: 'BENCH',
+    originalPosition: 'BENCH',
     type: 'BENCH',
     originalType: 'regular',
     reentriesUsed: 0

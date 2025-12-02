@@ -19,6 +19,7 @@ import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionShe
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
 import { useSoftballMockRulesEngine } from '../../../hooks/useMockLineUpRulesEngine'
+import ActionSheet from 'react-native-actions-sheet'
 
 const Home = () => {
   const colors = useColor()
@@ -847,17 +848,19 @@ const Home = () => {
 
 
 
-      <WWActionSheet ref={actionSheetRef}>
+      <ActionSheet ref={actionSheetRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22}}>
         <ModalHeader
           title="Substitutions & line-up changes"
           onClose={() => actionSheetRef?.current?.hide()}
+     
         />
 
         <WWView safeArea={{ bottom: true }} style={{
           padding: 10,
           backgroundColor: "white",
           justifyContent: 'space-between',
-          gap: 20
+          gap: 20,
+          paddingBottom:wp(10)
         }}>
           <WWView style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <WWView style={{ gap: 12 }}>
@@ -930,7 +933,7 @@ const Home = () => {
             )}
           </WWView>
 
-          <WWButton
+          {/* <WWButton
             label="APPLY"
             type="filled"
             backgroundColor={"#FF8017"}
@@ -940,9 +943,9 @@ const Home = () => {
             }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
             onPress={() => { actionSheetRef?.current?.hide() }}
             style={{ marginBottom: insets.bottom ? insets.bottom : 20 }}
-          />
+          /> */}
         </WWView>
-      </WWActionSheet>
+      </ActionSheet>
 
     </PageBackground>
 
