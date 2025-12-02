@@ -94,14 +94,14 @@ export const useSoftballRulesEngine = () => {
           console.error("Failed to parse saved game", e);
         }
       }
-    }, [])
+    },[])
   );
 
   // --- HELPER: Save to State & MMKV ---
   const saveGame = (newState: SoftballLineup) => {
-    setGameState(newState);
+    const clonedState = JSON.parse(JSON.stringify(newState));
+    setGameState(clonedState);
     StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, newState);
-
   };
 
   // --- HELPER: Toast/Alert ---
@@ -734,6 +734,7 @@ export const useSoftballRulesEngine = () => {
    */
   const dpPlaysDefenseForRegular = useCallback((dpId: string, regularId: string) => {
     const dp = getPlayer(dpId, gameState.lineup);
+
     const reg = getPlayer(regularId, gameState.lineup);
 
     if (dp?.type !== 'DP') {
