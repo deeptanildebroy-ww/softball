@@ -163,8 +163,6 @@ export const useSoftballMockRulesEngine = () => {
       fielding: index < 10,
       batting: true,
       battingOrder: index + 1,
-      type: index === 9 ? "FLEX" : index < 9 ? "regular" : "BENCH",
-      originalType: "regular",
     }));
 
     const updatedFieldPositions = { ...gameState.fieldPositions };

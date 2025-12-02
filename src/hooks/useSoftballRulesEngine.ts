@@ -171,6 +171,7 @@ export const useSoftballRulesEngine = () => {
         return dropdown;
       }
 
+
       if (dpSelected && !flexSelected) {
         // DP already selected → FLEX (NOT remaining field), BENCH still remains
         dropdown.push({ label: "FLEX", value: "FLEX" });
@@ -187,7 +188,27 @@ export const useSoftballRulesEngine = () => {
         dropdown.push({ label: "BENCH", value: "BENCH" });
         return dropdown;
       }
+
+      if (!dpSelected && flexSelected) {
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
     }
+
+    // ============================================================
+    // CASE 2: Exactly 9 defenders without dp but flex selected
+    // ============================================================
+    if (defensiveCount === 9 && flexSelected && !dpSelected) {
+      if (!dpSelected && flexSelected) {
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+
+
 
     // ============================================================
     // CASE 3: 9 defenders and DP selected and FLEX not selected

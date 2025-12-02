@@ -83,6 +83,11 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
+
+
+    console.log("+++++++++++",gameState.lineup);
+    
+
     const renderStartPlayerCard = (item: any) => <>
         {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
         <GradientCard
