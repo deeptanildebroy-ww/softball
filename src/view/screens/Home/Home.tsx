@@ -64,7 +64,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP ,reinstateDp , swapPositions, dpPlaysDefenseForRegular , substitute } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute } = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
@@ -85,7 +85,7 @@ const Home = () => {
   }, [gameState]);
 
   const NonBenchedPlayers = useMemo(() => {
-    return gameState.lineup.filter(p => !p.isBenched).sort((a,b) => a.battingOrder - b.battingOrder);
+    return gameState.lineup.filter(p => !p.isBenched).sort((a, b) => a.battingOrder - b.battingOrder);
   }, [gameState.lineup]);
 
   const BenchedPlayers = useMemo(() => {
@@ -120,12 +120,12 @@ const Home = () => {
   const getBenchedPlayerList = useCallback(() => {
     return gameState.lineup.filter(p => p.type === 'BENCH')
   },
-  [gameState]);
+    [gameState]);
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
   },
-  [gameState]);
+    [gameState]);
 
   console.log('getAllPlayerList', getAllPlayerList());
 
@@ -148,7 +148,7 @@ const Home = () => {
   }, [gameState]);
 
   const getDPPlayerbattingOrder = useCallback(() => {
-    return gameState.lineup.find(p =>p.originalPosition === 'DP')?.battingOrder ?? 'N/A';
+    return gameState.lineup.find(p => p.originalPosition === 'DP')?.battingOrder ?? 'N/A';
   }, [gameState]);
 
   const getFlexPlayerId = useCallback(() => {
@@ -548,7 +548,7 @@ const Home = () => {
                     // buttonColor="#FF8017"
                     buttonVariant='orange'
                     showNumber={true}
-                    />
+                  />
                 </>
               }
               keyExtractor={(_, index) => index.toString()}
@@ -905,11 +905,11 @@ const Home = () => {
 
 
 
-      <ActionSheet ref={actionSheetRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22}}>
+      <ActionSheet ref={actionSheetRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22 }}>
         <ModalHeader
           title="Substitutions & line-up changes"
           onClose={() => actionSheetRef?.current?.hide()}
-     
+
         />
 
         <WWView safeArea={{ bottom: true }} style={{
@@ -917,7 +917,7 @@ const Home = () => {
           backgroundColor: "white",
           justifyContent: 'space-between',
           gap: 20,
-          paddingBottom:wp(10)
+          paddingBottom: wp(10)
         }}>
           <WWView style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <WWView style={{ gap: 12 }}>
@@ -990,13 +990,7 @@ const Home = () => {
             )}
           </WWView>
 
-<<<<<<< HEAD
           {/* <WWButton
-=======
-          <WWBlankSpace height={hp(1)} />
-{/*
-          <WWButton
->>>>>>> origin/new_feat
             label="APPLY"
             type="filled"
             backgroundColor={"#FF8017"}
