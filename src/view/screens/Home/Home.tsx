@@ -1,7 +1,7 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller'
-import { WWBlankSpace, WWButton, WWFlatList, WWModal, WWText, WWView } from '../../components'
+import { WWBlankSpace, WWButton, WWModal, WWText, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground, ToolTipButton } from '../../sections'
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler'
 import WWEditButton from '../../components/ui/WWEditButton'

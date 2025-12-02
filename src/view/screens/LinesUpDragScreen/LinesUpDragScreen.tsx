@@ -127,7 +127,6 @@ export default function LinesUpDragScreen() {
                             setEditUserData(filterData[0]);
                         }}
                         OnClickUponChangeButton={(id) => {
-                            setToPositionId(id);
                             setChangePositionModal(true);
                             changeUserData.current = item;
                         }}

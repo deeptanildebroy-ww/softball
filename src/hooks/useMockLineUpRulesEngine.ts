@@ -106,6 +106,9 @@ export const useSoftballMockRulesEngine = () => {
     ToastMessage.TOAST_LONG_BOTTOM(message);
   };
 
+  const toastSuccess = (message: string) => {
+    ToastMessage.TOAST_LONG_BOTTOM(message);
+  };
   // useEffect(() => {
   //   setPlayers(gameState.lineup);
   // }, [gameState.lineup]);
@@ -219,13 +222,12 @@ export const useSoftballMockRulesEngine = () => {
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
   /**
-   * Rule: Swap Players Properties
-   * - Swaps all properties of two players except id.
-   * - Keeps id of both players unchanged.
+   * Rule: Swap Player Names Only
+   * - Swaps only the 'player' (name) property of two players.
+   * - Keeps all other properties unchanged.
    * - Saves the updated lineup.
-   * */
+   */
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
-    // Find players
     const playerA = getPlayer(idA, gameState.lineup);
     const playerB = getPlayer(idB, gameState.lineup);
 
@@ -234,51 +236,37 @@ export const useSoftballMockRulesEngine = () => {
       return;
     }
 
-    // Swap all properties except id and keep id unchanged
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === idA) {
-        // Swap playerB's properties to playerA, but keep idA
-        const { id, ...propsB } = playerB;
-        return { ...propsB, id: idA };
+        return { ...p, player: playerB.player };
       }
       if (p.id === idB) {
-        // Swap playerA's properties to playerB, but keep idB
-        const { id, ...propsA } = playerA;
-        return { ...propsA, id: idB };
+        return { ...p, player: playerA.player };
       }
       return p;
     });
 
+    toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
 
-    const data = {
+    const newState = {
       ...gameState,
       lineup: updatedLineup,
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
       }
-    }
+    };
 
-    console.log('>>', data);
-
-
-    // Save updated lineup with deep clone to avoid mutation detection issues
-    saveGame(JSON.parse(JSON.stringify({
-      ...gameState,
-      lineup: updatedLineup,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
-      }
-    })));
+    saveGame(JSON.parse(JSON.stringify(newState)));
 
     saveGameLog({
       id: generateUUID(),
-      log: `${playerA?.player} and ${playerB?.player} swapped properties.`,
+      log: `${playerA.player} and ${playerB.player} swapped names.`,
       type: 'info',
       timestamp: new Date().toISOString()
     });
-  }, [gameState, getPlayer, saveGame, toastError]);
+  }, [gameState, getPlayer, saveGame, toastError, toastSuccess, saveGameLog, generateUUID]);
+
 
   /**
    * Rule: Standard Substitution
@@ -341,13 +329,17 @@ export const useSoftballMockRulesEngine = () => {
       }
     });
 
+    // Add success toast
+    toastSuccess(`${incoming?.player} substituted in for ${outgoing?.player}.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${incoming?.player} substituted in for ${outgoing?.player}.`,
       type: 'swap',
       timestamp: new Date().toISOString()
     });
-  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID]);
+
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, toastSuccess, generateUUID]);
 
   /**
    * Rule: Defensive Swap
@@ -380,13 +372,16 @@ export const useSoftballMockRulesEngine = () => {
       }
     });
 
+    // Add success toast
+    toastSuccess(`${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`);
+
     saveGameLog({
       id: generateUUID(),
       log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
       type: 'swap',
       timestamp: new Date().toISOString()
     });
-  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, generateUUID]);
+  }, [gameState, getPlayer, saveGame, saveGameLog, toastError, toastSuccess, generateUUID]);
 
   /**
    * Rule: FLEX Bats for DP
@@ -417,6 +412,9 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
       }
     })));
+
+    // Add success toast
+    toastSuccess(`${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`);
 
     saveGameLog({
       id: generateUUID(), // generate unique id
@@ -450,16 +448,19 @@ export const useSoftballMockRulesEngine = () => {
       return p;
     });
 
-    const newState = {
+
+    saveGame({
       ...gameState,
       lineup: updatedLineup,
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
-    };
+    });
 
-    saveGame(newState);
+    // Add success toast
+    toastSuccess(`${dp.player} now fields at ${flex.position} as FLEX leaves the field.`);
+
 
     saveGameLog({
       id: generateUUID(),
@@ -506,6 +507,9 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
+
+    // Add success toast
+    toastSuccess(`${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`);
 
     saveGameLog({
       id: generateUUID(),
@@ -575,6 +579,9 @@ export const useSoftballMockRulesEngine = () => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
+
+    // Add success toast
+    toastSuccess(`${incoming?.player} reinstated as DP, FLEX stopped batting.`);
 
     saveGameLog({
       id: generateUUID(),
