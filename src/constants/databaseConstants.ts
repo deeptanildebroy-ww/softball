@@ -1,7 +1,14 @@
-export const TABLES = Object.freeze({
-    FIELDING_POSITION: "fielding_position",
-    ORIGINAL_POSITION: "original_position",
-    PLAYERS: "player",
-    LINE_UP: "line_up",
-    GAME_LOG: "game_log"
-});
+export const ALL_POSITION = {
+    ['1B']: "Batting & Fielding",
+    ['2B']: "Batting & Fielding",
+    ['3B']: "Batting & Fielding",
+    C: "Batting & Fielding",
+    CF: "Batting & Fielding",
+    LF: "Batting & Fielding",
+    RF: "Batting & Fielding",
+    SS: "Batting & Fielding",
+    DP: "Batting only",
+    P: "Batting & Fielding",
+    FLEX: "Fields Only (No Batting)",
+    BENCH: "Available"
+}

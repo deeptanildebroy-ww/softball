@@ -855,6 +855,7 @@ interface GradientCardProps {
     notAllowedDelete?: boolean;
     isTwoButtonEnabled?: boolean
     OnClickUponChangeButton?: (id?: string | number) => void;
+    playerRole?: string
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -910,7 +911,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     isActive = false,
     notAllowedDelete = false,
     isTwoButtonEnabled = false,
-    OnClickUponChangeButton
+    OnClickUponChangeButton,
+    playerRole
 
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -1115,6 +1117,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                     </Pressable>
                                 </WWView>
                             </>}
+                            {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : styles.NormalBackground}><Text style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}
                         </View>
                     </View>
                 </LinearGradient>
@@ -1261,6 +1264,38 @@ const styles = StyleSheet.create({
         fontSize: FontSize.Size.small_1x,
         fontFamily: FontFamily.INTER.BOLD,
     } as TextStyle,
+
+    FlexBackground: {
+        backgroundColor: '#FFFFFF',
+        padding: 7,
+        borderRadius: 11
+    },
+    DpBackground: {
+        backgroundColor: '#FFFFFF',
+        padding: 7,
+        borderRadius: 11
+    },
+    NormalBackground: {
+        backgroundColor: "#3544A7",
+        padding: 7,
+        borderRadius: 11
+    },
+    FlexRoleText: {
+        fontSize: FontSize.Size.small_2x,
+        color: "#3544A7",
+        textAlign: "center",
+    },
+    NormalRoleText: {
+        fontSize: FontSize.Size.small_2x,
+        color: "#FFFFFF",
+        textAlign: "center",
+    },
+    DpRoleText: {
+        fontSize: FontSize.Size.small_2x,
+        color: "#3544A7",
+        textAlign: "center",
+    }
+
 });
 
 export default GradientCard;

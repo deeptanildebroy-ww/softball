@@ -33,9 +33,10 @@ export default function MockLineUpScreen() {
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
     const [changePositionModal, setChangePositionModal] = useState(false);
     const changeUserData = useRef<any>(null);
-    const OtherUserData = useRef<any>(null);
     const [restPlayer, setRestPlayer] = useState<any>([]);
     const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
+    const firstBenchIndex = restPlayer?.findIndex(p => p?.position?.toLowerCase() === "bench");
+
 
     useEffect(() => {
         // Filter out bench players
@@ -64,8 +65,6 @@ export default function MockLineUpScreen() {
     useEffect(() => {
         let rplayer;
         let bPlayer;
-
-
         if (changeUserData.current?.position.toLowerCase() != 'bench') {
             rplayer = players.filter(ele => ele.id != changeUserData.current?.id);
         } else {
@@ -319,34 +318,13 @@ export default function MockLineUpScreen() {
                             heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
                         />
                         <WWView style={{ height: "82%" }}>
-
                             <ScrollView showsVerticalScrollIndicator={false}>
-                                {restPlayer?.map((item, index) => (
-                                    <GradientCard
-                                        key={index.toString()}
-                                        id={item.id}
-                                        title={item.player}
-                                        playingPosition={`Playing: ${item.position}`}
-                                        originalPosition={`Original: ${item.originalPosition}`}
-                                        showNumber={true}
-                                        number={item.player?.charAt(0).toUpperCase()}
-                                        variant={"grey"}
-                                        showKebabIcon={false}
-                                        showButton={true}
-                                        buttonText="Click"
-                                        buttonVariant="orange"
-                                        onButtonPress={(id) => {
-                                            setChangePositionModal(false);
-                                            const changePlayerData = changeUserData.current;
-                                            swapPlayersPropertiesMock(changePlayerData.id, id);
-                                        }}
-                                    />
-                                ))}
-
-                                <WWView>
-                                    {restBenchPlayer?.map((item, index) => (
+                                {restPlayer?.map((item, index) => {
+                                    const showBenchHeading = index === firstBenchIndex;
+                                    return <React.Fragment key={index}>
+                                        {showBenchHeading && <LineHeading title="Available Bench" />}
+                                        {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
                                         <GradientCard
-                                            key={index.toString()}
                                             id={item.id}
                                             title={item.player}
                                             playingPosition={`Playing: ${item.position}`}
@@ -364,11 +342,34 @@ export default function MockLineUpScreen() {
                                                 swapPlayersPropertiesMock(changePlayerData.id, id);
                                             }}
                                         />
-                                    ))}
-                                </WWView>
+                                    </React.Fragment>
+                                })}
+
+                                {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
+                                    {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
+                                    <GradientCard
+                                        id={item.id}
+                                        title={item.player}
+                                        playingPosition={`Playing: ${item.position}`}
+                                        originalPosition={`Original: ${item.originalPosition}`}
+                                        showNumber={true}
+                                        number={item.player?.charAt(0).toUpperCase()}
+                                        variant={"grey"}
+                                        showKebabIcon={false}
+                                        showButton={true}
+                                        buttonText="Click"
+                                        buttonVariant="orange"
+                                        onButtonPress={(id) => {
+                                            setChangePositionModal(false);
+                                            const changePlayerData = changeUserData.current;
+                                            swapPlayersPropertiesMock(changePlayerData.id, id);
+                                        }}
+                                    /></React.Fragment>
+
+                                )}
+
+
                             </ScrollView>
-
-
                         </WWView>
                     </WWView>
                 </WWModal>

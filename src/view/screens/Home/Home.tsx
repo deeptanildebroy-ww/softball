@@ -22,6 +22,7 @@ import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
 import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
+import playerRole from '../../../utils/playerRole'
 
 const Home = () => {
   const colors = useColor()
@@ -203,6 +204,7 @@ const Home = () => {
       }}
       onEdit={(id) => {
       }}
+      playerRole={playerRole({ type: item.type, position: item.position })}
     />
   </>
 
@@ -224,6 +226,7 @@ const Home = () => {
     }}
     onEdit={(id) => {
     }}
+    playerRole={playerRole({ type: item.type, position: item.position })}
   /></>
 
 
