@@ -306,37 +306,95 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const pA = getPlayer(idA, gameState.lineup);
     const pB = getPlayer(idB, gameState.lineup);
 
-    if (!pA?.fielding || !pB?.fielding) {
-      showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
+    if (!pA || !pB) {
+       showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
       return;
     }
 
-    const posA = pA.position;
-    const posB = pB.position;
+    // NORMAL SUBSTITUTION: Both players fielding
+    if (pA.fielding && pB.fielding) {
+      const posA = pA.position;
+      const posB = pB.position;
 
-    const updatedLineup = gameState.lineup.map(p => {
-      if (p.id === idA) return { ...p, position: posB };
-      if (p.id === idB) return { ...p, position: posA };
-      return p;
-    });
+      const updatedLineup = gameState.lineup.map(p => {
+        if (p.id === idA) return { ...p, position: posB };
+        if (p.id === idB) return { ...p, position: posA };
+        return p;
+      });
 
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
-      }
-    });
+      const actionDescription = `${pA.player} and ${pB.player} swapped positions: ${posA} ↔ ${posB}.`;
 
-    showToast({ type: "success", title: "Position changed", message: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.` })
-    saveGameLog({
-      id: generateUUID(),
-      log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
-      type: 'swap',
-      timestamp: new Date().toISOString()
-    });
-  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup,
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+        }
+      });
+
+      showToast({
+        type: "success",
+        title: "Positions Swapped",
+        message: actionDescription
+      });
+
+      saveGameLog({
+        id: generateUUID(),
+        log: actionDescription,
+        type: 'swap',
+        timestamp: new Date().toISOString()
+      });
+      return;
+    }
+
+    // OP SUBSTITUTION: One player is fielding, other is OP
+    if ((pA.fielding && pB.position === 'OP') || (pB.fielding && pA.position === 'OP')) {
+      const fieldPlayer = pA.fielding ? pA : pB;
+      const opPlayer = pB.position === 'OP' ? pB : pA;
+      const fieldPosition = fieldPlayer.position;
+
+      const updatedLineup = gameState.lineup.map(p => {
+        if (p.id === fieldPlayer.id) {
+          // Field player becomes OP
+          return { ...p, position: 'OP', fielding: false, type: 'OP' as PlayerType };
+        }
+        if (p.id === opPlayer.id) {
+          // OP player becomes fielder
+          return { ...p, position: fieldPosition, fielding: true };
+        }
+        return p;
+      });
+
+      const actionDescription = `${fieldPlayer.player} sent to OP, ${opPlayer.player} now fields at ${fieldPosition}.`;
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup,
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+        }
+      });
+
+      showToast({
+        type: "success",
+        title: "OP Swap",
+        message: actionDescription
+      });
+
+      saveGameLog({
+        id: generateUUID(),
+        log: actionDescription,
+        type: 'swap',
+        timestamp: new Date().toISOString()
+      });
+      return;
+    }
+
+    // Invalid case: Neither player is fielding or valid OP swap
+    toastError("Valid swaps: field ↔ field or field ↔ OP only.");
+  }, [gameState, saveGame, saveGameLog, getPlayer, toastError]);
 
   const flexBatsForDP = useCallback((flexId: string, dpId: string) => {
     const dp = getPlayer(dpId, gameState.lineup);

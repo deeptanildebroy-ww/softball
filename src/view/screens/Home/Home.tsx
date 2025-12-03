@@ -21,6 +21,7 @@ import ActionSheet from 'react-native-actions-sheet'
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
+import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
 
 const Home = () => {
   const colors = useColor()
@@ -91,7 +92,7 @@ const Home = () => {
   }, [gameState.lineup]);
 
   const BenchedPlayers = useMemo(() => {
-    return gameState.lineup.filter(p => p.isBenched);
+    return gameState.lineup.filter(p => p.isBenched && p.reentriesUsed <= 1);
   }, [gameState.lineup]);
 
   const getSelectedPlayer = useCallback(() => {
@@ -114,9 +115,10 @@ const Home = () => {
 
   const getRestUnselectedPlayers = useCallback(() => {
     const playingPlayers = getPlayingPlayerList();
-    return playingPlayers.filter(p => p.position !== fromPositionId);
+    return playingPlayers.filter(p => p.id !== fromPositionId);
   },
     [gameState.lineup, fromPositionId]);
+
 
 
   const getBenchedPlayerList = useCallback(() => {
@@ -150,7 +152,7 @@ const Home = () => {
 
 
   const getPlayingPlayerList = useCallback(() => {
-    return gameState.lineup.filter(p => p.fielding).sort((a, b) => {
+    return gameState.lineup.filter(p => p.fielding || p.position === 'OP').sort((a, b) => {
       return a.battingOrder - b.battingOrder;
     });
   },
@@ -446,6 +448,10 @@ const Home = () => {
                   buttonText="Click for DP"
                   onButtonPress={(id) => {
                     substituteBenchForDP(id as string);
+                    setReinstateFlexModal(false);
+                    setTimeout(() => {
+                      actionSheetRef?.current?.hide()
+                    }, 300);
                   }}
                 />
               }}
@@ -486,7 +492,7 @@ const Home = () => {
               contentContainerStyle={{
                 paddingBottom: 50
               }}
-              data={getPlayingPlayerList()}
+              data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
               renderItem={({ item, index }) =>
                 <>
                   <GradientCard
@@ -662,7 +668,7 @@ const Home = () => {
                 />
               }
               showsVerticalScrollIndicator={false}
-              data={getPlayingPlayerList()}
+              data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
               contentContainerStyle={{
                 paddingBottom: 100
               }}
