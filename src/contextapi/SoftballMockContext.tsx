@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
 import { StorageController } from '../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
@@ -14,6 +14,8 @@ import { useSoftballRulesEngine } from './SoftballContext'; // The context we cr
 // Re-exporting types if needed, or import them from SoftballContext
 import { Player, SoftballLineup } from './SoftballContext';
 import { useGameLogEngine } from './GameLogContext';
+import Toast from 'react-native-toast-message';
+import { showToast } from '../utils/showToast';
 
 interface SoftballMockContextType {
   players: any[]; // Or Player[] if the mock data matches exactly
@@ -47,6 +49,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   const { gameState, saveGame } = useSoftballRulesEngine();
   // We use the Log engine for recording history
   const { saveGameLog } = useGameLogEngine();
+  const sheetRef = useRef<any>(null);
 
   // --- LOCAL MOCK STATE ---
   const [players, setPlayers] = useState<any>(() => {
@@ -134,13 +137,13 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     // Common save object logic
     const newGameState = {
-        ...gameState,
-        lineup: formattedPlayers,
-        fieldPositions: updatedFieldPositions,
-        status: {
-          ...gameState.status,
-          activePlayerCount: formattedPlayers.filter((p:any) => p.starter && !p.isBenched).length
-        }
+      ...gameState,
+      lineup: formattedPlayers,
+      fieldPositions: updatedFieldPositions,
+      status: {
+        ...gameState.status,
+        activePlayerCount: formattedPlayers.filter((p: any) => p.starter && !p.isBenched).length
+      }
     };
 
     if (isLinesupAlreadyCreated) {
@@ -181,8 +184,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
 
     saveMockGame(updatedPlayers);
-
-    toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
+    showToast({ type: "success", title: "Position changed", message: `${playerA.player} and ${playerB.player} changed position.` })
 
   }, [players, saveMockGame, toastError, toastSuccess, saveGameLog, generateUUID]);
 
@@ -219,7 +221,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     };
 
     saveGame(JSON.parse(JSON.stringify(newState)));
-    toastSuccess(`${playerA.player} and ${playerB.player} swapped names.`);
+    showToast({ type: "success", title: "Position changed", message: `${playerA.player} and ${playerB.player} changed position.` })
 
     saveGameLog({
       id: generateUUID(),
@@ -281,8 +283,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-
-    toastSuccess(`${incoming?.player} substituted in for ${outgoing?.player}.`);
+    showToast({ type: "success", title: "Player Substituted", message: `${incoming?.player} substituted in for ${outgoing?.player}.` })
     saveGameLog({
       id: generateUUID(),
       log: `${incoming?.player} substituted in for ${outgoing?.player}.`,
@@ -318,7 +319,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`);
+    showToast({ type: "success", title: "Position changed", message: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.` })
     saveGameLog({
       id: generateUUID(),
       log: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`,
@@ -352,8 +353,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const flexName = getPlayer(flexId, updatedLineup)?.player;
     const dpName = getPlayer(dpId, updatedLineup)?.player;
-
-    toastSuccess(`${flexName} now bats for ${dpName}(DP left the field).`);
+    showToast({ type: "info", title: "DP/FLEX Update", message: `${flexName} now bats for ${dpName}(DP left the field).` })
     saveGameLog({
       id: generateUUID(),
       log: `${flexName} now bats for ${dpName}(DP left the field).`,
@@ -390,7 +390,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${dp.player} now fields at ${flex.position} as FLEX leaves the field.`);
+    showToast({ type: "info", title: "DP/FLEX Update", message: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.` })
     saveGameLog({
       id: generateUUID(),
       log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
@@ -431,7 +431,9 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`);
+    showToast({ type: "info", title: "DP Takes Field", message: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.` })
+
+
     saveGameLog({
       id: generateUUID(),
       log: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`,
@@ -485,7 +487,8 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${incoming?.player} reinstated as DP, FLEX stopped batting.`);
+    showToast({ type: "success", title: "DP/FLEX Update", message: `${incoming?.player} reinstated as DP, FLEX stopped batting.` })
+
     saveGameLog({
       id: generateUUID(),
       log: `${incoming?.player} reinstated as DP, FLEX stopped batting.`,
