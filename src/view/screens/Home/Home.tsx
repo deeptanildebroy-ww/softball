@@ -35,6 +35,7 @@ const Home = () => {
 
   const [benchSubstitutionFirst, setBenchSubstitutionFirst] = useState(false)
   const [benchSubstitutionSecond, setBenchSubstitutionSecond] = useState(false)
+  const [reentrySubmodal, setReentrySubmodal] = useState(false);
 
   const [showDpTaIkeField, setShowDpTakeField] = useState(false)
   const editModalref = useRef<CustomModalRef>(null)
@@ -119,17 +120,33 @@ const Home = () => {
 
 
   const getBenchedPlayerList = useCallback(() => {
-    return gameState.lineup.filter(p => p.type === 'BENCH')
+    return gameState.lineup.filter(p => p.originalPosition === 'BENCH' && p.isBenched && !p.starter && p.reentriesUsed <= 1);
   },
     [gameState]);
+
+    console.log('getBenchedPlayerList', getBenchedPlayerList());
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
   },
     [gameState]);
 
-  console.log('getAllPlayerList', getAllPlayerList());
+  const eligibleReentryPlayers = useMemo(() => {
+    return gameState.lineup.filter(p => {
+      // Must be a starter
+      if (!p.starter) return false;
 
+      // Must be currently benched
+      if (!p.isBenched) return false;
+
+      // Must have used their re-entry allowance
+      if (p.reentriesUsed >= 2) return false;
+
+      return true;
+    });
+  }, [gameState.lineup]);
+
+  console.log('eligibleReentryPlayers', eligibleReentryPlayers);
 
 
   const getPlayingPlayerList = useCallback(() => {
@@ -414,7 +431,7 @@ const Home = () => {
                   </WWText>
                 </WWView>
               )}
-              data={getBenchedPlayerList().filter(p => !p.starter)}
+              data={getBenchedPlayerList()}
               renderItem={({ item }) => {
                 return <GradientCard
                   key={item.id}
@@ -872,6 +889,83 @@ const Home = () => {
 
         </WWModal>
 
+
+
+        {/* Re-entry */}
+        {/* Single Modal: Starter Re-entry (Auto-replaces in original batting order) */}
+        <WWModal
+          isVisible={reentrySubmodal}
+          onRequestClose={() => setReentrySubmodal(false)}
+          additionalStyles={{ maxHeight: "90%" }}
+        >
+          <ModalHeader
+            title="Starter Re-entry"
+            onClose={() => setReentrySubmodal(false)}
+          />
+
+          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+            <BlueInfoCard
+              heading='Re-entry Rules:'
+              bulletPoints={[
+                "Starters re-enter in their original batting order.",
+                "Current occupant of that spot goes to bench.",
+                "Starters get 1 re-entry each."
+              ]}
+            />
+
+            <LineHeading title='Eligible Re-entry Players' />
+
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 100 }}
+              data={eligibleReentryPlayers}
+              ListEmptyComponent={() => (
+                <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
+                  <WWText color={colors.grey2} size={FontSize.Size.small_1x}>
+                    No eligible starters for re-entry
+                  </WWText>
+                </WWView>
+              )}
+              renderItem={({ item }) => (
+                <GradientCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.player}
+                  playingPosition={`Batting Order: #${item.battingOrder}`}
+                  originalPosition={`Original: ${item.originalPosition}`}
+                  variant="grey"
+                  showKebabIcon={false}
+                  showButton={true}
+                  buttonText='Re-enter'
+                  onButtonPress={() => {
+                    // Auto-substitute in original batting order
+                    const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+                    if (currentOccupant) {
+                      substitute(item.id, currentOccupant.id);
+                    }
+                    setReentrySubmodal(false);
+                  }}
+                  showNumber={false}
+                  buttonVariant='orange'
+                  originalPosition={`Re-entries used: ${item.reentriesUsed}/1`}
+                />
+              )}
+              keyExtractor={(item) => item.id}
+            />
+
+            <WWButton
+              label='Cancel'
+              type='filled'
+              backgroundColor="#F5523C"
+              rightIcon={<LottieView style={{ height: 25, width: 40 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+              onPress={() => setReentrySubmodal(false)}
+            />
+          </WWView>
+        </WWModal>
+
+
+
+
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
 
@@ -997,6 +1091,7 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="RE-ENTRY"
                   type="filled"
+                  onPress={() => setReentrySubmodal(true)}
                 />
               </WWView>
             )}

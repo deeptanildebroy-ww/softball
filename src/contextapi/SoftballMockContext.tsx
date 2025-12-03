@@ -452,7 +452,10 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   const substituteBenchForDP = useCallback((benchPlayerId: string) => {
     // Find required players
     const benchPlayer = getPlayer(benchPlayerId, gameState.lineup);
-    const currentDp = gameState.lineup.find(p => p.position === 'DP');
+
+    console.log('gameState.lineup', gameState.lineup);
+
+    const currentDp = gameState.lineup.find(p => p.originalType === 'DP');
     const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
 
     // Validation
@@ -511,6 +514,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return {
           ...p,
           batting: false,
+          battingOrder: 10,
           type: 'FLEX' as PlayerType
         };
       }
