@@ -3,7 +3,7 @@ import { GradientCard, LineHeading, ModalHeader, PageBackground } from '../../se
 import { WWBlankSpace, WWButton, WWModal, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
-import { hp, useStylesheet } from '../../../controller';
+import { hp, useStylesheet, wp } from '../../../controller';
 import { welcomeStyles } from './Style';
 import TutorialModal, { TutorialModalRef, TutorialStep } from '../../sections/TutorialModal/TutorialModal';
 import { useNavigation } from '@react-navigation/native';
@@ -21,6 +21,7 @@ import { MOCK_INITIAL_STATE } from '../../../model/data/constants';
 import { ToastMessage } from '../../../adapter/alert/ToastMessage';
 import { StatusBar } from 'react-native';
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
+import { showToast } from '../../../utils/showToast';
 
 // Player Interface
 interface Player {
@@ -44,7 +45,8 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, validateFullLineup, } = useSoftballRulesEngine()
+  const { gameState, validateFullLineup, resetGame } = useSoftballRulesEngine();
+  const [ConfirmationModal, setConfirmationModal] = useState(false);
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -149,8 +151,7 @@ const Welcome = () => {
                 } else if (validateFullLineup().error) {
                   navigation.navigate(Screens.CreateGameLinesUp);
                 } else {
-                  navigation.navigate(Screens.TabScreen);
-                  ToastMessage.TOAST_LONG_CENTER("You've already added your lineup!");
+                  setConfirmationModal(true)
                 }
               }}
             />
@@ -313,6 +314,64 @@ const Welcome = () => {
           {/* </NestableScrollContainer> */}
         </GestureHandlerRootView>
       </WWModal>
+
+      <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
+        <ModalHeader
+          title="Removing Previous Lineup and Player"
+        // onClose={()=>setConfirmationModal(false)}
+        />
+
+        <WWView style={{
+          backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+          borderBottomRightRadius: 16,
+        }}>
+
+          <WWView style={{
+            // flex: 1,
+            flexDirection: "row",
+            marginTop: 10,
+
+          }}>
+            <WWView style={{
+              flex: 1
+            }}>
+
+              <WWButton
+                label='Cancel'
+                type='filled'
+                backgroundColor="#F5523C"
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={() => { setConfirmationModal(false) }}
+              />
+            </WWView>
+            <WWBlankSpace width={wp(2)} />
+            <WWView style={{
+              flex: 1
+            }}>
+
+              <WWButton
+                label='Proceed'
+                type='outline'
+                // backgroundColor="#F5523C"
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                onPress={() => {
+                  resetGame();
+                  navigation.replace(Screens.CreateLineUp)
+                }}
+              />
+            </WWView>
+          </WWView>
+
+        </WWView>
+      </WWModal>
+
+
     </PageBackground>
 
   );

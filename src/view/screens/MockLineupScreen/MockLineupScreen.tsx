@@ -20,7 +20,7 @@ import { getVariant } from '../../../utils/getVariant';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 
 export default function MockLineUpScreen() {
-    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus , swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
+    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
 
@@ -34,7 +34,8 @@ export default function MockLineUpScreen() {
     const [changePositionModal, setChangePositionModal] = useState(false);
     const changeUserData = useRef<any>(null);
     const OtherUserData = useRef<any>(null);
-    const [restPlayer, setRestPlayer] = useState([]);
+    const [restPlayer, setRestPlayer] = useState<any>([]);
+    const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
 
     useEffect(() => {
         // Filter out bench players
@@ -61,8 +62,17 @@ export default function MockLineUpScreen() {
 
 
     useEffect(() => {
-        const restPlayer = players.filter(ele => ele.id != changeUserData.current?.id);
-        setRestPlayer(restPlayer)
+        let rplayer;
+        let bPlayer;
+
+
+        if (changeUserData.current?.position.toLowerCase() != 'bench') {
+            rplayer = players.filter(ele => ele.id != changeUserData.current?.id);
+        } else {
+            bPlayer = players.filter(ele => ele.id != changeUserData.current?.id && ele.position.toLowerCase() != "bench");
+        }
+        setRestPlayer(rplayer);
+        setRestBenchPlayer(bPlayer)
     }, [changeUserData.current])
 
 
@@ -239,8 +249,8 @@ export default function MockLineUpScreen() {
 
                 <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                     <ModalHeader
-                        // title={message}
-                         title="Are you sure you want to proceed?"
+                        title={message}
+                    //  title="Are you sure you want to proceed?"
                     // onClose={() => setConfirmationModal(false)}
                     />
 
@@ -309,12 +319,34 @@ export default function MockLineUpScreen() {
                             heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
                         />
                         <WWView style={{ height: "82%" }}>
-                            <FlatList
-                                showsVerticalScrollIndicator={false}
-                                data={restPlayer}
-                                renderItem={({ item, index }) =>
-                                    <>
+
+                            <ScrollView showsVerticalScrollIndicator={false}>
+                                {restPlayer?.map((item, index) => (
+                                    <GradientCard
+                                        key={index.toString()}
+                                        id={item.id}
+                                        title={item.player}
+                                        playingPosition={`Playing: ${item.position}`}
+                                        originalPosition={`Original: ${item.originalPosition}`}
+                                        showNumber={true}
+                                        number={item.player?.charAt(0).toUpperCase()}
+                                        variant={"grey"}
+                                        showKebabIcon={false}
+                                        showButton={true}
+                                        buttonText="Click"
+                                        buttonVariant="orange"
+                                        onButtonPress={(id) => {
+                                            setChangePositionModal(false);
+                                            const changePlayerData = changeUserData.current;
+                                            swapPlayersPropertiesMock(changePlayerData.id, id);
+                                        }}
+                                    />
+                                ))}
+
+                                <WWView>
+                                    {restBenchPlayer?.map((item, index) => (
                                         <GradientCard
+                                            key={index.toString()}
                                             id={item.id}
                                             title={item.player}
                                             playingPosition={`Playing: ${item.position}`}
@@ -327,15 +359,15 @@ export default function MockLineUpScreen() {
                                             buttonText="Click"
                                             buttonVariant="orange"
                                             onButtonPress={(id) => {
-                                              const changePlayerData = changeUserData.current;
-                                              swapPlayersPropertiesMock(changePlayerData.id, id);
-                                              setChangePositionModal(false);
+                                                setChangePositionModal(false);
+                                                const changePlayerData = changeUserData.current;
+                                                swapPlayersPropertiesMock(changePlayerData.id, id);
                                             }}
                                         />
-                                    </>
-                                }
-                                keyExtractor={(_, index) => index.toString()}
-                            />
+                                    ))}
+                                </WWView>
+                            </ScrollView>
+
 
                         </WWView>
                     </WWView>
@@ -348,83 +380,3 @@ export default function MockLineUpScreen() {
     )
 }
 
-
-
-
-
-//  <DraggableFlatList
-//                         data={players}
-//                         keyExtractor={(item) => item.id}
-//                         renderItem={renderActiveItem}
-//                         onDragEnd={({ data, from, to }) => {
-//                             if (from === to) return;
-
-
-//                             console.log('====================================');
-//                             console.log('data', data);
-//                             console.log('====================================');
-
-//                             const playerMoving = players[from];
-//                             const playerDisplaced = players[to];
-
-//                             console.log('====================================');
-//                             console.log('playerMoving', playerMoving);
-//                             console.log('playerDisplaced', playerDisplaced);
-//                             console.log('====================================');
-
-
-//                             if (playerMoving.type === 'FLEX' && playerDisplaced.type !== 'DP') {
-//                                 Alert.alert("Invalid Move", "FLEX can only swap positions with the DP.");
-//                                 return;
-//                             }
-//                             if (playerDisplaced.type === 'FLEX' && playerMoving.type !== 'DP') {
-//                                 Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
-//                                 return;
-//                             }
-
-//                             // --- 2. SWAP LOGIC ---
-//                             // This keeps the array size the same but swaps the 'battingOrder' property
-//                             const newPlayers = players.map((p) => {
-//                                 if (p.id === playerMoving.id) {
-//                                     return { ...p, battingOrder: playerDisplaced.battingOrder };
-//                                 }
-//                                 if (p.id === playerDisplaced.id) {
-//                                     return { ...p, battingOrder: playerMoving.battingOrder };
-//                                 }
-//                                 return p;
-//                             });
-
-//                             // --- 3. SPECIAL CASE LOGIC (Optional) ---
-//                             /*
-//                             if (playerMoving.type === 'FLEX' && playerDisplaced.type === 'DP') {
-//                                // Logic to set Flex to batting=true, DP to inactive, etc.
-//                             }
-//                             */
-
-//                             console.log('====================================');
-//                             console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
-//                             console.log('NEW PLAYERS');
-//                             console.log(newPlayers);
-//                             console.log('====================================');
-
-//                             // --- 4. SORT & SAVE ---
-//                             // We must sort the array so the UI index matches the battingOrder for the next drag
-//                             const sortedPlayers = newPlayers.sort((a, b) => a.battingOrder - b.battingOrder);
-
-//                             // Update local state for immediate UI feedback
-//                             setPlayers(sortedPlayers);
-
-//                             // Persist to parent/storage
-//                             if (saveMockGame) saveMockGame(sortedPlayers);
-//                         }}
-//                         showsVerticalScrollIndicator={false}
-//                         activationDistance={20} // Lowered for better responsiveness
-//                         autoscrollThreshold={100}
-//                         autoscrollSpeed={200}
-//                         contentContainerStyle={{
-//                             paddingHorizontal: 16,
-//                             paddingVertical: 8,
-//                             paddingBottom: 20, // Extra padding at bottom of list content
-
-//                         }}
-//                     />

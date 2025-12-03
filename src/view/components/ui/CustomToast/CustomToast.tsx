@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
 
   // Success Header
   successHeader: {
-    backgroundColor: "#3850E4",
+    backgroundColor: "#28A745",
   },
   successIcon: {
     fontSize: FontSize.Size.medium_3x,

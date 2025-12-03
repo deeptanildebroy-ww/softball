@@ -186,7 +186,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
 
     saveMockGame(updatedPlayers);
-    showToast({ type: "success", title: "Position changed", message: `${playerA.player} and ${playerB.player} changed position.` })
+    showToast({ type: "success", title: "Position Swap", message: `${playerA.player} and ${playerB.player} swapped positions.` })
 
   }, [players, saveMockGame, toastError, toastSuccess, saveGameLog, generateUUID]);
 
@@ -223,7 +223,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     };
 
     saveGame(JSON.parse(JSON.stringify(newState)));
-    showToast({ type: "success", title: "Position changed", message: `${playerA.player} and ${playerB.player} changed position.` })
+    showToast({ type: "success", title: "Position Swap", message: `${playerA.player} and ${playerB.player} swapped positions.` })
 
     saveGameLog({
       id: generateUUID(),

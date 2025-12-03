@@ -25,6 +25,7 @@ export default function LinesUpDragScreen() {
     const [changePositionModal, setChangePositionModal] = useState(false);
     const changeUserData = useRef<any>(null);
     const [restPlayer, setRestPlayer] = useState([]);
+    const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
 
 
 
@@ -52,10 +53,21 @@ export default function LinesUpDragScreen() {
     }, [gameState.lineup]);
 
 
+
     useEffect(() => {
-        const restPlayer = gameState.lineup.filter(ele => ele.id != changeUserData.current?.id);
-        setRestPlayer(restPlayer)
+        let rplayer;
+        let bPlayer;
+
+
+        if (changeUserData.current?.position.toLowerCase() != 'bench') {
+            rplayer = gameState.lineup.filter(ele => ele.id != changeUserData.current?.id);
+        } else {
+            bPlayer = gameState.lineup.filter(ele => ele.id != changeUserData.current?.id && ele.position.toLowerCase() != "bench");
+        }
+        setRestPlayer(rplayer);
+        setRestBenchPlayer(bPlayer)
     }, [changeUserData.current])
+
 
 
     const renderActiveItem = useCallback(
@@ -219,12 +231,34 @@ export default function LinesUpDragScreen() {
                         heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
                     />
                     <WWView style={{ height: "82%" }}>
-                        <FlatList
-                            showsVerticalScrollIndicator={false}
-                            data={restPlayer}
-                            renderItem={({ item, index }) =>
-                                <>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {restPlayer?.map((item, index) => (
+                                <GradientCard
+                                    key={index.toString()}
+                                    id={item.id}
+                                    title={item.player}
+                                    playingPosition={`Playing: ${item.position}`}
+                                    originalPosition={`Original: ${item.originalPosition}`}
+                                    showNumber={true}
+                                    number={item.player?.charAt(0).toUpperCase()}
+                                    variant={"grey"}
+                                    showKebabIcon={false}
+                                    showButton={true}
+                                    buttonText="Click"
+                                    buttonVariant="orange"
+                                    onButtonPress={(id) => {
+                                        const changePlayerData = changeUserData.current;
+                                        swapPlayersProperties(changePlayerData.id, id);
+                                        setChangePositionModal(false);
+                                    }}
+                                />
+                            ))}
+
+                            <WWView>
+                                {restBenchPlayer?.map((item, index) => (
                                     <GradientCard
+                                        key={index.toString()}
                                         id={item.id}
                                         title={item.player}
                                         playingPosition={`Playing: ${item.position}`}
@@ -242,10 +276,10 @@ export default function LinesUpDragScreen() {
                                             setChangePositionModal(false);
                                         }}
                                     />
-                                </>
-                            }
-                            keyExtractor={(_, index) => index.toString()}
-                        />
+                                ))}
+                            </WWView>
+                        </ScrollView>
+
 
                     </WWView>
                 </WWView>

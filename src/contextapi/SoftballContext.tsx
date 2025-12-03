@@ -440,7 +440,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       timestamp: new Date().toISOString()
     });
 
-    showToast({ type: "success", title: "Position changed", message: `${playerA?.player} and ${playerB?.player} changed position.` })
+    showToast({ type: "success", title: "Position Swap", message: `${playerA?.player} and ${playerB?.player} swapped positions.` })
 
   }, [gameState, saveGame, saveGameLog, toastError]);
 
