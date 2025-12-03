@@ -67,7 +67,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute ,substituteBenchForDP} = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute, substituteBenchForDP } = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
@@ -126,7 +126,7 @@ const Home = () => {
   },
     [gameState]);
 
-    console.log('getBenchedPlayerList', getBenchedPlayerList());
+  console.log('getBenchedPlayerList', getBenchedPlayerList());
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
@@ -1056,14 +1056,17 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="Flex bats for dp"
                   type="outline"
-                  onPress={() => setOpenSubstitution(true)}
+                  onPress={() => {
+                    setOpenSubstitution(true);
+                    actionSheetRef?.current?.hide()
+                  }}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label={`Re-instate Flex/DP`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
-                  onPress={() => setReinstateFlexModal(true)}
+                  onPress={() => { setReinstateFlexModal(true); actionSheetRef?.current?.hide() }}
                 />
               </WWView>
             )}
@@ -1074,13 +1077,13 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center', }}
                   label="CHANGE POSITION"
                   type="outline"
-                  onPress={() => setChangePositionFirst(true)}
+                  onPress={() => { setChangePositionFirst(true); actionSheetRef?.current?.hide() }}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label="DP TAKES FIELD"
                   type="filled"
-                  onPress={() => setShowDpTakeField(true)}
+                  onPress={() => { setShowDpTakeField(true); actionSheetRef?.current?.hide() }}
                 />
               </WWView>
             )}
@@ -1091,13 +1094,13 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="BENCH SUB"
                   type="outline"
-                  onPress={() => setBenchSubstitutionFirst(true)}
+                  onPress={() => { setBenchSubstitutionFirst(true); actionSheetRef?.current?.hide() }}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label="RE-ENTRY"
                   type="filled"
-                  onPress={() => setReentrySubmodal(true)}
+                  onPress={() => { setReentrySubmodal(true); actionSheetRef?.current?.hide() }}
                 />
               </WWView>
             )}
