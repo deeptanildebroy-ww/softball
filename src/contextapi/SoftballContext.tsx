@@ -4,6 +4,7 @@ import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { ToastMessage } from '../adapter/alert/ToastMessage';
 import { generateUUID } from '../utils/uuid';
 import { useGameLogEngine } from './GameLogContext';
+import { showToast } from '../utils/showToast';
 
 // ==========================================
 // 1. TYPE DEFINITIONS
@@ -170,13 +171,13 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
       // Note: Logic derived from your provided code
       if (!dpSelected && flexSelected) {
-         dropdown.push({ label: "DP", value: "DP" });
-         dropdown.push({ label: "BENCH", value: "BENCH" });
-         return dropdown;
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
       }
     }
 
-     if (defensiveCount === 9 && flexSelected && !dpSelected) {
+    if (defensiveCount === 9 && flexSelected && !dpSelected) {
       if (!dpSelected && flexSelected) {
         dropdown.push({ label: "DP", value: "DP" });
         dropdown.push({ label: "BENCH", value: "BENCH" });
@@ -202,7 +203,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         ele.position === newPlayer.position || ele.type === newPlayer.position
       );
       if (exists) {
-        return toastError("Player already exists");
+        return showToast({ type: "warning", title: "Already exists", message: "Player already exists" })
       }
     }
 
@@ -296,7 +297,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${playerToAdd.player} has been added.`);
+    showToast({ type: "success", title: "Player added", message: `${playerToAdd.player} has been added.` })
   }, [gameState, saveGame, toastError]);
 
   const updatePlayer = useCallback((
@@ -304,7 +305,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     updates: { name?: string; position?: string }
   ) => {
     const playerIndex = gameState.lineup.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) return toastError("Player not found.");
+    if (playerIndex === -1) return showToast({ type: "warning", title: "Player not found", message: "Player not found" })
 
     const updatedLineup = [...gameState.lineup];
     updatedLineup[playerIndex] = {
@@ -315,13 +316,13 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     saveGame({ ...gameState, lineup: updatedLineup });
 
-    toastSuccess(`${updates.name} has been updated.`)
+    showToast({ type: "success", title: "Player updated", message: `${updates.name} has been updated.` })
   }, [gameState, saveGame, toastError]);
 
   const deletePlayer = useCallback((playerId: string) => {
     const playerToDelete = gameState.lineup.find(p => p.id === playerId);
     if (!playerToDelete) {
-      toastError("Player not found.");
+      showToast({ type: "warning", title: "Player not found", message: "Player not found" })
       return;
     }
 
@@ -345,7 +346,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${playerToDelete.player} has been removed.`);
+    showToast({ type: "success", title: "Player removed", message: `${playerToDelete.player} has been removed.` })
   }, [gameState, saveGame, toastError]);
 
   const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
@@ -406,7 +407,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const playerB = getPlayer(idB, gameState.lineup);
 
     if (!playerA || !playerB) {
-      toastError("One or both players not found.");
+      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
       return;
     }
 
@@ -438,7 +439,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       type: 'info',
       timestamp: new Date().toISOString()
     });
-    toastSuccess(`${playerA?.player} and ${playerB?.player} swapped properties.`);
+
+    showToast({ type: "success", title: "Position changed", message: `${playerA?.player} and ${playerB?.player} changed position.` })
+
   }, [gameState, saveGame, saveGameLog, toastError]);
 
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
@@ -448,17 +451,25 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     if (!incoming || !outgoing) return;
 
     if (!incoming.isBenched) {
-      toastError(`${incoming.player} is not on the bench.`);
+      showToast({ type: "warning", title: "Player Not on Bench", message: `${incoming.player} is not on the bench.` })
       return;
     }
 
     if (!incoming.starter && incoming.reentriesUsed > 0) {
-      toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: `${incoming.player} is a substitute who has already played. They cannot re-enter.`
+      });
       return;
     }
 
     if (incoming.starter && incoming.reentriesUsed >= 2) {
-      toastError(`${incoming.player} has already used their re-entry allowance.`);
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: `${incoming.player} has already used their re-entry allowance.`
+      });
       return;
     }
 
@@ -496,7 +507,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${incoming?.player} substituted in for ${outgoing?.player}.`);
+    showToast({ type: "success", title: "Player Substituted", message: `${incoming?.player} substituted in for ${outgoing?.player}.` })
 
     saveGameLog({
       id: generateUUID(),
@@ -511,7 +522,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const pB = getPlayer(idB, gameState.lineup);
 
     if (!pA?.fielding || !pB?.fielding) {
-      toastError("Both players must be currently fielding to swap positions.");
+      showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
       return;
     }
 
@@ -532,8 +543,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
       }
     });
-
-    toastSuccess(`${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.`);
+    showToast({ type: "success", title: "Position changed", message: `${pA?.player} and ${pB?.player} swapped positions: ${posA} ↔️ ${posB}.` })
 
     saveGameLog({
       id: generateUUID(),
@@ -566,8 +576,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`);
-
+    showToast({ type: "success", title: "DP/FLEX Update", message: `${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).` })
     saveGameLog({
       id: generateUUID(),
       log: `${getPlayer(flexId, updatedLineup)?.player} now bats for ${getPlayer(dpId, updatedLineup)?.player}(DP left the field).`,
@@ -581,7 +590,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const dp = getPlayer(dpId, gameState.lineup);
 
     if (flex?.type !== 'FLEX' || dp?.type !== 'DP') {
-      toastError("Invalid selection: Requires specific DP and FLEX players.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: "Invalid selection: Requires specific DP and FLEX players." })
       return;
     }
 
@@ -604,7 +613,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${dp.player} now fields at ${flex.position} as FLEX leaves the field.`);
+    showToast({ type: "success", title: "DP/FLEX Update", message: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.` })
 
     saveGameLog({
       id: generateUUID(),
@@ -620,10 +629,11 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     if (dp?.position !== 'DP') {
       toastError("First player must be DP.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: `First player must be DP.` })
       return;
     }
     if (reg?.type === 'FLEX' || reg?.position === 'DP') {
-      toastError("Second player must be a regular player.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: "Second player must be a regular player." })
       return;
     }
 
@@ -646,7 +656,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.`);
+    showToast({ type: "info", title: "DP Takes Field", message: `${dp?.player} takes defensive position of ${reg?.player}, who becomes OP.` })
 
     saveGameLog({
       id: generateUUID(),
@@ -671,25 +681,38 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     // Validation
     if (!benchPlayer) {
-      toastError("Bench player not found.");
+      showToast({ type: "warning", title: "Player not found", message: "Bench player not found." })
       return false;
     }
     if (!currentDp) {
-      toastError("No current DP found in lineup.");
+      showToast({
+        type: "warning", title: "DP Not Found",
+        message: "No current DP found in lineup."
+      })
       return false;
     }
     if (!currentFlex) {
-      toastError("FLEX is not currently batting.");
+      showToast({
+        type: "warning", title: "FLEX Not Batting",
+        message: "FLEX is not currently batting."
+      })
       return false;
     }
     if (!benchPlayer.isBenched) {
-      toastError("Selected player is not on bench.");
+      showToast({
+        type: "warning", title: "Player Not on Bench",
+        message: "Selected player is not on bench."
+      })
       return false;
     }
 
     // Check bench player eligibility
     if (!benchPlayer.starter && benchPlayer.reentriesUsed > 0) {
-      toastError("This substitute cannot re-enter.");
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: "This substitute cannot re-enter."
+      });
       return false;
     }
 
@@ -742,7 +765,11 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // Success feedback and logging
-    toastSuccess(`${benchPlayer.player} now batting as DP for ${currentDp.player}.`);
+    showToast({
+      type: "success",
+      title: "DP/FLEX Update",
+      message: `${benchPlayer.player} now batting as DP for ${currentDp.player}.`
+    });
 
     saveGameLog({
       id: generateUUID(),
@@ -770,25 +797,38 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     // Validation
     if (!benchPlayer) {
-      toastError("Bench player not found.");
+      showToast({ type: "warning", title: "Player not found", message: "Bench player not found." })
       return false;
     }
     if (!currentFlex) {
-      toastError("No current FLEX found in lineup.");
+      showToast({
+        type: "warning", title: "FLEX Not Batting",
+        message: "FLEX is not currently batting."
+      })
       return false;
     }
     if (!currentDp || currentDp.isBenched) {
-      toastError("DP must be active to substitute FLEX.");
+      showToast({
+        type: "warning", title: "DP/FLEX Update",
+        message: "DP must be active to substitute FLEX."
+      })
       return false;
     }
     if (!benchPlayer.isBenched) {
-      toastError("Selected player is not on bench.");
+      showToast({
+        type: "warning", title: "Player Not on Bench",
+        message: "Selected player is not on bench."
+      })
       return false;
     }
 
     // Check bench player eligibility
     if (!benchPlayer.starter && benchPlayer.reentriesUsed > 0) {
-      toastError("This substitute cannot re-enter.");
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: "This substitute cannot re-enter."
+      });
       return false;
     }
 
@@ -840,8 +880,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    // Success feedback and logging
-    toastSuccess(`${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`);
+
+    showToast({
+      type: "success",
+      title: "DP/FLEX Update",
+      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`
+    });
 
     saveGameLog({
       id: generateUUID(),
@@ -858,18 +902,30 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const incoming = getPlayer(incomingDpId, gameState.lineup);
 
     if (!currentFlex) {
-      toastError("The FLEX is not currently batting, so there is no DP to re-instate.");
+      showToast({
+        type: "warning",
+        title: "No DP Available",
+        message: "The FLEX is not currently batting, so there is no DP to re-instate."
+      });
       return;
     }
     if (!incoming) return;
 
     if (!incoming.isBenched) {
-      toastError("The returning/new DP must be selected from the bench.");
+      showToast({
+        type: "warning",
+        title: "Invalid DP Selection",
+        message: "The returning/new DP must be selected from the bench."
+      });
       return;
     }
 
     if (!incoming.starter && incoming.reentriesUsed > 0) {
-      toastError("This substitute is ineligible to enter the game.");
+      showToast({
+        type: "warning",
+        title: "Player Ineligible",
+        message: "This substitute is ineligible to enter the game."
+      });
       return;
     }
 
@@ -900,7 +956,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    toastSuccess(`${incoming?.player} reinstated as DP, FLEX stopped batting.`);
+    showToast({ type: "success", title: "DP/FLEX Update", message: `${incoming?.player} reinstated as DP, FLEX stopped batting.` })
 
     saveGameLog({
       id: generateUUID(),

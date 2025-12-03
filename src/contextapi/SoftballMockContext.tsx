@@ -175,7 +175,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const playerB = players.find(p => p.id === idB);
 
     if (!playerA || !playerB) {
-      toastError("One or both players not found.");
+      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
       return;
     }
 
@@ -203,7 +203,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
 
     if (!playerA || !playerB) {
-      toastError("One or both players not found.");
+      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
       return;
     }
 
@@ -240,15 +240,23 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     if (!incoming || !outgoing) return;
 
     if (!incoming.isBenched) {
-      toastError(`${incoming.player} is not on the bench.`);
+      showToast({ type: "warning", title: "Player Not on Bench", message: `${incoming.player} is not on the bench.` })
       return;
     }
     if (!incoming.starter && incoming.reentriesUsed > 0) {
-      toastError(`${incoming.player} is a substitute who has already played. They cannot re-enter.`);
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: `${incoming.player} is a substitute who has already played. They cannot re-enter.`
+      });
       return;
     }
     if (incoming.starter && incoming.reentriesUsed >= 2) {
-      toastError(`${incoming.player} has already used their re-entry allowance.`);
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: `${incoming.player} has already used their re-entry allowance.`
+      });
       return;
     }
 
@@ -299,7 +307,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const pB = getPlayer(idB, gameState.lineup);
 
     if (!pA?.fielding || !pB?.fielding) {
-      toastError("Both players must be currently fielding to swap positions.");
+      showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
       return;
     }
 
@@ -369,7 +377,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const dp = getPlayer(dpId, gameState.lineup);
 
     if (flex?.type !== 'FLEX' || dp?.type !== 'DP') {
-      toastError("Invalid selection: Requires specific DP and FLEX players.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: "Invalid selection: Requires specific DP and FLEX players." })
       return;
     }
 
@@ -406,11 +414,11 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const reg = getPlayer(regularId, gameState.lineup);
 
     if (dp?.position !== 'DP') {
-      toastError("First player must be DP.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: "First player must be DP." })
       return;
     }
     if (reg?.type === 'FLEX' || reg?.position === 'DP') {
-      toastError("Second player must be a regular player.");
+      showToast({ type: "warning", title: "DP/FLEX Update", message: "Second player must be a regular player." })
       return;
     }
 
@@ -462,25 +470,39 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     // Validation
     if (!benchPlayer) {
-      toastError("Bench player not found.");
+      showToast({ type: "warning", title: "Player not found", message: "Bench player not found." })
       return false;
     }
     if (!currentDp) {
-      toastError("No current DP found in lineup.");
+      showToast({
+        type: "warning", title: "DP Not Found",
+        message: "No current DP found in lineup."
+      })
       return false;
     }
     if (!currentFlex) {
-      toastError("FLEX is not currently batting.");
+      showToast({
+        type: "warning", title: "FLEX Not Batting",
+        message: "FLEX is not currently batting."
+      })
       return false;
     }
     if (!benchPlayer.isBenched) {
-      toastError("Selected player is not on bench.");
+      showToast({
+        type: "warning", title: "Player Not on Bench",
+        message: "Selected player is not on bench."
+      })
       return false;
     }
 
     // Check bench player eligibility
     if (!benchPlayer.starter && benchPlayer.reentriesUsed > 0) {
-      toastError("This substitute cannot re-enter.");
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: "This substitute cannot re-enter."
+      });
+
       return false;
     }
 
@@ -534,7 +556,11 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // Success feedback and logging
-    toastSuccess(`${benchPlayer.player} now batting as DP for ${currentDp.player}.`);
+    showToast({
+      type: "success",
+      title: "DP/FLEX Update",
+      message: `${benchPlayer.player} now batting as DP for ${currentDp.player}.`
+    });
 
     saveGameLog({
       id: generateUUID(),
@@ -562,25 +588,38 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     // Validation
     if (!benchPlayer) {
-      toastError("Bench player not found.");
+      showToast({ type: "warning", title: "Player not found", message: "Bench player not found." })
       return false;
     }
     if (!currentFlex) {
-      toastError("No current FLEX found in lineup.");
+      showToast({
+        type: "warning", title: "FLEX Not Batting",
+        message: "FLEX is not currently batting."
+      })
       return false;
     }
     if (!currentDp || currentDp.isBenched) {
-      toastError("DP must be active to substitute FLEX.");
+      showToast({
+        type: "warning", title: "DP/FLEX Update",
+        message: "DP must be active to substitute FLEX."
+      })
       return false;
     }
     if (!benchPlayer.isBenched) {
-      toastError("Selected player is not on bench.");
+      showToast({
+        type: "warning", title: "Player Not on Bench",
+        message: "Selected player is not on bench."
+      })
       return false;
     }
 
     // Check bench player eligibility
     if (!benchPlayer.starter && benchPlayer.reentriesUsed > 0) {
-      toastError("This substitute cannot re-enter.");
+      showToast({
+        type: "warning",
+        title: "Re-Entry Not Allowed",
+        message: "This substitute cannot re-enter."
+      });
       return false;
     }
 
@@ -633,7 +672,11 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
 
     // Success feedback and logging
-    toastSuccess(`${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`);
+    showToast({
+      type: "success",
+      title: "DP/FLEX Update",
+      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`
+    });
 
     saveGameLog({
       id: generateUUID(),
@@ -652,16 +695,28 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const incoming = getPlayer(incomingDpId, gameState.lineup);
 
     if (!currentFlex) {
-      toastError("The FLEX is not currently batting, so there is no DP to re-instate.");
+      showToast({
+        type: "warning",
+        title: "No DP Available",
+        message: "The FLEX is not currently batting, so there is no DP to re-instate."
+      });
       return;
     }
     if (!incoming) return;
     if (!incoming.isBenched) {
-      toastError("The returning/new DP must be selected from the bench.");
+      showToast({
+        type: "warning",
+        title: "Invalid DP Selection",
+        message: "The returning/new DP must be selected from the bench."
+      });
       return;
     }
     if (!incoming.starter && incoming.reentriesUsed > 0) {
-      toastError("This substitute is ineligible to enter the game.");
+      showToast({
+        type: "warning",
+        title: "Player Ineligible",
+        message: "This substitute is ineligible to enter the game."
+      });
       return;
     }
 
