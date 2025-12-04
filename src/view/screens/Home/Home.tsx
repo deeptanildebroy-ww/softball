@@ -1001,7 +1001,7 @@ const Home = () => {
               return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
             })}
             <WWView>
-              <LineHeading title='Available Bench' />
+              {benchPlayer.length > 0 && <LineHeading title='Available Bench' />}
               {BenchedPlayers.map((pl, i) => {
                 return (
                   <React.Fragment key={i}>

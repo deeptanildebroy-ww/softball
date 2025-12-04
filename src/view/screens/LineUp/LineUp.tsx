@@ -35,12 +35,13 @@ const CreateLineUp = () => {
   const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
 
 
+
   const formik = useFormik({
     initialValues: {
       lineupName: '',
     },
     validationSchema: Yup.object().shape({
-      lineupName: Yup.string().required('**Line-up name is required'),
+      lineupName: Yup.string().required('Line-up name is required'),
     }),
     onSubmit(values) {
       console.log(values)
@@ -125,7 +126,7 @@ const CreateLineUp = () => {
                 </WWView>
               </WWAnimatedView>
             </WWView>
-           
+
               <AddPlayerSheet
               ref={sheetRef}
               dropdownItems={getAvailablePositions()}
@@ -134,7 +135,7 @@ const CreateLineUp = () => {
               }}
             />
 
-        
+
           </ScrollView>
         </KeyboardAvoidingView>
       </PageBackground>

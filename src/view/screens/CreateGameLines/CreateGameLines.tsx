@@ -172,7 +172,7 @@ export default function CreateGameLines() {
 
     return (
         <PageBackground>
-            <Header title={gameState?.name} />
+            <Header title={gameState?.name} isBack={true}/>
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                     <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >

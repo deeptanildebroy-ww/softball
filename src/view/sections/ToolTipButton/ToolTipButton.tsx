@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
 
     pointer: {
         position: 'absolute',
-        right: -10,
+        right: -9,
         width: 0,
         height: 0,
         borderTopWidth: 10,

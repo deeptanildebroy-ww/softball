@@ -4,13 +4,16 @@ import { ImageName } from "../../../assets";
 import {
     WWBlankSpace, WWButton, WWImage,
     WWSingleSelectDropdown, WWText, WWTextInput, WWView,
-    WWActionSheetRef
+    WWActionSheetRef,
+    WWAnimatedView
 } from "../../components";
 import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useKeyboardHeight } from "../../../hooks";
+import { useFontSize, useKeyboardHeight } from "../../../hooks";
 import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
+import { FontFamily } from "../../../assets/fonts";
+import { FontSize } from "../../../constants";
 
 interface AddPlayerSheetProps {
     dropdownItems: { label: string; value: string }[];
@@ -22,6 +25,8 @@ interface AddPlayerSheetProps {
 const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ dropdownItems, onSubmit, isEdited, userdata }, ref) => {
     // const internalRef = useRef<WWActionSheetRef>(null);
     const internalRef = useRef<ActionSheetRef>(null);
+
+    const errortextSize = useFontSize(FontSize.Size.small_2x);
 
     useImperativeHandle(ref, () => ({
         show: () => internalRef.current?.show(),
@@ -36,10 +41,10 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
             position: '',
         },
         validationSchema: Yup.object().shape({
-            player: Yup.string().required('**Player name is required'),
+            player: Yup.string().required('Player name is required'),
             position: isEdited
                 ? Yup.string().optional() // when editing → not required
-                : Yup.string().required("**Fielding position is required"),
+                : Yup.string().required("Fielding position is required"),
         }),
         onSubmit(values) {
             console.log("Formik errors:", formik.errors);
@@ -48,7 +53,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
             onSubmit?.(values);
             formik.resetForm();
             internalRef.current?.hide();
-        }
+        },
     });
 
 
@@ -61,7 +66,7 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
 
 
     return (
-        <ActionSheet ref={internalRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22}} >
+        <ActionSheet ref={internalRef} containerStyle={{ borderTopLeftRadius: 22, borderTopRightRadius: 22 , backgroundColor : 'white'}} >
             <ModalHeader
                 title={isEdited ? "Edit Player" : "Add Player"}
                 onClose={() => internalRef.current?.hide()}
@@ -96,11 +101,25 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                                     formik.setFieldValue('position', value.label);
                                 }}
                             />
-                            {formik.touched.position && formik.errors.position && (
-                                <WWText style={{ color: 'red', fontSize: 9 }}>
-                                    {formik.errors.position}
-                                </WWText>
-                            )}
+                {formik.touched.position && formik.errors.position && (
+                  <WWAnimatedView>
+                    <WWText
+                      style={[
+                        {
+                          fontFamily: FontFamily.INTER.REGULAR,
+                          marginTop: 4,
+                          marginLeft: 4,
+                        }, ,
+                        {
+                          color: "#E90000",
+                          fontSize: errortextSize,
+                        }
+                      ]}
+                    >
+                      {formik.errors.position}
+                    </WWText>
+                  </WWAnimatedView>
+                )}
                         </WWView>
 
                         <WWBlankSpace height={10} />

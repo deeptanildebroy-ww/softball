@@ -366,6 +366,14 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       const missing = requiredCount - starterCount;
       const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
 
+      if(missing === 1 && missingCorePositions.length === 1 && hasDP){
+        return { error: true, message: `You need a Flex player to continue.` };
+      }
+
+      if(!hasDP && hasFlex){
+        return { error: true, message: `You need a DP player to continue.` };
+      }
+
       if (missing === 1 && missingCorePositions.length === 1) {
         return { error: true, message: `You need 1 more player: ${missingCorePositions[0]}` };
       }

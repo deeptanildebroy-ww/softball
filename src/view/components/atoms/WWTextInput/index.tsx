@@ -191,7 +191,7 @@ const getStyles = () =>
       justifyContent: "center",
     },
     errorText: {
-      fontFamily: FontFamily.UrbanistRegular,
+      fontFamily: FontFamily.INTER.REGULAR,
       marginTop: 4,
       marginLeft: 4,
     },
