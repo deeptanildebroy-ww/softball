@@ -1117,7 +1117,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                     </Pressable>
                                 </WWView>
                             </>}
-                            {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : styles.NormalBackground}><Text style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}
+                            {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : variant == "green" ? styles.OPBackground : styles.NormalBackground}><Text style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}
                         </View>
                     </View>
                 </LinearGradient>
@@ -1275,8 +1275,13 @@ const styles = StyleSheet.create({
         padding: 7,
         borderRadius: 11
     },
+    OPBackground: {
+        backgroundColor: '#FFFFFF',
+        padding: 7,
+        borderRadius: 11
+    },
     NormalBackground: {
-        backgroundColor: "#3544A7",
+        backgroundColor: "#c6f6d5",
         padding: 7,
         borderRadius: 11
     },
@@ -1287,7 +1292,7 @@ const styles = StyleSheet.create({
     },
     NormalRoleText: {
         fontSize: FontSize.Size.small_2x,
-        color: "#FFFFFF",
+        color: "#22543d",
         textAlign: "center",
     },
     DpRoleText: {

@@ -26,6 +26,31 @@ const iconMap = {
   target,
 };
 
+const formatTimestamp = (timestamp: string) => {
+  const now = new Date();
+  const time = new Date(timestamp);
+  const diffMs = now - time;
+  const diffMin = Math.floor(diffMs / 60000);
+
+  if (diffMin < 60) {
+    if (diffMin <= 1) return "1 minute ago";
+    return `${diffMin} minutes ago`;
+  }
+
+  if (diffMin < 120) {
+    return "1 hour ago";
+  }
+
+  // More than 1 hour → return exact time
+  return time.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+};
+
+
 const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }) => {
   // Compose conditional styles (no inline)
   const cardStyles = [
@@ -52,7 +77,7 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
         {item.type != "success" ? <CardTriangleOrange /> : <CardTriangleGreen />}
       </WWView>
       <WWText style={styles.timeText}>
-        {new Date(item.timestamp).toLocaleTimeString(undefined, { hour12: false })}
+        {formatTimestamp(item.timestamp)}
       </WWText>
     </WWView>
   );
@@ -75,7 +100,8 @@ const styles = StyleSheet.create({
     gap: 10,
     borderColor: "#B7E0FF",
     borderWidth: 1,
-    overflow: "hidden"
+    overflow: "hidden",
+    position: "relative"
   },
   highlightedCard: {
     backgroundColor: "#E3FFE6", // Highlight for the first item
@@ -96,18 +122,24 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 1,
     paddingHorizontal: 10,
+
   },
   descriptionText: {
     fontSize: FontSize.Size.small_3x,
     fontWeight: "500",
     fontFamily: FontFamily.INTER.MEDIUM,
+    width: "85%",
+
   },
   timeText: {
     fontSize: FontSize.Size.small_2x,
     color: "#777",
     fontFamily: FontFamily.INTER.REGULAR,
     fontWeight: 900,
-    alignSelf: "flex-start"
+    alignSelf: "flex-start",
+    position: "absolute",
+    right: 8,
+    top: 8
   },
   svgContainer: {
     position: 'absolute',

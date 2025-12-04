@@ -192,7 +192,7 @@ const Home = () => {
       showNumber={true}
       number={item.battingOrder}
       variant={item.type === "FLEX" ? "orange" :
-        item.position === "DP" ? "blue" :
+        item.position === "DP" ? "blue" : item.originalPosition === "DP" ? "blue" :
           item.position === "OP" ? "green" :
             item.type === "regular" && item.position === "BENCH" ? "grey" : "white"}
       showKebabIcon={false}
@@ -996,7 +996,7 @@ const Home = () => {
           /> */}
 
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 165 }}>
             {NonBenchedPlayers.map((pl, i) => {
               return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
             })}
