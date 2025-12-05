@@ -35,7 +35,7 @@ const Gamelog = () => {
           </WWText>
           <WWScrollView style={[styles.logsContainer, { marginBottom: insets.bottom }]} showIndicator={false}>
             {gameLogState.length != 0 ? <>
-              {gameLogState.map((item, index) => (
+              {gameLogState.reverse().map((item, index) => (
                 <LogCard key={index} item={item} index={index} />
               ))}
             </> : <WWView style={{ justifyContent: "center", alignItems: "center", height: hp(40) }}>

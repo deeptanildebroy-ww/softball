@@ -187,7 +187,7 @@ export default function LinesUpDragScreen() {
             <WWView
                 style={{ flex: 1 }}
             >
-                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
+                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }} contentContainerStyle={{ flexGrow: 1 , paddingBottom : 80}}>
                     {startPlayers.map((pl, i) => {
                         return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
                     })}

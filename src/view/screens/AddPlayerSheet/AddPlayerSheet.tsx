@@ -7,7 +7,6 @@ import {
     WWActionSheetRef,
     WWAnimatedView
 } from "../../components";
-import WWActionSheet from "../../components/ui/WWActionSheet";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useFontSize, useKeyboardHeight } from "../../../hooks";
@@ -46,14 +45,13 @@ const AddPlayerSheet = forwardRef<WWActionSheetRef, AddPlayerSheetProps>(({ drop
                 ? Yup.string().optional() // when editing → not required
                 : Yup.string().required("Fielding position is required"),
         }),
-        onSubmit(values) {
-            console.log("Formik errors:", formik.errors);
-            console.log("Formik touched:", formik.touched);
-            console.log("Player data submitted:", values);
+        onSubmit : (values,formikHelpers) => {
             onSubmit?.(values);
-            formik.resetForm();
+            formikHelpers.resetForm();
             internalRef.current?.hide();
         },
+        validateOnChange : false,
+        validateOnBlur : false,
     });
 
 
