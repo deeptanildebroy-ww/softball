@@ -170,7 +170,7 @@ const Home = () => {
     return gameState.lineup.filter(p => {
 
       // Only Non DP players
-      if (p.position === 'DP') return false;
+      if (p.type === 'DP' || p.type === 'DP_FIELD') return false;
 
       // Must be a starter
       if (!p.starter) return false;
@@ -241,6 +241,11 @@ const Home = () => {
 
 
     console.log('>>>',getDpPlayerId());
+
+  const isDPisFielding = useCallback(() => {
+    return gameState.lineup.find(p => p.fielding && p.type === 'DP_FIELD') !== undefined;
+  }, [gameState]);
+  
     
     
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
@@ -253,8 +258,6 @@ const Home = () => {
     return gameState.lineup.find(p => p.originalPosition === 'DP' && p.reentriesUsed < 2)?.id;
   }, [gameState]);
 
-  console.log('<<<<<<<', getOriginalDPPlayerId());
-
 
   const getOpPlayerId = useCallback(() => {
     return gameState.lineup.find(p => p.position === 'OP')?.id;
@@ -262,10 +265,6 @@ const Home = () => {
 
   const getOpPlayerName = useCallback(() => {
     return gameState.lineup.find(p => p.position === 'OP')?.player ?? 'N/A';
-  }, [gameState]);
-
-  const getOpPlayerbattingOrder = useCallback(() => {
-    return gameState.lineup.find(p => p.position === 'OP')?.battingOrder ?? 'N/A';
   }, [gameState]);
 
   const isInitialDPSame = useCallback(() => {
@@ -454,7 +453,7 @@ const Home = () => {
                   ]
                   : getOpPlayerId()
                     ? [`DP takes the fielding spot of ${getOpPlayerName()}`]
-                    : ["Flex is already batting"]
+                    : isDPisFielding() ? ["DP is already fielding"] : ["Flex is already batting"]
               }
             />
 
