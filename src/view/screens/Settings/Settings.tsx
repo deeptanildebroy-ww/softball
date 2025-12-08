@@ -1,15 +1,18 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
-import { Header, PageBackground } from '../../sections'
-import { WWAnimatedView, WWBlankSpace, WWFlatList, WWText, WWView } from '../../components'
+import React, { useState } from 'react'
+import { Header, ModalHeader, PageBackground } from '../../sections'
+import { WWAnimatedView, WWBlankSpace, WWButton, WWFlatList, WWModal, WWText, WWView } from '../../components'
 import { SettingsStyles } from './Style'
-import { hp, useStylesheet } from '../../../controller'
+import { hp, useStylesheet, wp } from '../../../controller'
 import { ColorName, useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import CardWithIcon from '../../sections/CardWithIcon/SettingsCardComponent'
 import { useNavigation } from '@react-navigation/native'
 import { ScreenParamList, Screens } from '../../../types'
 import { StackNavigationProp } from '@react-navigation/stack'
+import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
+import LottieView from 'lottie-react-native'
+import { AnimatedFile } from '../../../assets'
 
 const settingsData = [
   { id: '1', text: 'Game Log History', screen: Screens.Gamelog },
@@ -20,16 +23,29 @@ const settingsData = [
     screen: ''
     // screen: Screens.TestScreen  // This is for testing purpose
   },
+  {
+    id: '4',
+    text: 'End Simulation',
+    screen: ''
+  },
 ];
 
 const Settings = () => {
   const styles = useStylesheet(SettingsStyles);
   const color = useColor();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
+  const { resetGame } = useSoftballRulesEngine();
+  const [ConfirmationModal, setConfirmationModal] = useState(false);
   const renderItem = ({ item }: { item: { text: string, screen: Screens } }) => (
     <CardWithIcon
       text={item.text}
-      onPress={() =>item.screen && navigation.navigate(item.screen)}
+      onPress={() => {
+        if (item.id != 4) {
+          item.screen && navigation.navigate(item.screen)
+        } else {
+          setConfirmationModal(true)
+        }
+      }}
     />
   );
 
@@ -47,7 +63,67 @@ const Settings = () => {
             showsVerticalScrollIndicator={false}
           />
         </WWAnimatedView>
-      </WWView></PageBackground>
+      </WWView>
+
+      <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
+        <ModalHeader
+          title="End the simulation?"
+          onClose={() => setConfirmationModal(false)}
+        />
+
+        <WWView style={{
+          backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+          borderBottomRightRadius: 16,
+        }}>
+
+          <WWView style={{
+            // flex: 1,
+            flexDirection: "row",
+            marginTop: 10,
+
+          }}>
+            <WWView style={{
+              flex: 1
+            }}>
+
+              <WWButton
+                label='Cancel'
+                type='filled'
+                backgroundColor="#F5523C"
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={() => { setConfirmationModal(false) }}
+              />
+            </WWView>
+            <WWBlankSpace width={wp(2)} />
+            <WWView style={{
+              flex: 1
+            }}>
+
+              <WWButton
+                label='Proceed'
+                type='outline'
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                onPress={() => {
+                  setConfirmationModal(false)
+                  resetGame();
+                  setTimeout(() => {
+                    navigation.navigate(Screens.Welcome)
+                  }, 400)
+                }}
+              />
+            </WWView>
+          </WWView>
+
+        </WWView>
+      </WWModal>
+
+    </PageBackground>
 
 
 

@@ -857,7 +857,7 @@ interface GradientCardProps {
     isTwoButtonEnabled?: boolean
     OnClickUponChangeButton?: (id?: string | number) => void;
     playerRole?: string;
-    playerUnavailable?: boolean; 
+    playerUnavailable?: boolean;
     IsChangeIconRequired?: boolean
 }
 
