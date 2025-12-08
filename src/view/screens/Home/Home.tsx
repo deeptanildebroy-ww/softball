@@ -68,7 +68,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, substitute, substituteBenchForDP , opToFieldFlexToBatDpToBench} = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP , opToFieldFlexToBatDpToBench} = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
@@ -160,7 +160,6 @@ const Home = () => {
   },
     [gameState]);
 
-  console.log('getBenchedPlayerList', getBenchedPlayerList());
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
@@ -169,6 +168,10 @@ const Home = () => {
 
   const eligibleReentryPlayers = useMemo(() => {
     return gameState.lineup.filter(p => {
+
+      // Only Non DP players
+      if (p.position === 'DP') return false;
+
       // Must be a starter
       if (!p.starter) return false;
 
@@ -214,7 +217,7 @@ const Home = () => {
 
 
   const getFlexPlayerName = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'FLEX')?.player ?? 'N/A';
+    return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched)?.player ?? 'N/A';
   }, [gameState]);
 
   const getDpPlayerName = useCallback(() => {
@@ -226,14 +229,21 @@ const Home = () => {
   }, [gameState]);
 
   const getFlexPlayerId = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'FLEX')?.id;
+    return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched)?.id;
   },
     [gameState]);
 
-  const getDpPlayerId = useCallback(() => {
-    return gameState.lineup.find(p => p.position === 'DP')?.id;
-  },
+    
+    const getDpPlayerId = useCallback(() => {
+      return gameState.lineup.find(p => p.position === 'DP')?.id;
+    },
     [gameState]);
+
+
+    console.log('>>>',getDpPlayerId());
+    
+    
+  const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
 
   const getOriginalDPPlayerName = useCallback(() => {
     return gameState.lineup.find(p => p.originalPosition === 'DP')?.player ?? 'N/A';
@@ -242,6 +252,8 @@ const Home = () => {
   const getOriginalDPPlayerId = useCallback(() => {
     return gameState.lineup.find(p => p.originalPosition === 'DP' && p.reentriesUsed < 2)?.id;
   }, [gameState]);
+
+  console.log('<<<<<<<', getOriginalDPPlayerId());
 
 
   const getOpPlayerId = useCallback(() => {
@@ -257,7 +269,11 @@ const Home = () => {
   }, [gameState]);
 
   const isInitialDPSame = useCallback(() => {
-    return getOriginalDPPlayerId() === getDpPlayerId();
+    // if getOriginalDPPlayerId() is not null
+    if (getOriginalDPPlayerId()) {
+      return getOriginalDPPlayerId() === getDpPlayerId();
+    }
+    return false;
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => <>
@@ -311,10 +327,11 @@ const Home = () => {
   const renderOutPlayerCard = (item: any) => <>    <GradientCard
     id={item.id}
     title={item.player}
+    titleStyle={{ color: "rgba(99, 97, 97, 0.64)" }}
     playingPosition={`Playing: ${item.position}`}
-    originalPosition={`Original: ${item.originalPosition}`}
+    originalPosition={`Can't Re-Enter`}
     showNumber={false}
-    variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+    variant='grey'
     showKebabIcon={false}
     // onKebabPress={() => handleKebabPress(item.id)}
     showButton={false}
@@ -325,6 +342,7 @@ const Home = () => {
     onEdit={(id) => {
     }}
     playerRole={`Out of Game`}
+    playerUnavailable={true}
   /></>
 
 
@@ -481,8 +499,8 @@ const Home = () => {
                     const dpPlayerId = getDpPlayerId() || getOriginalDPPlayerId()
                     const opPlayerId = getOpPlayerId()
 
-                    console.log('>>hOME',flexPlayerId,dpPlayerId,opPlayerId);
-                    
+                    console.log('Flex Bats for DP',flexPlayerId,dpPlayerId,opPlayerId);
+
 
                     if(opPlayerId){
                       opToFieldFlexToBatDpToBench(opPlayerId as string, flexPlayerId as string, dpPlayerId as string)
@@ -514,7 +532,7 @@ const Home = () => {
             onClose={() => setReinstateFlexModal(false)}
           />
 
-          {isInitialDPSame() ? 
+          {isInitialDPSame() ?
             <WWView style={{
               padding: 20, backgroundColor: "white",
               borderBottomLeftRadius: 21,
@@ -526,7 +544,7 @@ const Home = () => {
               >
                 You can't Re-instate DP is already playing lineup
               </WWText>
-            </WWView> 
+            </WWView>
           :
            <ScrollView
             style={{
@@ -537,7 +555,7 @@ const Home = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 40 }}
           >
-            
+
             {/* <BlueInfoCard
               heading='Option 2: Bench Player Becomes New DP'
             /> */}
@@ -546,8 +564,19 @@ const Home = () => {
             {getOriginalDPPlayerId() && (
                 <>
                   <BlueInfoCard
-                    heading={`${getOriginalDPPlayerName()} (Original DP) Re-enters`}
-                    onPress={() => {
+                    heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
+                  />
+                  <GradientCard
+                    id={getOriginalDPPlayerId() as string}
+                    title={getOriginalDPPlayerName()}
+                    playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
+                    originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
+                    variant="grey"
+                    showKebabIcon={false}
+                    showButton={true}
+                    showNumber={false}
+                    buttonText="Click for DP"
+                    onButtonPress={() => {
                       const dpPlayerId = getOriginalDPPlayerId()
                       reinstateDp(dpPlayerId as string)
                       setReinstateFlexModal(false)
@@ -828,9 +857,17 @@ const Home = () => {
                     showButton={true}
                     buttonText='Move'
                     onButtonPress={(id) => {
+                      const player = gameState.lineup.find((p) => p.id === id)
+                      const isFlexPlayer = player?.type === 'FLEX'
+
+                      console.log('>>>isFlexPlayer', isFlexPlayer);
+                      
                       const dpPlayerId = getDpPlayerId();
-                      console.log('dpPlayerId', dpPlayerId);
-                      dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
+                      if(isFlexPlayer){
+                        dpPlaysDefenseForFlex(dpPlayerId as string, id as string)
+                      }else{
+                        dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
+                      }
                       setShowDpTakeField(false)
                       actionSheetRef?.current?.hide()
                     }}
@@ -1067,7 +1104,7 @@ const Home = () => {
               ]}
             />
 
-            <LineHeading title='Eligible Re-entry Players' />
+            <LineHeading title='Eligible Re-entry Players (Non DP Players)' />
 
             <FlatList
               showsVerticalScrollIndicator={false}
@@ -1154,7 +1191,6 @@ const Home = () => {
                   </React.Fragment>
                 )
               })}
-              {outOfGamePlayers.length > 0 && <LineHeading title='Out of Game' />}
               {outOfGamePlayers.map((pl, i) => {
                 return (
                   <React.Fragment key={i}>
