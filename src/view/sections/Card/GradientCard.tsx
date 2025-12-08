@@ -856,7 +856,8 @@ interface GradientCardProps {
     notAllowedDelete?: boolean;
     isTwoButtonEnabled?: boolean
     OnClickUponChangeButton?: (id?: string | number) => void;
-    playerRole?: string
+    playerRole?: string;
+    playerUnavailable?: boolean;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -914,7 +915,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     notAllowedDelete = false,
     isTwoButtonEnabled = false,
     OnClickUponChangeButton,
-    playerRole
+    playerRole,
+    playerUnavailable = false,
 
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -1011,7 +1013,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         <Text style={[styles.avatarText, { color: "#3544A7" }]}>
                                             {showNumber ? number : getInitial()}
                                         </Text>
-                                    </WWView> : <LinearGradient colors={['#233ACC', '#586EF6']}
+                                    </WWView> : <LinearGradient colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6'] }
                                         start={{ x: 0, y: 0.7 }}
                                         end={{ x: 1, y: 0.2 }}
                                         style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>

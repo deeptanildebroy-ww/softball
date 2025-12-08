@@ -327,7 +327,7 @@ const Home = () => {
   const renderOutPlayerCard = (item: any) => <>    <GradientCard
     id={item.id}
     title={item.player}
-    titleStyle={{ color: "rgba(202, 195, 195, 0.95)" }}
+    titleStyle={{ color: "rgba(99, 97, 97, 0.64)" }}
     playingPosition={`Playing: ${item.position}`}
     originalPosition={`Can't Re-Enter`}
     showNumber={false}
@@ -342,6 +342,7 @@ const Home = () => {
     onEdit={(id) => {
     }}
     playerRole={`Out of Game`}
+    playerUnavailable={true}
   /></>
 
 
