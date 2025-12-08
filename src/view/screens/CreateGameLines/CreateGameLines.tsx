@@ -1,6 +1,6 @@
 import { View, Text, FlatList, ScrollView } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
-import { hp, useStylesheet } from '../../../controller';
+import { hp, useStylesheet, wp } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
 import { Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelectDropdown, WWText, WWTextInput, WWView } from '../../components';
@@ -154,21 +154,6 @@ export default function CreateGameLines() {
 
     }
 
-    const handleConfirmation = (value: string) => {
-        if (value == "yes") {
-            setConfirmation(value);
-            setTimeout(() => {
-                setConfirmationModal(false);
-            }, 500);
-            setTimeout(() => {
-                navigation.replace(Screens.TabScreen)
-            }, 1000);
-        } else {
-            setConfirmationModal(false);
-
-        }
-
-    }
 
     return (
         <PageBackground>
@@ -252,18 +237,46 @@ export default function CreateGameLines() {
                     backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
                     borderBottomRightRadius: 16,
                 }}>
-                    <WWRadioGroup
-                        options={[
-                            { label: 'Yes', value: 'yes' },
-                            { label: 'No', value: 'no' },
-                        ]}
-                        selectedValue={confirmation}
-                        onValueChange={(value) => {
-                            handleConfirmation(value)
-                        }}
-                        spacing={40}
-                    />
 
+                    <WWView style={{
+                        // flex: 1,
+                        flexDirection: "row",
+                        marginTop: 10,
+
+                    }}>
+                        <WWView style={{
+                            flex: 1
+                        }}>
+
+                            <WWButton
+                                label='Cancel'
+                                type='filled'
+                                backgroundColor="#F5523C"
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={() => { setConfirmationModal(false) }}
+                            />
+                        </WWView>
+                        <WWBlankSpace width={wp(2)} />
+                        <WWView style={{
+                            flex: 1
+                        }}>
+
+                            <WWButton
+                                label='Proceed'
+                                type='outline'
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                onPress={() => {
+                                    navigation.replace(Screens.TabScreen)
+                                }}
+                            />
+                        </WWView>
+                    </WWView>
 
                 </WWView>
             </WWModal>
@@ -338,7 +351,7 @@ export default function CreateGameLines() {
                     backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
                     borderBottomRightRadius: 16,
                 }}>
-                    <WWRadioGroup
+                    {/* <WWRadioGroup
                         options={[
                             { label: 'Yes', value: 'yes' },
                             { label: 'No', value: 'no' },
@@ -354,8 +367,48 @@ export default function CreateGameLines() {
                             }
                         }}
                         spacing={40}
-                    />
+                    /> */}
 
+                                        <WWView style={{
+                        // flex: 1,
+                        flexDirection: "row",
+                        marginTop: 10,
+
+                    }}>
+                        <WWView style={{
+                            flex: 1
+                        }}>
+
+                            <WWButton
+                                label='Cancel'
+                                type='filled'
+                                backgroundColor="#F5523C"
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={() => { setDeleteConfirmationModal(false) }}
+                            />
+                        </WWView>
+                        <WWBlankSpace width={wp(2)} />
+                        <WWView style={{
+                            flex: 1
+                        }}>
+
+                            <WWButton
+                                label='Delete'
+                                type='outline'
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                onPress={() => {
+                                     setDeleteConfirmationModal(false);
+                                deletePlayer(deleteUserRef.current)
+                                }}
+                            />
+                        </WWView>
+                    </WWView>
 
                 </WWView>
             </WWModal>
