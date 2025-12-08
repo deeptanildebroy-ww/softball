@@ -42,6 +42,7 @@ export default function MockLineUpScreen() {
     const deleteUserRef = useRef("");
     const sheetRef = useRef<WWActionSheetRef>(null);
     const errorMessageForModal = useRef("");
+    const checkError = useRef(false)
     const isBtnEnabled = useRef<boolean>(false)
 
 
@@ -191,12 +192,17 @@ export default function MockLineUpScreen() {
         if (res.error) {
             messages = res.message;
             isBtnEnabled.current = true
+            checkError.current = true
         } else {
-            messages = message;
+            messages = 'This will make your lineup official for the pre-game home plate meeting Would you like to proceed?';
             isBtnEnabled.current = false
+            checkError.current = false
+
         }
 
         errorMessageForModal.current = messages
+
+
 
     }, [ConfirmationModal])
 
@@ -290,11 +296,23 @@ export default function MockLineUpScreen() {
                     />
 
                     <WWView style={{
-                        backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        backgroundColor: "white", paddingVertical: checkError.current ? hp(4) : hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
                         borderBottomRightRadius: 16,
                     }}>
 
-                        <WWView style={{
+                        {checkError.current ? (
+                                <WWView style={{ flex: 1 , marginBottom : hp(5) }}>
+                                    <WWButton
+                                        type="themed-outline"
+                                        label="Select Player"
+                                        onPress={() => {
+                                            setConfirmationModal(false)
+                                            sheetRef.current?.show();
+                                        }}
+                                        style={{ marginHorizontal: 20, borderColor: "#2B42D4", height : 60}}
+                                    />
+                                </WWView>
+                        ) : (<WWView style={{
                             // flex: 1,
                             flexDirection: "row",
                             marginTop: 10,
@@ -334,7 +352,7 @@ export default function MockLineUpScreen() {
                                     }}
                                 />
                             </WWView>
-                        </WWView>
+                        </WWView>)}
 
                     </WWView>
                 </WWModal>

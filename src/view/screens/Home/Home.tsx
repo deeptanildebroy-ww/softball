@@ -326,7 +326,7 @@ const Home = () => {
   const renderOutPlayerCard = (item: any) => <>    <GradientCard
     id={item.id}
     title={item.player}
-    titleStyle={{ color: "rgba(99, 97, 97, 0.64)" }}
+    titleStyle={{ color: "rgba(99, 97, 97, 0.64)" , textDecorationLine : 'line-through' }}
     playingPosition={`Playing: ${item.position}`}
     originalPosition={`Can't Re-Enter`}
     showNumber={false}

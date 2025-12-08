@@ -1029,7 +1029,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         )}
 
                         <View style={styles.middleSection}>
-                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }, titleStyle]} >
+                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }, titleStyle ]} >
                                 {title}
                             </Text>
                             <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>
