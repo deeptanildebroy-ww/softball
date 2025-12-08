@@ -855,7 +855,8 @@ interface GradientCardProps {
     notAllowedDelete?: boolean;
     isTwoButtonEnabled?: boolean
     OnClickUponChangeButton?: (id?: string | number) => void;
-    playerRole?: string
+    playerRole?: string,
+    IsChangeIconRequired?: boolean
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -912,7 +913,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     notAllowedDelete = false,
     isTwoButtonEnabled = false,
     OnClickUponChangeButton,
-    playerRole
+    playerRole,
+    IsChangeIconRequired = false
 
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -1046,6 +1048,15 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                                     {isMenuVisible && !isActive && (
                                         <View style={styles.dropdownMenu}>
+
+                                            {IsChangeIconRequired && <Pressable
+                                                onPress={() => {
+                                                    if (isActive) return;
+                                                    setIsMenuVisible(false); OnClickUponChangeButton?.(id)
+                                                }}
+                                                style={({ pressed }) => [styles.menuItem]}>
+                                                <IconComponent.ChangeIcon height={20} width={20} color={colorModel.primaryIndigo100} />
+                                            </Pressable>}
                                             <Pressable
                                                 onPress={handleEdit}
                                                 style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useRef, useEffect } from 'react';
 import { StorageController } from '../store/mmkv/StorageController';
 import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
@@ -10,6 +10,11 @@ import { useSoftballRulesEngine } from './SoftballContext'; // The context we cr
 // ==========================================
 // 1. TYPE DEFINITIONS
 // ==========================================
+
+export interface FieldPositions {
+  P: string; C: string; '1B': string; '2B': string;
+  '3B': string; SS: string; LF: string; CF: string; RF: string;
+}
 
 // Re-exporting types if needed, or import them from SoftballContext
 import { Player, SoftballLineup } from './SoftballContext';
@@ -23,7 +28,7 @@ interface SoftballMockContextType {
   saveMockGame: (newPlayers: any[]) => void;
   updatePlayerName: (playerId: string, newName: string) => void;
   checkLineupStatus: () => { error: boolean; message: string; type?: boolean };
-  addingMockDataToOriginalLinesup: (isLinesupAlreadyCreated: boolean) => void;
+  addingMockDataToOriginalLinesup: () => void;
   swapPlayersPropertiesMock: (idA: string, idB: string) => void;
 
   // Game Actions (Wrapped with Toasts/Logging)
@@ -47,14 +52,11 @@ const SoftballMockContext = createContext<SoftballMockContextType | undefined>(u
 // ==========================================
 
 export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
-  // --- CONSUME OTHER CONTEXTS ---
-  // We use the "Real" engine for saving the final game and getting current state
   const { gameState, saveGame } = useSoftballRulesEngine();
-  // We use the Log engine for recording history
   const { saveGameLog } = useGameLogEngine();
   const sheetRef = useRef<any>(null);
 
-  // --- LOCAL MOCK STATE ---
+  // --- LOCAL MOCK STATE --- 
   const [players, setPlayers] = useState<any>(() => {
     const savedData = StorageController.GET_STRING(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
     if (savedData) {
@@ -69,6 +71,8 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     return MOCK_INITIAL_STATE;
   });
 
+
+
   // --- HELPERS ---
   const toastError = useCallback((message: string) => {
     ToastMessage.TOAST_LONG_BOTTOM(message);
@@ -82,28 +86,341 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     return list.find(p => p.id === id);
   }, []);
 
-  // --- MOCK SPECIFIC ACTIONS ---
-
+  // --- FIXED saveMockGame with proper MMKV sync ---
   const saveMockGame = useCallback((newPlayers: any) => {
     setPlayers(newPlayers);
     StorageController.SET_DATA(
       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-      JSON.stringify(newPlayers) // Ensure SET_DATA handles stringification or do it here
+      JSON.stringify(newPlayers)
     );
   }, []);
 
-  const updatePlayerName = useCallback((playerId: string, newName: string) => {
-    const updatedPlayers = players.map((p: any) => {
-      if (p.id === playerId) {
-        return { ...p, player: newName };
+  const addingConstantData = useCallback(() => {
+    saveMockGame(MOCK_INITIAL_STATE)
+  }, [])
+
+  // --- FIXED deletePlayer function ---
+  const deletePlayer = useCallback((playerId: string) => {
+    setPlayers(currentPlayers => {
+      const playerToDelete = currentPlayers.find(p => p.id === playerId);
+
+      if (!playerToDelete) {
+        showToast({
+          type: "warning",
+          title: "Player not found",
+          message: "Player not found"
+        });
+        return currentPlayers; // Return unchanged state
       }
-      return p;
+
+      const updatedLineup = currentPlayers.filter(p => p.id !== playerId);
+
+      // Sync with MMKV storage
+      StorageController.SET_DATA(
+        PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+        JSON.stringify(updatedLineup)
+      );
+
+      showToast({
+        type: "success",
+        title: "Player removed",
+        message: `${playerToDelete.player} has been removed.`
+      });
+
+      return updatedLineup; // Return new filtered state
     });
-    saveMockGame(updatedPlayers);
-  }, [players, saveMockGame]);
+  }, []); // Empty dependencies - using functional update
+
+  // --- FIXED updatePlayerName ---
+  const updatePlayerName = useCallback((playerId: string, newName: string) => {
+    setPlayers(currentPlayers => {
+      const updatedPlayers = currentPlayers.map((p: any) => {
+        if (p.id === playerId) {
+          return { ...p, player: newName };
+        }
+        return p;
+      });
+
+      // Sync with MMKV storage
+      StorageController.SET_DATA(
+        PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+        JSON.stringify(updatedPlayers)
+      );
+
+      return updatedPlayers;
+    });
+  }, []);
+
+  // --- FIXED addPlayer ---
+  const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
+    setPlayers(currentPlayers => {
+      if (newPlayer.position !== "BENCH") {
+        const exists = currentPlayers.some(ele =>
+          ele.position === newPlayer.position || ele.type === newPlayer.position
+        );
+        if (exists) {
+          showToast({ type: "warning", title: "Already exists", message: "Player already exists" });
+          return currentPlayers; // Return unchanged
+        }
+      }
+
+      const getNextBattingOrder = () => {
+        const starterOrders = currentPlayers
+          .filter(p => p.type !== "BENCH")
+          .map(p => p.battingOrder)
+          .sort((a, b) => a - b);
+
+        for (let i = 1; i <= starterOrders.length; i++) {
+          if (!starterOrders.includes(i)) return i;
+        }
+        return starterOrders.length + 1;
+      };
+
+      const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
+      const getRemainingPosition = () => {
+        const taken = currentPlayers.map(p => p.position);
+        return FIELD_ORDER.find(pos => !taken.includes(pos)) ?? null;
+      };
+
+      let playerToAdd: Player;
+
+      if (newPlayer?.position === "FLEX") {
+        const remainingPos = getRemainingPosition();
+        if (!remainingPos) {
+          console.warn("No remaining fielding position available for FLEX");
+          return currentPlayers; // Return unchanged
+        }
+        playerToAdd = {
+          ...newPlayer,
+          id: generateUUID(),
+          starter: true,
+          isBenched: false,
+          batting: true,
+          fielding: true,
+          battingOrder: getNextBattingOrder(),
+          position: remainingPos,
+          originalPosition: remainingPos,
+          type: "FLEX",
+          originalType: "FLEX",
+          reentriesUsed: 0,
+        };
+      } else if (newPlayer?.position === "DP") {
+        playerToAdd = {
+          ...newPlayer,
+          id: generateUUID(),
+          starter: true,
+          isBenched: false,
+          batting: true,
+          fielding: false,
+          battingOrder: getNextBattingOrder(),
+          position: "DP",
+          originalPosition: "DP",
+          type: "DP",
+          originalType: "DP",
+          reentriesUsed: 0,
+        };
+      } else {
+        playerToAdd = {
+          ...newPlayer,
+          id: generateUUID(),
+          starter: newPlayer.position !== "BENCH",
+          isBenched: newPlayer.position === "BENCH",
+          batting: true,
+          fielding: newPlayer.position !== "BENCH",
+          battingOrder: getNextBattingOrder(),
+          position: newPlayer.position,
+          originalPosition: newPlayer.position,
+          type: newPlayer.position === "BENCH" ? "BENCH" : "regular",
+          originalType: "regular",
+          reentriesUsed: 0,
+        };
+      }
+
+      const updatedLineup = [...currentPlayers, playerToAdd];
+
+      // Sync with MMKV storage
+      StorageController.SET_DATA(
+        PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+        JSON.stringify(updatedLineup)
+      );
+
+      showToast({
+        type: "success",
+        title: "Player added",
+        message: `${playerToAdd.player} has been added.`
+      });
+
+      return updatedLineup;
+    });
+  }, []);
+
+  // --- FIXED swapPlayersPropertiesMock ---
+  const swapPlayersPropertiesMock = useCallback((idA: string, idB: string) => {
+    setPlayers(currentPlayers => {
+      const playerA = currentPlayers.find(p => p.id === idA);
+      const playerB = currentPlayers.find(p => p.id === idB);
+
+      if (!playerA || !playerB) {
+        showToast({
+          type: "warning",
+          title: "Player not found",
+          message: "One or both players not found."
+        });
+        return currentPlayers; // Return unchanged
+      }
+
+      const updatedPlayers = currentPlayers.map(p => {
+        if (p.id === idA) return { ...p, player: playerB.player };
+        if (p.id === idB) return { ...p, player: playerA.player };
+        return p;
+      });
+
+      // Sync with MMKV storage
+      StorageController.SET_DATA(
+        PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+        JSON.stringify(updatedPlayers)
+      );
+
+      showToast({
+        type: "success",
+        title: "Position Swap",
+        message: `${playerA.player} and ${playerB.player} swapped positions.`
+      });
+
+      return updatedPlayers;
+    });
+  }, []);
+
+  const getAvailablePositions = useCallback(() => {
+    const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
+    const lineup = players ?? [];
+
+    const takenFieldPositions = lineup
+      .filter(p => p.fielding === true)
+      .map(p => p.position);
+
+    const defensiveCount = takenFieldPositions.length;
+    const dpSelected = lineup.some(p => p.type === "DP");
+    const flexSelected = lineup.some(p => p.type === "FLEX");
+
+    const remainingFieldPositions = FIELD_ORDER
+      .filter(pos => !takenFieldPositions.includes(pos))
+      .map(pos => ({ label: pos, value: pos }));
+
+    const dropdown: { label: string; value: string }[] = [];
+
+    if (defensiveCount < 8) {
+      dropdown.push(...remainingFieldPositions);
+      dropdown.push({ label: "BENCH", value: "BENCH" });
+      return dropdown;
+    }
+
+    if (defensiveCount === 8) {
+      if (!dpSelected) {
+        dropdown.push(...remainingFieldPositions);
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+      if (dpSelected && !flexSelected) {
+        dropdown.push({ label: "FLEX", value: "FLEX" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+    if (defensiveCount === 9 && !flexSelected && !dpSelected) {
+      if (!dpSelected) {
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+      if (!dpSelected && flexSelected) {
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+    if (defensiveCount === 9 && flexSelected && !dpSelected) {
+      if (!dpSelected && flexSelected) {
+        dropdown.push({ label: "DP", value: "DP" });
+        dropdown.push({ label: "BENCH", value: "BENCH" });
+        return dropdown;
+      }
+    }
+
+    if (defensiveCount === 9 && dpSelected && !flexSelected) {
+      dropdown.push({ label: "FLEX", value: "FLEX" });
+      dropdown.push({ label: "BENCH", value: "BENCH" });
+      return dropdown;
+    }
+
+    dropdown.push({ label: "BENCH", value: "BENCH" });
+    return dropdown;
+  }, [players]);
+
+  const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
+    const activePlayers = players;
+    const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+    const positions = activePlayers.map(p => p.position);
+    const types = activePlayers.map(p => p.type);
+
+    const hasDPorOP = positions.includes("DP") || positions.includes("OP");
+    const hasFlexorFlexBat = types.includes("FLEX") || types.includes("FLEX_BAT");
+    const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
+    const starterCount = activePlayers.filter(p => p.position !== "BENCH").length;
+
+    const requiredCount = hasFlexorFlexBat || hasDPorOP ? 10 : 9;
+
+    if (starterCount < requiredCount) {
+      const missing = requiredCount - starterCount;
+      const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
+
+      if (missing === 1 && missingCorePositions.length === 1 && hasDPorOP) {
+        return { error: true, message: `You need a Flex player to continue.` };
+      }
+
+      if (!hasDPorOP && hasFlexorFlexBat) {
+        return { error: true, message: `You need a DP player to continue.` };
+      }
+
+      if (missing === 1 && missingCorePositions.length === 1) {
+        return { error: true, message: `You need 1 more player: ${missingCorePositions[0]}` };
+      }
+      if (missing === 2 && missingCorePositions.length === 2) {
+        return { error: true, message: `You need 2 more players: ${missingCorePositions.join(", ")}` };
+      }
+      return { error: true, message: `You need ${missing} more player${missing > 1 ? "s" : ""} to continue.` };
+    }
+
+    const missingCore = corePositions.filter(pos => !coreFilledPositions.includes(pos));
+    if (missingCore.length > 0) {
+      return { error: true, message: `Missing required positions: ${missingCore.join(", ")}` };
+    }
+
+    const duplicateCore = coreFilledPositions.filter(
+      (pos, idx) => coreFilledPositions.indexOf(pos) !== idx
+    );
+    if (duplicateCore.length > 0) {
+      return { error: true, message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}` };
+    }
+
+    if (hasFlexorFlexBat && !hasDPorOP) {
+      return { error: true, message: `FLEX can be selected only when DP is selected.` };
+    }
+
+    saveGameLog({
+      id: generateUUID(),
+      log: "Line Up has been validated successfully.",
+      type: 'target',
+      timestamp: new Date().toISOString()
+    });
+
+    return { error: false };
+  }, [players, saveGameLog]);
 
   const checkLineupStatus = useCallback(() => {
-    if (gameState.lineup.length !== 0) {
+    if (gameState.lineup?.length !== 0) {
       return {
         error: true,
         message: "Lineup already exists — adding mock data will overwrite your current lineup.",
@@ -117,7 +434,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [gameState]);
 
-  const addingMockDataToOriginalLinesup = useCallback((isLinesupAlreadyCreated: boolean) => {
+  const addingMockDataToOriginalLinesup = useCallback(() => {
     const mockPlayers = players;
 
     // Map mock players to lineup format
@@ -149,8 +466,10 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
+    const isLinesupAlreadyCreated = gameState.lineup.length != 0
+
     if (isLinesupAlreadyCreated) {
-      saveGame(newGameState);
+      saveGame({ ...newGameState, name: gameState.name });
       saveGameLog({
         id: generateUUID(),
         log: "Mock Line Up updated.",
@@ -170,26 +489,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       });
     }
   }, [gameState, players, saveGame, saveGameLog]);
-
-  const swapPlayersPropertiesMock = useCallback((idA: string, idB: string) => {
-    const playerA = players.find(p => p.id === idA);
-    const playerB = players.find(p => p.id === idB);
-
-    if (!playerA || !playerB) {
-      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
-      return;
-    }
-
-    const updatedPlayers = players.map(p => {
-      if (p.id === idA) return { ...p, player: playerB.player };
-      if (p.id === idB) return { ...p, player: playerA.player };
-      return p;
-    });
-
-    saveMockGame(updatedPlayers);
-    showToast({ type: "success", title: "Position Swap", message: `${playerA.player} and ${playerB.player} swapped positions.` })
-
-  }, [players, saveMockGame, toastError, toastSuccess, saveGameLog, generateUUID]);
 
 
 
@@ -308,7 +607,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const pB = getPlayer(idB, gameState.lineup);
 
     if (!pA || !pB) {
-       showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
+      showToast({ type: "warning", title: "Swap Not Allowed", message: "Both players must be currently fielding to swap positions." })
       return;
     }
 
@@ -758,8 +1057,8 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const flexPlayer = getPlayer(flexPlayerId, gameState.lineup);
     const dpPlayer = getPlayer(dpPlayerId, gameState.lineup);
 
-    console.log(">>>SAsdfgsgd>",opPlayer,flexPlayer,dpPlayer);
-    
+    console.log(">>>SAsdfgsgd>", opPlayer, flexPlayer, dpPlayer);
+
 
     // Validation
     if (!opPlayer || !flexPlayer || !dpPlayer) {
@@ -933,7 +1232,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     substituteBenchForFlex,
     opToFieldFlexToBatDpToBench,
     reinstateDp,
-    getPlayer
+    getPlayer,
+    addPlayer,
+    getAvailablePositions,
+    validateFullLineup,
+    deletePlayer,
+    addingConstantData
   };
 
   return (
@@ -953,3 +1257,13 @@ export const useSoftballMockRulesEngine = () => {
   }
   return context;
 };
+
+
+
+
+
+
+
+
+
+

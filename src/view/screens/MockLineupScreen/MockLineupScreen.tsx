@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
-import { WWActionSheetRef, WWBlankSpace, WWButton, WWModal, WWView } from '../../components';
+import { WWActionSheetRef, WWBlankSpace, WWButton, WWImage, WWModal, WWView } from '../../components';
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -11,16 +11,18 @@ import { PersistanceStorageKey } from '../../../store/mmkv/PersistanceStorageKey
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import LottieView from 'lottie-react-native';
-import { AnimatedFile } from '../../../assets';
-import { useNavigation } from '@react-navigation/native';
+import { AnimatedFile, ImageName } from '../../../assets';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Screens } from '../../../types';
 import { Alert, FlatList, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getVariant } from '../../../utils/getVariant';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
+import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
+import { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 
 export default function MockLineUpScreen() {
-    const { players, setPlayers, saveMockGame, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
+    const { players, setPlayers, saveMockGame, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
 
@@ -36,6 +38,12 @@ export default function MockLineUpScreen() {
     const [restPlayer, setRestPlayer] = useState<any>([]);
     const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
     const firstBenchIndex = restPlayer?.findIndex(p => p?.position?.toLowerCase() === "bench");
+    const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
+    const deleteUserRef = useRef("");
+    const sheetRef = useRef<WWActionSheetRef>(null);
+    const errorMessageForModal = useRef("");
+    const isBtnEnabled = useRef<boolean>(false)
+
 
 
     useEffect(() => {
@@ -96,8 +104,12 @@ export default function MockLineUpScreen() {
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.battingOrder}
                         variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-                        showKebabIcon={false}
-                        isTwoButtonEnabled={true}
+                        showKebabIcon={true}
+                        // isTwoButtonEnabled={true}
+                        onDelete={(id) => {
+                            setDeleteConfirmationModal(true)
+                            deleteUserRef.current = id;
+                        }}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -107,9 +119,10 @@ export default function MockLineUpScreen() {
                             setChangePositionModal(true);
                             changeUserData.current = item;
                         }}
-                        notAllowedDelete={true}
+                        // notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
+                        IsChangeIconRequired={true}
 
                     />
                 </WWView>
@@ -138,8 +151,12 @@ export default function MockLineUpScreen() {
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.player?.charAt(0).toUpperCase()}
                         variant={"grey"}
-                        showKebabIcon={false}
-                        isTwoButtonEnabled={true}
+                        showKebabIcon={true}
+                        // isTwoButtonEnabled={true}
+                        onDelete={(id) => {
+                            setDeleteConfirmationModal(true)
+                            deleteUserRef.current = id;
+                        }}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -149,9 +166,10 @@ export default function MockLineUpScreen() {
                             setChangePositionModal(true);
                             changeUserData.current = item;
                         }}
-                        notAllowedDelete={true}
+                        // notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
+                        IsChangeIconRequired={true}
                     />
                 </WWView>
             );
@@ -160,6 +178,27 @@ export default function MockLineUpScreen() {
     );
 
 
+    useEffect(() => {
+        addingConstantData()
+    }, []);
+
+
+
+    useEffect(() => {
+        let messages: string;
+
+        const res = validateFullLineup();
+        if (res.error) {
+            messages = res.message;
+            isBtnEnabled.current = true
+        } else {
+            messages = message;
+            isBtnEnabled.current = false
+        }
+
+        errorMessageForModal.current = messages
+
+    }, [ConfirmationModal])
 
 
 
@@ -176,7 +215,7 @@ export default function MockLineUpScreen() {
                         return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
                     })}
                     <WWView>
-                        <LineHeading title='Available Bench' />
+                        {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
                         {benchPlayer.map((pl, i) => {
                             return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
                         })}
@@ -184,37 +223,29 @@ export default function MockLineUpScreen() {
 
                 </ScrollView>
 
-                {/* Sticky Footer Button */}
-                <WWView style={{
-                    paddingHorizontal: 16,
-                    paddingTop: 16,
-                    paddingBottom: insets.bottom ? insets.bottom : 20,
+                <WWView style={styles.bottomButtomConatainer}>
+                    <WWView style={{ flex: 1 }}>
+                        <WWButton
+                            type="themed-outline"
+                            label="ADD PLAYER"
+                            rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
+                            onPress={() => sheetRef.current?.show()}
+                            style={[styles.Bottombutton, { backgroundColor: '#FFFFFF', }]}
 
-                }}>
-                    <WWButton
-                        label="SUBMIT"
-                        labelStyle={{
-                            fontFamily: FontFamily.OSWALD.MEDIUM,
-                            fontSize: FontSize.Size.small_4x,
-                            fontWeight: '500'
-                        }}
-                        type="filled"
-                        size="medium"
-                        rightIcon={
-                            <LottieView
-                                style={{
-                                    height: 24,
-                                    width: 24,
-                                }}
-                                source={AnimatedFile.WhiteArrow}
-                                autoPlay
-                                loop
-                            />
-                        }
-                        onPress={() => {
-                            setConfirmationModal(true)
-                        }}
-                    />
+                        />
+                    </WWView>
+
+                    <WWView style={{ flex: 1 }}>
+                        <WWButton
+                            type='secondary'
+                            label="Submit"
+                            rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                            onPress={() => {
+                                setConfirmationModal(true)
+                            }}
+                            style={styles.Bottombutton}
+                        />
+                    </WWView>
                 </WWView>
 
                 {/* Edit Sheet */}
@@ -245,10 +276,15 @@ export default function MockLineUpScreen() {
                     }}
                 />
 
+                <AddPlayerSheet
+                    ref={sheetRef}
+                    dropdownItems={getAvailablePositions() ?? []}
+                    onSubmit={(playerData) => { addPlayer(playerData) }}
+                />
 
                 <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
                     <ModalHeader
-                        title={message}
+                        title={errorMessageForModal.current}
                     //  title="Are you sure you want to proceed?"
                     // onClose={() => setConfirmationModal(false)}
                     />
@@ -287,14 +323,14 @@ export default function MockLineUpScreen() {
                                 <WWButton
                                     label='Proceed'
                                     type='outline'
-                                    // backgroundColor="#F5523C"
+                                    disabled={isBtnEnabled.current}
                                     rightIcon={<LottieView style={{
                                         height: 30,
                                         width: 40
                                     }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                     onPress={() => {
-                                        addingMockDataToOriginalLinesup(type);
-                                        navigation.replace(Screens.CreateGameLinesUp)
+                                        addingMockDataToOriginalLinesup();
+                                        navigation.replace(Screens.TabScreen)
                                     }}
                                 />
                             </WWView>
@@ -371,6 +407,46 @@ export default function MockLineUpScreen() {
 
                             </ScrollView>
                         </WWView>
+                    </WWView>
+                </WWModal>
+
+                {/* Delete Confirmation Modal */}
+                <WWModal isVisible={deleteConfirmationModal} onRequestClose={() => setDeleteConfirmationModal(false)} >
+                    <ModalHeader
+                        title="Are you sure you want to delete?"
+                    // showCloseButton={false}
+
+                    />
+
+                    <WWView style={{
+                        backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16,
+                    }}>
+                        <WWView style={{ flexDirection: "row", gap: 10 }}>
+                            <WWView style={{ flex: 1 }}>
+                                <WWButton
+                                    type="filled"
+                                    label="Delete"
+                                    onPress={() => {
+                                        setDeleteConfirmationModal(false);
+                                        deletePlayer(deleteUserRef.current)
+                                    }}
+                                    style={{ height: 50 }}
+                                />
+                            </WWView>
+
+                            <WWView style={{ flex: 1 }}>
+                                <WWButton
+                                    type='secondary'
+                                    label="Cancel"
+                                    onPress={() => setDeleteConfirmationModal(false)}
+                                    style={{ height: 50 }}
+                                />
+                            </WWView>
+                        </WWView>
+
+
+
                     </WWView>
                 </WWModal>
 
