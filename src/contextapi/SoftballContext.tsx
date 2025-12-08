@@ -679,7 +679,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' as PlayerType };
       }
       if (p.id === flexId) {
-        return { ...p, fielding: false, position: null, isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, fielding: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
       }
       return p;
     });
