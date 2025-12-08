@@ -835,6 +835,7 @@ type ButtonVariant = 'white' | 'orange';
 interface GradientCardProps {
     id?: string | number; // Added ID prop
     title?: string;
+    titleStyle?: TextStyle;
     playingPosition?: string;
     originalPosition?: string;
     showNumber?: boolean;
@@ -892,6 +893,7 @@ const BUTTON_STYLES = {
 const GradientCard: React.FC<GradientCardProps> = ({
     id, // Destructure ID
     title = 'Casey Weiss',
+    titleStyle,
     playingPosition = 'DP',
     originalPosition = 'DP',
     showNumber = true,
@@ -1023,7 +1025,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         )}
 
                         <View style={styles.middleSection}>
-                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }]} >
+                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" },titleStyle]} >
                                 {title}
                             </Text>
                             <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>

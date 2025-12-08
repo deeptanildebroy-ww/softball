@@ -356,22 +356,35 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const positions = activePlayers.map(p => p.position);
     const types = activePlayers.map(p => p.type);
 
-    const hasDPorOP = positions.includes("DP") || positions.includes("OP");
-    const hasFlexorFlexBat = types.includes("FLEX") || types.includes("FLEX_BAT");
+    const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT");
+    const hasFlex = types.includes("FLEX") || types.includes("FLEX_BAT");
+
+
     const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
     const starterCount = activePlayers.filter(p => p.position !== "BENCH").length;
 
-    const requiredCount = hasFlexorFlexBat || hasDPorOP ? 10 : 9;
+    const requiredCount = hasFlex || hasDP ? 10 : 9;
+
+    console.table({
+      hasDP,
+      hasFlex,
+      positions,
+      types,
+      corePositions,
+      coreFilledPositions,
+      starterCount,
+      requiredCount,
+    })
 
     if (starterCount < requiredCount) {
       const missing = requiredCount - starterCount;
       const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
 
-      if(missing === 1 && missingCorePositions.length === 1 && hasDPorOP){
+      if(missing === 1 && missingCorePositions.length === 1 && hasDP){
         return { error: true, message: `You need a Flex player to continue.` };
       }
 
-      if(!hasDPorOP && hasFlexorFlexBat){
+      if(!hasDP && hasFlex){
         return { error: true, message: `You need a DP player to continue.` };
       }
 
@@ -396,7 +409,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return { error: true, message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}` };
     }
 
-    if (hasFlexorFlexBat && !hasDPorOP) {
+    if (hasFlex && !hasDP) {
       return { error: true, message: `FLEX can be selected only when DP is selected.` };
     }
 
@@ -706,7 +719,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: reg!.position };
+        return { ...p, fielding: true, position: reg!.position, type : 'DP_FIELD' as PlayerType };
       }
       if (p.id === regularId) {
         return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };

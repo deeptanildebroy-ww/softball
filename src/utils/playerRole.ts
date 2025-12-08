@@ -8,6 +8,9 @@ type playerRoleType = {
 }
 export default function playerRole({ type, position }: playerRoleType) {
     if (type.toLowerCase() == "flex") {
+        if(position === 'Bench'){
+            return ALL_POSITION["BENCH"]
+        }
         return ALL_POSITION["FLEX"]
     }
     const posKey = position.toUpperCase() as keyof typeof ALL_POSITION;
