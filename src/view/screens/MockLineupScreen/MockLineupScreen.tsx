@@ -371,7 +371,7 @@ export default function MockLineUpScreen() {
                         <BlueInfoCard
                             heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
                         />
-                        <WWView style={{ height: "82%" }}>
+                        <WWView style={{ height: "85%" }}>
                             <ScrollView showsVerticalScrollIndicator={false}>
                                 {restPlayer?.map((item, index) => {
                                     const showBenchHeading = index === firstBenchIndex;

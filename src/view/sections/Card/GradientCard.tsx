@@ -1015,21 +1015,32 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         <Text style={[styles.avatarText, { color: "#3544A7" }]}>
                                             {showNumber ? number : getInitial()}
                                         </Text>
-                                    </WWView> : <LinearGradient colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6']}
-                                        start={{ x: 0, y: 0.7 }}
-                                        end={{ x: 1, y: 0.2 }}
-                                        style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                        <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                    </LinearGradient>}
+                                    </WWView> :
+                                    <View style={{
+                                        width: 45,
+                                        height: 45,
+                                        borderRadius: 40,
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        overflow: 'hidden',
+                                    }}>
+                                        <LinearGradient colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6']}
+                                            start={{ x: 0, y: 0.7 }}
+                                            end={{ x: 1, y: 0.2 }}
+                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
+                                            <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
+                                                {showNumber ? number : getInitial()}
+                                            </Text>
+                                        </LinearGradient>
+                                    </View>
+                                }
 
 
                             </View>
                         )}
 
                         <View style={styles.middleSection}>
-                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }, titleStyle ]} >
+                            <Text style={[styles.title, { color: variant == "blue" || variant == "green" || variant == "orange" ? "#FFFFFF" : "#3544A7" }, titleStyle]} >
                                 {title}
                             </Text>
                             <Text style={[styles.subtitle, { color: textColor }]}>{playingPosition}</Text>

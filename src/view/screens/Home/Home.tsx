@@ -68,7 +68,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP , opToFieldFlexToBatDpToBench} = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
 
 
   useEffect(() => {
@@ -233,21 +233,21 @@ const Home = () => {
   },
     [gameState]);
 
-    
-    const getDpPlayerId = useCallback(() => {
-      return gameState.lineup.find(p => p.position === 'DP')?.id;
-    },
+
+  const getDpPlayerId = useCallback(() => {
+    return gameState.lineup.find(p => p.position === 'DP')?.id;
+  },
     [gameState]);
 
 
-    console.log('>>>',getDpPlayerId());
+  console.log('>>>', getDpPlayerId());
 
   const isDPisFielding = useCallback(() => {
     return gameState.lineup.find(p => p.fielding && p.type === 'DP_FIELD') !== undefined;
   }, [gameState]);
-  
-    
-    
+
+
+
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
 
   const getOriginalDPPlayerName = useCallback(() => {
@@ -326,7 +326,7 @@ const Home = () => {
   const renderOutPlayerCard = (item: any) => <>    <GradientCard
     id={item.id}
     title={item.player}
-    titleStyle={{ color: "rgba(99, 97, 97, 0.64)" , textDecorationLine : 'line-through' }}
+    titleStyle={{ color: "rgba(99, 97, 97, 0.64)", textDecorationLine: 'line-through' }}
     playingPosition={`Playing: ${item.position}`}
     originalPosition={`Can't Re-Enter`}
     showNumber={false}
@@ -498,13 +498,13 @@ const Home = () => {
                     const dpPlayerId = getDpPlayerId() || getOriginalDPPlayerId()
                     const opPlayerId = getOpPlayerId()
 
-                    console.log('Flex Bats for DP',flexPlayerId,dpPlayerId,opPlayerId);
+                    console.log('Flex Bats for DP', flexPlayerId, dpPlayerId, opPlayerId);
 
 
-                    if(opPlayerId){
+                    if (opPlayerId) {
                       opToFieldFlexToBatDpToBench(opPlayerId as string, flexPlayerId as string, dpPlayerId as string)
                     }
-                    else{
+                    else {
                       flexBatsForDP(flexPlayerId as string, dpPlayerId as string)
                     }
 
@@ -544,102 +544,102 @@ const Home = () => {
                 You can't Re-instate DP is already playing lineup
               </WWText>
             </WWView>
-          :
-           <ScrollView
-            style={{
-              padding: 20, backgroundColor: "white",
-              borderBottomLeftRadius: 21,
-              borderBottomRightRadius: 21,
-            }}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 40 }}
-          >
+            :
+            <ScrollView
+              style={{
+                padding: 20, backgroundColor: "white",
+                borderBottomLeftRadius: 21,
+                borderBottomRightRadius: 21,
+              }}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 40 }}
+            >
 
-            {/* <BlueInfoCard
+              {/* <BlueInfoCard
               heading='Option 2: Bench Player Becomes New DP'
             /> */}
-            {!getOpPlayerId() ? <>
+              {!getOpPlayerId() ? <>
 
-            {getOriginalDPPlayerId() && (
-                <>
-                  <BlueInfoCard
-                    heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
-                  />
-                  <GradientCard
-                    id={getOriginalDPPlayerId() as string}
-                    title={getOriginalDPPlayerName()}
-                    playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
-                    originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
-                    variant="grey"
-                    showKebabIcon={false}
-                    showButton={true}
-                    showNumber={false}
-                    buttonText="Click for DP"
-                    onButtonPress={() => {
-                      const dpPlayerId = getOriginalDPPlayerId()
-                      reinstateDp(dpPlayerId as string)
-                      setReinstateFlexModal(false)
-                      actionSheetRef?.current?.hide()
-                    }}
-                  />
-                  <WWBlankSpace height={hp(1)} />
-                </>)}
-            <BlueInfoCard
-              heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
-            />
-
-            <LineHeading title='Select Bench Players' />
-
-            <FlatList
-              ListEmptyComponent={() => (
-                <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
-                    No bench players available
-                  </WWText>
-                </WWView>
-              )}
-              data={getBenchedPlayerList().filter((p) => !p.starter)}
-              renderItem={({ item }) => {
-                return <GradientCard
-                  key={item.id}
-                  id={item.id}
-                  title={item.player}
-                  playingPosition={`Playing: ${item.position}`}
-                  originalPosition={`Original: ${item.originalPosition}`}
-                  variant="grey"
-                  showKebabIcon={false}
-                  showButton={true}
-                  showNumber={false}
-                  buttonText="Click for DP"
-                  onButtonPress={(id) => {
-                    substituteBenchForDP(id as string);
-                    setReinstateFlexModal(false);
-                    setTimeout(() => {
-                      actionSheetRef?.current?.hide()
-                    }, 300);
-                  }}
+                {getOriginalDPPlayerId() && (
+                  <>
+                    <BlueInfoCard
+                      heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
+                    />
+                    <GradientCard
+                      id={getOriginalDPPlayerId() as string}
+                      title={getOriginalDPPlayerName()}
+                      playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
+                      originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
+                      variant="grey"
+                      showKebabIcon={false}
+                      showButton={true}
+                      showNumber={false}
+                      buttonText="Click for DP"
+                      onButtonPress={() => {
+                        const dpPlayerId = getOriginalDPPlayerId()
+                        reinstateDp(dpPlayerId as string)
+                        setReinstateFlexModal(false)
+                        actionSheetRef?.current?.hide()
+                      }}
+                    />
+                    <WWBlankSpace height={hp(1)} />
+                  </>)}
+                <BlueInfoCard
+                  heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
                 />
-              }}
-              keyExtractor={(_, index) => index.toString()}
-            />
 
-            </> : (<>
-            <BlueInfoCard
-              heading={`You can't Re-instate as DP is already playing with a position`}
-            />
-            </>)}
-            <WWBlankSpace height={hp(1)} />
-            <WWButton
-              label="Cancel"
-              type="filled"
-              backgroundColor={"#F5523C"}
-              rightIcon={<LottieView style={{
-                height: 30,
-                width: 40
-              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { setReinstateFlexModal(false) }}
-            />
-          </ScrollView>}
+                <LineHeading title='Select Bench Players' />
+
+                <FlatList
+                  ListEmptyComponent={() => (
+                    <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                      <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
+                        No bench players available
+                      </WWText>
+                    </WWView>
+                  )}
+                  data={getBenchedPlayerList().filter((p) => !p.starter)}
+                  renderItem={({ item }) => {
+                    return <GradientCard
+                      key={item.id}
+                      id={item.id}
+                      title={item.player}
+                      playingPosition={`Playing: ${item.position}`}
+                      originalPosition={`Original: ${item.originalPosition}`}
+                      variant="grey"
+                      showKebabIcon={false}
+                      showButton={true}
+                      showNumber={false}
+                      buttonText="Click for DP"
+                      onButtonPress={(id) => {
+                        substituteBenchForDP(id as string);
+                        setReinstateFlexModal(false);
+                        setTimeout(() => {
+                          actionSheetRef?.current?.hide()
+                        }, 200);
+                      }}
+                    />
+                  }}
+                  keyExtractor={(_, index) => index.toString()}
+                />
+
+              </> : (<>
+                <BlueInfoCard
+                  heading={`You can't Re-instate as DP is already playing with a position`}
+                />
+              </>)}
+              <WWBlankSpace height={hp(1)} />
+              <WWButton
+                label="Cancel"
+                type="filled"
+                backgroundColor={"#F5523C"}
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                onPress={() => { setReinstateFlexModal(false) }}
+              />
+            </ScrollView>}
 
         </WWModal>
 
@@ -647,7 +647,7 @@ const Home = () => {
         <WWModal
           isVisible={changePositionFirst}
           onRequestClose={() => setChangePositionFirst(false)}
-          additionalStyles={{ maxHeight: "90%" }}
+          // additionalStyles={{ maxHeight: "90%" }}
         >
 
           <ModalHeader
@@ -655,8 +655,12 @@ const Home = () => {
             onClose={() => setChangePositionFirst(false)}
           />
 
-          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+          <WWView style={{ 
+
+            padding: 20, 
+            backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
             {/* <LineHeading title='Select who Blake Martinez will replace' fontSize={FontSize.Size.small_2x} /> */}
+
 
             <FlatList
               showsVerticalScrollIndicator={false}
@@ -719,7 +723,9 @@ const Home = () => {
             onClose={() => setChangePositionSecond(false)}
           />
 
-          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+          <WWView style={{
+            height: "85%",
+             padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
 
             <BlueInfoCard
               // heading='Sarah Jones currently plays 1B. Change positions with:'
@@ -860,11 +866,11 @@ const Home = () => {
                       const isFlexPlayer = player?.type === 'FLEX'
 
                       console.log('>>>isFlexPlayer', isFlexPlayer);
-                      
+
                       const dpPlayerId = getDpPlayerId();
-                      if(isFlexPlayer){
+                      if (isFlexPlayer) {
                         dpPlaysDefenseForFlex(dpPlayerId as string, id as string)
-                      }else{
+                      } else {
                         dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
                       }
                       setShowDpTakeField(false)
@@ -1248,8 +1254,11 @@ const Home = () => {
                   label="Flex bats for dp"
                   type="outline"
                   onPress={() => {
-                    setOpenSubstitution(true);
                     actionSheetRef?.current?.hide()
+                    setTimeout(() => {
+                      setOpenSubstitution(true);
+                    }, 200);
+
                   }}
                 />
                 <WWButton
@@ -1257,7 +1266,12 @@ const Home = () => {
                   label={`Re-instate Flex/DP`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
-                  onPress={() => { setReinstateFlexModal(true); actionSheetRef?.current?.hide() }}
+                  onPress={() => {
+                    actionSheetRef?.current?.hide()
+                    setTimeout(() => {
+                      setReinstateFlexModal(true);
+                    }, 200);
+                  }}
                 />
               </WWView>
             )}
@@ -1268,13 +1282,23 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center', }}
                   label="CHANGE POSITION"
                   type="outline"
-                  onPress={() => { setChangePositionFirst(true); actionSheetRef?.current?.hide() }}
+                  onPress={() => {
+                    actionSheetRef?.current?.hide()
+                    setTimeout(() => {
+                      setChangePositionFirst(true)
+                    }, 200);
+                  }}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label="DP TAKES FIELD"
                   type="filled"
-                  onPress={() => { setShowDpTakeField(true); actionSheetRef?.current?.hide() }}
+                  onPress={() => {
+                    actionSheetRef?.current?.hide()
+                    setTimeout(() => {
+                      setShowDpTakeField(true);
+                    }, 200);
+                  }}
                 />
               </WWView>
             )}
@@ -1285,13 +1309,24 @@ const Home = () => {
                   labelStyle={{ textAlign: 'center' }}
                   label="BENCH SUB"
                   type="outline"
-                  onPress={() => { setBenchSubstitutionFirst(true); actionSheetRef?.current?.hide() }}
+                  onPress={() => {
+                    actionSheetRef?.current?.hide();
+                    setTimeout(() => {
+                      setBenchSubstitutionFirst(true);
+                    }, 200);
+                  }}
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
                   label="RE-ENTRY"
                   type="filled"
-                  onPress={() => { setReentrySubmodal(true); actionSheetRef?.current?.hide() }}
+                  onPress={() => {
+                    actionSheetRef?.current?.hide();
+                    setTimeout(() => {
+                      setReentrySubmodal(true);
+                    }, 200);
+
+                  }}
                 />
               </WWView>
             )}

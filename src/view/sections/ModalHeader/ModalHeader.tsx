@@ -43,7 +43,13 @@ export default function ModalHeader({
             style={[styles.container]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }} >
-            <WWView style={{ flexDirection: "row", alignItems: 'center', justifyContent: 'space-between' }}>
+            <WWView style={{
+                flexDirection: "row",
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingVertical: 20,
+                paddingHorizontal: 16,
+            }}>
                 <WWView style={{ flex: 1 }}>
                     <WWText
                         color={defaultTextColor}
@@ -74,8 +80,8 @@ export default function ModalHeader({
 const styles = StyleSheet.create({
     container: {
         width: "100%",
-        paddingVertical: 20,
-        paddingHorizontal: 16,
+        // paddingVertical: 20,
+        // paddingHorizontal: 16,
         borderTopLeftRadius: 22,
         borderTopRightRadius: 22,
         flexDirection: "column",
