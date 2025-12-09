@@ -302,6 +302,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const defensiveCount = takenFieldPositions.length;
     const dpSelected = lineup.some(p => p.type === "DP");
     const flexSelected = lineup.some(p => p.type === "FLEX");
+    const totalLineupCount = lineup.length;
 
     const remainingFieldPositions = FIELD_ORDER
       .filter(pos => !takenFieldPositions.includes(pos))
@@ -309,53 +310,41 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const dropdown: { label: string; value: string }[] = [];
 
-    if (defensiveCount < 8) {
-      dropdown.push(...remainingFieldPositions);
-      dropdown.push({ label: "BENCH", value: "BENCH" });
-      return dropdown;
-    }
-
-    if (defensiveCount === 8) {
-      if (!dpSelected) {
-        dropdown.push(...remainingFieldPositions);
-        dropdown.push({ label: "DP", value: "DP" });
-        dropdown.push({ label: "BENCH", value: "BENCH" });
-        return dropdown;
-      }
-      if (dpSelected && !flexSelected) {
-        dropdown.push({ label: "FLEX", value: "FLEX" });
-        dropdown.push({ label: "BENCH", value: "BENCH" });
-        return dropdown;
-      }
-    }
-
-    if (defensiveCount === 9 && !flexSelected && !dpSelected) {
-      if (!dpSelected) {
-        dropdown.push({ label: "BENCH", value: "BENCH" });
-        return dropdown;
-      }
-      if (!dpSelected && flexSelected) {
-        dropdown.push({ label: "DP", value: "DP" });
-        dropdown.push({ label: "BENCH", value: "BENCH" });
-        return dropdown;
-      }
-    }
-
-    if (defensiveCount === 9 && flexSelected && !dpSelected) {
-      if (!dpSelected && flexSelected) {
-        dropdown.push({ label: "DP", value: "DP" });
-        dropdown.push({ label: "BENCH", value: "BENCH" });
-        return dropdown;
-      }
-    }
-
-    if (defensiveCount === 9 && dpSelected && !flexSelected) {
+    // Always show remaining field positions if defensive spots < 9
+    if (remainingFieldPositions.length == 1 && !flexSelected && dpSelected) {
       dropdown.push({ label: "FLEX", value: "FLEX" });
       dropdown.push({ label: "BENCH", value: "BENCH" });
-      return dropdown;
+      return dropdown
     }
 
+    if (remainingFieldPositions.length == 0 && !flexSelected && !dpSelected) {
+      dropdown.push({ label: "BENCH", value: "BENCH" });
+      return dropdown
+    }
+
+    if (defensiveCount <= 9) {
+      dropdown.push(...remainingFieldPositions);
+      if (!dpSelected) {
+        dropdown.push({ label: "DP", value: "DP" });
+      }
+      if (!flexSelected) {
+        dropdown.push({ label: "FLEX", value: "FLEX" });
+      }
+    }
+
+    // // Show DP if not already selected and total < 10
+    // if (!dpSelected && totalLineupCount < 10) {
+    //   dropdown.push({ label: "DP", value: "DP" });
+    // }
+
+    // // Show FLEX if not already selected and total < 10
+    // if (!flexSelected && totalLineupCount < 10) {
+    //   dropdown.push({ label: "FLEX", value: "FLEX" });
+    // }
+
+    // BENCH is always available
     dropdown.push({ label: "BENCH", value: "BENCH" });
+
     return dropdown;
   }, [players]);
 
@@ -365,22 +354,26 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const positions = activePlayers.map(p => p.position);
     const types = activePlayers.map(p => p.type);
 
-    const hasDPorOP = positions.includes("DP") || positions.includes("OP");
-    const hasFlexorFlexBat = types.includes("FLEX") || types.includes("FLEX_BAT");
+    const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT");
+    const hasFlex = types.includes("FLEX") || types.includes("FLEX_BAT");
+
+
     const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
     const starterCount = activePlayers.filter(p => p.position !== "BENCH").length;
 
-    const requiredCount = hasFlexorFlexBat || hasDPorOP ? 10 : 9;
+    const requiredCount = hasFlex || hasDP ? 10 : 9;
 
     if (starterCount < requiredCount) {
       const missing = requiredCount - starterCount;
       const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
-
-      if (missing === 1 && missingCorePositions.length === 1 && hasDPorOP) {
+      if (missing === 1 && missingCorePositions.length === 1 && hasDP && hasFlex) {
+        return { error: true, message: `You need a ${missingCorePositions[0]} player to continue.` };
+      }
+      if (missing === 1 && missingCorePositions.length === 1 && hasDP) {
         return { error: true, message: `You need a Flex player to continue.` };
       }
 
-      if (!hasDPorOP && hasFlexorFlexBat) {
+      if (!hasDP && hasFlex) {
         return { error: true, message: `You need a DP player to continue.` };
       }
 
@@ -405,7 +398,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       return { error: true, message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}` };
     }
 
-    if (hasFlexorFlexBat && !hasDPorOP) {
+    if (hasFlex && !hasDP) {
       return { error: true, message: `FLEX can be selected only when DP is selected.` };
     }
 
