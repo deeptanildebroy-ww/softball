@@ -51,7 +51,7 @@ export default function CreateGameLines() {
         const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
 
         // Other players (non-FLEX)
-        const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex");
+        const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex").sort((a, b) => a.battingOrder - b.battingOrder);;
 
         // Combine: non-FLEX first, FLEX last
         const sortedStarterPlayers = [...nonFlexPlayers, ...flexPlayers];
@@ -93,7 +93,7 @@ export default function CreateGameLines() {
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
-            number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase():item.battingOrder}
+            number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase() : item.battingOrder}
             variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}
