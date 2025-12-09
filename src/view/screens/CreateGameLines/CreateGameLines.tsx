@@ -38,7 +38,11 @@ export default function CreateGameLines() {
     const customModalRef = useRef<CustomModalRef>(null);
     const [startPlayers, setStarterPlayers] = useState<any>([]);
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
+<<<<<<< HEAD
     const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
+=======
+    const shouldOpenSheet = useRef(false);
+>>>>>>> origin/fixing
 
 
     useEffect(() => {
@@ -204,7 +208,9 @@ export default function CreateGameLines() {
                                 label="ADD PLAYER"
                                 rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
                                 onPress={() => sheetRef.current?.show()}
-                                style={[styles.Bottombutton, { backgroundColor: '#FFFFFF', }]}
+                                style={[
+                                    // styles.Bottombutton, 
+                                    { backgroundColor: '#FFFFFF', }]}
 
                             />
                         </WWView>
@@ -215,7 +221,7 @@ export default function CreateGameLines() {
                                 label="Submit"
                                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                 onPress={handleSubmit}
-                                style={styles.Bottombutton}
+                            // style={styles.Bottombutton}
                             />
                         </WWView>
                     </WWView>
@@ -295,37 +301,19 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
-            {/* Error Handling Modal  not used for the momment*/}
-            <WWModal isVisible={errorModal} onRequestClose={() => setErrorModal(false)}>
-
-                <ModalHeader
-                    title={errorMessage}
-                    // showCloseButton={true}
-                    // centerText={true}
-                    onClose={() => setErrorModal(false)}
-                />
-                <WWView style={{
-                    backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(10), borderBottomLeftRadius: 16,
-                    borderBottomRightRadius: 16,
-                }}>
-
-                    <WWView style={{ flex: 1 }}>
-                        <WWButton
-                            type="themed-outline"
-                            label="Select Player"
-                            onPress={() => {
-                                setErrorModal(false);
-                                sheetRef.current?.show();
-                            }}
-                            style={{ marginHorizontal: 20, borderColor: "#2B42D4" }}
-                        />
-                    </WWView>
-
-                </WWView>
-            </WWModal>
-
-            {/* Custom Modal */}
-            <CustomModal ref={customModalRef} position='middle'>
+            {/* Error Modal */}
+            <CustomModal
+                ref={customModalRef}
+                position='middle'
+                onClose={() => {
+                    if (shouldOpenSheet.current) {
+                        shouldOpenSheet.current = false;
+                        setTimeout(() => {
+                            sheetRef.current?.show();
+                        }, 300);
+                    }
+                }}
+            >
                 <ModalHeader
                     title={errorMessage}
                 />
@@ -341,8 +329,8 @@ export default function CreateGameLines() {
                             label="Select Player"
                             labelStyle={{ textAlign: "center", letterSpacing: 3, fontFamily: FontFamily.OSWALD.BOLD }}
                             onPress={() => {
+                                shouldOpenSheet.current = true;
                                 closeErrorModal();
-                                sheetRef.current?.show();
                             }}
                             style={{ marginHorizontal: 20, borderColor: "#2B42D4", height: hp(6) }}
                         />

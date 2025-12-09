@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.FontFamily.OSWALD.BOLD,
     flex: 1,
     textTransform: "uppercase",
-    
+
   },
   disabledText: {
     color: '#A0A0A0',
@@ -284,8 +284,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: 4,
-    height : 22,
-    width : 22,
+    height: 22,
+    width: 22,
   },
   disabled: {
     opacity: 0.5,

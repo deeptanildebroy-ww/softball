@@ -31,8 +31,7 @@ const Home = () => {
   const [reinstateFlexModal, setReinstateFlexModal] = useState(false);
   const navigation = useNavigation();
 
-  const [changePositionFirst, setChangePositionFirst] = useState(false)
-  const [changePositionSecond, setChangePositionSecond] = useState(false)
+  const [changePositionStep, setChangePositionStep] = useState(0);
 
 
   const [benchSubstitutionFirst, setBenchSubstitutionFirst] = useState(false)
@@ -643,135 +642,120 @@ const Home = () => {
 
         </WWModal>
 
-        {/* change position first modal */}
+        {/* change position modal (consolidated) */}
         <WWModal
-          isVisible={changePositionFirst}
-          onRequestClose={() => setChangePositionFirst(false)}
-        // additionalStyles={{ maxHeight: "90%" }}
+          isVisible={changePositionStep > 0}
+          onRequestClose={() => setChangePositionStep(0)}
+          additionalStyles={changePositionStep === 2 ? { maxHeight: "90%" } : undefined}
         >
 
           <ModalHeader
             title="Change Positions"
-            onClose={() => setChangePositionFirst(false)}
+            onClose={() => setChangePositionStep(0)}
           />
 
           <WWView style={{
-
+            height: "90%",
             padding: 20,
             backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
           }}>
-            {/* <LineHeading title='Select who Blake Martinez will replace' fontSize={FontSize.Size.small_2x} /> */}
+            {changePositionStep === 1 ? (
+              <>
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingBottom: 20
+                  }}
+                  data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
+                  renderItem={({ item, index }) =>
+                    <>
+                      <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.battingOrder}
+                        variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        showKebabIcon={false}
+                        showButton={true}
+                        buttonText='Change'
+                        onButtonPress={(id) => {
+                          console.log('id..................................', id);
+                          setFromPositionId(id);
+                          // Transition immediately to next step
+                          setChangePositionStep(2);
+                        }}
+                        // buttonColor="#FF8017"
+                        buttonVariant='orange'
+                        showNumber={true}
 
+                      />
+                    </>
+                  }
+                  keyExtractor={(_, index) => index.toString()}
+                // ListFooterComponent={() => }
 
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingBottom: 50
-              }}
-              data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
-              renderItem={({ item, index }) =>
-                <>
-                  <GradientCard
-                    id={item.id}
-                    title={item.player}
-                    playingPosition={`Playing: ${item.position}`}
-                    originalPosition={`Original: ${item.originalPosition}`}
-                    number={item.battingOrder}
-                    variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-                    showKebabIcon={false}
-                    showButton={true}
-                    buttonText='Change'
-                    onButtonPress={(id) => {
-                      console.log('id', id);
-                      setFromPositionId(id);
-                      setChangePositionSecond(true);
-                    }}
-                    // buttonColor="#FF8017"
-                    buttonVariant='orange'
-                    showNumber={true}
+                />
 
-                  />
-                </>
-              }
-              keyExtractor={(_, index) => index.toString()}
-              ListFooterComponent={() => <WWButton
-                label="Cancel"
-                type="filled"
-                backgroundColor={"#F5523C"}
-                rightIcon={<LottieView style={{
-                  height: 30,
-                  width: 40
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                onPress={() => { setChangePositionFirst(false) }}
-              />}
+                <WWBlankSpace height={10} />
+                <WWButton
+                  label="Cancel"
+                  type="filled"
+                  backgroundColor={"#F5523C"}
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setChangePositionStep(0) }}
+                />
+              </>
+            ) : (
+              <>
+                <BlueInfoCard
+                  // heading='Sarah Jones currently plays 1B. Change positions with:'
+                  heading={`${getSelectedPlayerName()} currently plays ${getSelectedPlayerPosition()}. Change positions with:`}
+                />
 
-            />
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingBottom: 100
+                  }}
+                  data={getRestUnselectedPlayers()}
+                  renderItem={({ item, index }) =>
+                    <>
+                      <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.battingOrder}
+                        variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        showKebabIcon={false}
+                        showButton={true}
+                        buttonText='Swap'
+                        onButtonPress={(id) => {
+                          console.log('id', id);
+                          console.log('fromPositionId', fromPositionId);
+                          swapPositions(id, fromPositionId);
+                          setChangePositionStep(0);
+                        }}
+                        // buttonColor="#FF8017"
+                        buttonVariant='orange'
+                        showNumber={true}
+                      />
+                    </>
+                  }
+                  keyExtractor={(_, index) => index.toString()}
+                // ListFooterComponent={() =>
+                // }
 
-
-
-          </WWView>
-
-        </WWModal>
-        {/* change position second modal */}
-        <WWModal
-          isVisible={changePositionSecond}
-          onRequestClose={() => setChangePositionSecond(false)}
-          additionalStyles={{ maxHeight: "90%" }}
-        >
-
-          <ModalHeader
-            title="Change Positions"
-            onClose={() => setChangePositionSecond(false)}
-          />
-
-          <WWView style={{
-            height: "85%",
-            padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
-          }}>
-
-            <BlueInfoCard
-              // heading='Sarah Jones currently plays 1B. Change positions with:'
-              heading={`${getSelectedPlayerName()} currently plays ${getSelectedPlayerPosition()}. Change positions with:`}
-            />
-
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingBottom: 100
-              }}
-              data={getRestUnselectedPlayers()}
-              renderItem={({ item, index }) =>
-                <>
-                  <GradientCard
-                    id={item.id}
-                    title={item.player}
-                    playingPosition={`Playing: ${item.position}`}
-                    originalPosition={`Original: ${item.originalPosition}`}
-                    number={item.battingOrder}
-                    variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-                    showKebabIcon={false}
-                    showButton={true}
-                    buttonText='Swap'
-                    onButtonPress={(id) => {
-                      console.log('id', id);
-                      console.log('fromPositionId', fromPositionId);
-                      swapPositions(id, fromPositionId);
-                      setChangePositionSecond(false);
-                      setChangePositionFirst(false);
-                    }}
-                    // buttonColor="#FF8017"
-                    buttonVariant='orange'
-                    showNumber={true}
-                  />
-                </>
-              }
-              keyExtractor={(_, index) => index.toString()}
-              ListFooterComponent={() =>
-
+                />
+                <WWBlankSpace height={10} />
                 <WWView style={{
                   // flex: 1,
                   flexDirection: "row",
-                  marginTop: 20,
+                  // marginTop: 20,
 
                 }}>
                   <WWView style={{
@@ -786,7 +770,7 @@ const Home = () => {
                         height: 30,
                         width: 40
                       }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                      onPress={() => { setChangePositionSecond(false) }}
+                      onPress={() => { setChangePositionStep(1) }}
                     />
                   </WWView>
                   <WWBlankSpace width={wp(2)} />
@@ -802,16 +786,12 @@ const Home = () => {
                         height: 30,
                         width: 40
                       }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                      onPress={() => { setChangePositionSecond(false) }}
+                      onPress={() => { setChangePositionStep(0) }}
                     />
                   </WWView>
                 </WWView>
-
-              }
-
-            />
-
-
+              </>
+            )}
 
           </WWView>
 
@@ -923,7 +903,10 @@ const Home = () => {
             onClose={() => setBenchSubstitutionFirst(false)}
           />
 
-          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+          <WWView style={{
+            height: "90%",
+            padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
+          }}>
             <BlueInfoCard
               heading='Substitution Rules:'
               bulletPoints={[
@@ -937,7 +920,7 @@ const Home = () => {
             <FlatList
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                paddingBottom: 200,
+                paddingBottom: 20,
               }}
               data={getBenchedPlayerList().filter((p) => !p.starter)}
               ListEmptyComponent={() => (
@@ -968,18 +951,20 @@ const Home = () => {
               }}
               keyExtractor={(_, index) => index.toString()}
 
-              ListFooterComponent={() => {
-                return <WWButton
-                  label='Cancel'
-                  type='filled'
-                  backgroundColor="#F5523C"
-                  rightIcon={<LottieView style={{
-                    height: 25,
-                    width: 40
-                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                  onPress={() => { setBenchSubstitutionFirst(false) }}
-                />
-              }}
+            // ListFooterComponent={() => {
+            //   return 
+            // }}
+            />
+            <WWBlankSpace height={10} />
+            <WWButton
+              label='Cancel'
+              type='filled'
+              backgroundColor="#F5523C"
+              rightIcon={<LottieView style={{
+                height: 25,
+                width: 40
+              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+              onPress={() => { setBenchSubstitutionFirst(false) }}
             />
           </WWView>
 
@@ -1342,7 +1327,7 @@ const Home = () => {
                   onPress={() => {
                     actionSheetRef?.current?.hide()
                     setTimeout(() => {
-                      setChangePositionFirst(true)
+                      setChangePositionStep(1)
                     }, 200);
                   }}
                 />
