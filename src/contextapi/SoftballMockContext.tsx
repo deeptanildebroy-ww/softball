@@ -1207,6 +1207,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
 
+  const reinstateFlex = useCallback((incomingFlexId: string, incomingDpId: string) => {
+    const incomingFlex = getPlayer(incomingFlexId, gameState.lineup);
+    const incomingDp = getPlayer(incomingDpId, gameState.lineup);
+    
+  }, [gameState, getPlayer])
+
   // --- VALUE ---
   const value = {
     players,
