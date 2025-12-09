@@ -38,6 +38,7 @@ export default function CreateGameLines() {
     const customModalRef = useRef<CustomModalRef>(null);
     const [startPlayers, setStarterPlayers] = useState<any>([]);
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
+    const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
 
 
     useEffect(() => {
@@ -62,8 +63,6 @@ export default function CreateGameLines() {
         setStarterPlayers(sortedStarterPlayers);
         setBenchPlayer(filterBenchPlayers);
     }, [gameState.lineup]);
-
-
 
     const openErrorModal = () => {
         customModalRef.current?.open();
@@ -149,15 +148,30 @@ export default function CreateGameLines() {
             // setErrorModal(true);
 
         } else {
-            setConfirmationModal(true)
+            setConfirmationModal(true);
         }
 
     }
 
 
+    useEffect(() => {
+        const res = validateFullLineup();
+        if (res.error) {
+            setIsReadyToSubmit(false);
+        } else {
+            setIsReadyToSubmit(true)
+        }
+    }, [gameState.lineup])
+
+
+
+
+
     return (
         <PageBackground>
-            <Header title={gameState?.name} isBack={true}/>
+            {
+                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} /> : <Header title={gameState?.name} isBack={true} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
+            }
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                     <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
@@ -165,7 +179,7 @@ export default function CreateGameLines() {
                     </WWText>
                     <WWBlankSpace height={hp(1)} />
                     <WWText color={color?.[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.REGULAR} >
-                       Add your player’s name to place them in the batting order or move them to the bench.
+                        Add your player’s name to place them in the batting order or move them to the bench.
                     </WWText>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
@@ -369,7 +383,7 @@ export default function CreateGameLines() {
                         spacing={40}
                     /> */}
 
-                                        <WWView style={{
+                    <WWView style={{
                         // flex: 1,
                         flexDirection: "row",
                         marginTop: 10,
@@ -403,8 +417,8 @@ export default function CreateGameLines() {
                                     width: 40
                                 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                 onPress={() => {
-                                     setDeleteConfirmationModal(false);
-                                deletePlayer(deleteUserRef.current)
+                                    setDeleteConfirmationModal(false);
+                                    deletePlayer(deleteUserRef.current)
                                 }}
                             />
                         </WWView>

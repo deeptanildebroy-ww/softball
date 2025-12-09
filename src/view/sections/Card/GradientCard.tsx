@@ -858,7 +858,8 @@ interface GradientCardProps {
     OnClickUponChangeButton?: (id?: string | number) => void;
     playerRole?: string;
     playerUnavailable?: boolean;
-    IsChangeIconRequired?: boolean
+    IsChangeIconRequired?: boolean,
+    isEditAllowed?: boolean
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -918,7 +919,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     OnClickUponChangeButton,
     playerRole,
     playerUnavailable = false,
-    IsChangeIconRequired = false
+    IsChangeIconRequired = false,
+    isEditAllowed = true
 
 }) => {
     const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -1129,7 +1131,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         </Text>
                                     </Pressable>
 
-                                    <Pressable
+
+                                    {isEditAllowed && <Pressable
                                         onPress={() => onEdit?.(id)}
                                         style={({ pressed }) => [styles.actionButton, {
                                             backgroundColor: buttonColor || buttonStyles.backgroundColor,
@@ -1140,7 +1143,9 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
                                             Edit
                                         </Text>
-                                    </Pressable>
+                                    </Pressable>}
+
+
                                 </WWView>
                             </>}
                             {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : variant == "green" ? styles.OPBackground : styles.NormalBackground}><Text style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}

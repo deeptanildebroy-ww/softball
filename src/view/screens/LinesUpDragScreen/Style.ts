@@ -8,6 +8,21 @@ export const LinesUpDragScreenStyle = createStyle(({ wp, hp, colors }) => ({
         flex: 1,
         justifyContent:"center"
     },
+        bottomButtomConatainer: {
+        flexDirection: "row",
+        gap: wp(1),
+        marginVertical: hp(2),
+        paddingHorizontal: 16
+
+    },
+    Bottombutton: {
+        height: hp(6)
+    },
+    lottieContainer: {
+        height: 25,
+        width: 40
+    },
+
 
 }));
 

@@ -2,7 +2,7 @@ import { View, Text, ScrollView, FlatList } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet } from '../../../controller';
 import { LinesUpDragScreenStyle } from './Style';
-import { WWActionSheetRef, WWModal, WWView } from '../../components';
+import { WWActionSheetRef, WWButton, WWModal, WWView } from '../../components';
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -11,6 +11,11 @@ import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { useGameLogEngine } from '../../../contextapi/GameLogContext';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
+import LottieView from 'lottie-react-native';
+import { AnimatedFile } from '../../../assets';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { ScreenParamList, Screens } from '../../../types';
 
 
 export default function LinesUpDragScreen() {
@@ -27,6 +32,7 @@ export default function LinesUpDragScreen() {
     const [restPlayer, setRestPlayer] = useState([]);
     const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
     const firstBenchIndex = restPlayer?.findIndex(p => p?.position?.toLowerCase() === "bench");
+    const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
 
     useEffect(() => {
         // Filter out bench players
@@ -90,6 +96,7 @@ export default function LinesUpDragScreen() {
                         variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={false}
                         isTwoButtonEnabled={true}
+                        isEditAllowed={false}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = gameState.lineup.filter(ele => ele.id === id);
@@ -187,18 +194,32 @@ export default function LinesUpDragScreen() {
             <WWView
                 style={{ flex: 1 }}
             >
-                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }} contentContainerStyle={{ flexGrow: 1 , paddingBottom : 80}}>
+                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }} contentContainerStyle={{ flexGrow: 1, paddingBottom: 80 }}>
                     {startPlayers.map((pl, i) => {
                         return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
                     })}
-                    <WWView>
-                        <LineHeading title='Available Bench' />
+                    {/* <WWView>
+                        {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
                         {benchPlayer.map((pl, i) => {
                             return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
                         })}
-                    </WWView>
-
+                    </WWView> */}
                 </ScrollView>
+
+                <WWView style={styles.bottomButtomConatainer}>
+
+                    <WWView style={{ flex: 1 }}>
+                        <WWButton
+                            type="filled"
+                            label="Submit"
+                            rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                            onPress={() => {
+                                navigation.navigate(Screens.CreateGameLinesUp)
+                            }}
+                            style={styles.Bottombutton}
+                        />
+                    </WWView>
+                </WWView>
             </WWView>
 
 
@@ -234,8 +255,8 @@ export default function LinesUpDragScreen() {
                         <ScrollView showsVerticalScrollIndicator={false}>
                             {restPlayer?.map((item, index) => {
                                 const showBenchHeading = index === firstBenchIndex;
-                                return <React.Fragment key={index}>
-                                    {showBenchHeading && <LineHeading title="Available Bench" />}
+                                return item.position.toLowerCase() != 'bench' && <React.Fragment key={index}>
+                                    {/* {showBenchHeading && <LineHeading title="Available Bench" />} */}
                                     {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
                                     <GradientCard
                                         id={item.id}
@@ -257,7 +278,7 @@ export default function LinesUpDragScreen() {
                                     />
                                 </React.Fragment>
                             })}
-                            {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
+                            {/* {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
                                 {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
                                 <GradientCard
                                     id={item.id}
@@ -278,7 +299,7 @@ export default function LinesUpDragScreen() {
                                     }}
                                 /></React.Fragment>
 
-                            )}
+                            )} */}
 
 
                         </ScrollView>

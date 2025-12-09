@@ -3,7 +3,7 @@ import { headerStyles } from './Style';
 import { WWAnimatedView, WWBlankSpace, WWButton, WWPressable, WWText, WWView } from '../../components';
 import { IconComponent, ImageName } from '../../../assets';
 import { hp, useStylesheet, wp } from '../../../controller';
-import { useColor } from '../../../model';
+import { ColorName, useColor } from '../../../model';
 import { useDimensions } from '../../../hooks';
 import LinearGradient from 'react-native-linear-gradient';
 import { FontSize } from '../../../constants';
@@ -19,7 +19,9 @@ type HeaderProps = {
   filterBoxText?: string;
   isBack?: boolean;
   selectedTabData?: string
-  onTabPress?: (tab: string) => void
+  onTabPress?: (tab: string) => void;
+  reOrderBoxText?: string;
+  onReorderIconClick?: () => void
 };
 
 const Header: React.FC<HeaderProps> = ({
@@ -29,7 +31,9 @@ const Header: React.FC<HeaderProps> = ({
   filterBoxText = "Substitutions & line-up changes",
   isBack = false,
   selectedTabData = 'activeLineUp',
-  onTabPress
+  onTabPress,
+  reOrderBoxText,
+  onReorderIconClick
 }) => {
   const styles = useStylesheet(headerStyles);
   const colors = useColor();
@@ -184,6 +188,47 @@ const Header: React.FC<HeaderProps> = ({
             </WWView>
           </WWView>
         )}
+
+        {onReorderIconClick && (
+          <WWView
+            style={{
+              paddingVertical: 5,
+              backgroundColor: '#5166EA',
+              paddingHorizontal: 10,
+              borderRadius: 20,
+              flexDirection: 'row',
+              marginHorizontal: '5%',
+              marginTop: 10
+            }}
+          >
+            <WWView style={{ flex: 1, justifyContent: 'center' }}>
+              <WWText
+                style={{
+                  fontSize: FontSize.Size.small_5x,
+                  color: colors?.white,
+                  fontFamily: FontFamily.OSWALD.SEMI_BOLD
+                }}
+              >
+                {reOrderBoxText}
+              </WWText>
+            </WWView>
+
+            <WWView style={{ justifyContent: 'center', alignItems: "center", marginLeft: 10 }}>
+              <WWPressable
+                onPress={onReorderIconClick}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 10,
+                  backgroundColor: colors?.white,
+                  borderRadius: 12
+                }}
+              >
+                <IconComponent.EditIcon width={18} height={18} fill={"#233ACC"} />
+              </WWPressable>
+            </WWView>
+          </WWView>
+        )}
+
         <TabBar />
         <WWView style={{ height: hp(4) }} />
       </LinearGradient>

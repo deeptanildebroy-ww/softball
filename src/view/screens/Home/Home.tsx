@@ -7,7 +7,7 @@ import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler
 import WWEditButton from '../../components/ui/WWEditButton'
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
 import LottieView from 'lottie-react-native'
-import { AnimatedFile } from '../../../assets'
+import { AnimatedFile, IconComponent } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,6 +44,7 @@ const Home = () => {
   const insets = useSafeAreaInsets();
   const [activeButton, setActiveButton] = useState<string>("FLEX/DP CHANGES");
   const actionSheetRef = useRef<WWActionSheetRef>(null);
+  const [ConfirmationModal, setConfirmationModal] = useState(false);
 
 
   const [players, setPlayers] = useState<any>([
@@ -59,7 +60,7 @@ const Home = () => {
     { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
   ]);
 
-  const { gameState } = useSoftballRulesEngine();
+  const { gameState, resetGame } = useSoftballRulesEngine();
 
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
@@ -69,7 +70,6 @@ const Home = () => {
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
   const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
-
 
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -647,7 +647,7 @@ const Home = () => {
         <WWModal
           isVisible={changePositionFirst}
           onRequestClose={() => setChangePositionFirst(false)}
-          // additionalStyles={{ maxHeight: "90%" }}
+        // additionalStyles={{ maxHeight: "90%" }}
         >
 
           <ModalHeader
@@ -655,10 +655,11 @@ const Home = () => {
             onClose={() => setChangePositionFirst(false)}
           />
 
-          <WWView style={{ 
+          <WWView style={{
 
-            padding: 20, 
-            backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+            padding: 20,
+            backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
+          }}>
             {/* <LineHeading title='Select who Blake Martinez will replace' fontSize={FontSize.Size.small_2x} /> */}
 
 
@@ -725,7 +726,8 @@ const Home = () => {
 
           <WWView style={{
             height: "85%",
-             padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
+            padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
+          }}>
 
             <BlueInfoCard
               // heading='Sarah Jones currently plays 1B. Change positions with:'
@@ -814,7 +816,7 @@ const Home = () => {
           </WWView>
 
         </WWModal>
-
+        const { } = useSoftballRulesEngine();
 
         {/* dp takes field */}
         <WWModal
@@ -1160,19 +1162,74 @@ const Home = () => {
         </WWModal>
 
 
+        <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
+          <ModalHeader
+            title="End the simulation?"
+            onClose={() => setConfirmationModal(false)}
+          />
+
+          <WWView style={{
+            backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+          }}>
+
+            <WWView style={{
+              // flex: 1,
+              flexDirection: "row",
+              marginTop: 10,
+
+            }}>
+              <WWView style={{
+                flex: 1
+              }}>
+
+                <WWButton
+                  label='Cancel'
+                  type='filled'
+                  backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setConfirmationModal(false) }}
+                />
+              </WWView>
+              <WWBlankSpace width={wp(2)} />
+              <WWView style={{
+                flex: 1
+              }}>
+
+                <WWButton
+                  label='Proceed'
+                  type='outline'
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                  onPress={() => {
+                    setConfirmationModal(false)
+                    resetGame();
+                    navigation.navigate(Screens.Welcome)
+
+                  }}
+                />
+              </WWView>
+            </WWView>
+
+          </WWView>
+        </WWModal>
+
+
 
 
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
 
 
           <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
-          <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom }}>
+          <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom, }}>
 
-            <WWEditButton onPress={() => {
-              // setOpenEdit(true);
-              navigation.navigate(Screens.LinesUpDragScreen)
+            <WWEditButton onPress={() => setConfirmationModal(true)} />
 
-            }} />
           </WWView>
           {/* <FlatList
             data={gameState.lineup}
