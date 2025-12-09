@@ -18,7 +18,7 @@ import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionShe
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
 import ActionSheet from 'react-native-actions-sheet'
-import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
+import { Player, useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
 import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
@@ -65,7 +65,7 @@ const Home = () => {
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
 
   //* Position Change Modal States
-  const [fromPositionId, setFromPositionId] = useState<string | undefined>("");
+  const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
   const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
@@ -113,6 +113,11 @@ const Home = () => {
   const getSelectedPlayer = useCallback(() => {
     return gameState.lineup.find(p => p.id === fromPositionId);
   }, [gameState.lineup, fromPositionId]);
+
+
+  const getPlayerById = useCallback((id: string) => {
+    return gameState.lineup.find(p => p.id === id);
+  }, [gameState.lineup]);
 
 
   const getSelectedPlayerName = useCallback(() => {
@@ -308,7 +313,7 @@ const Home = () => {
 
 
 
-  const renderBenchPlayerCard = (item: any) => <>    <GradientCard
+  const renderBenchPlayerCard = (item: Player) => <>    <GradientCard
     id={item.id}
     title={item.player}
     playingPosition={`Playing: ${item.position}`}
@@ -324,7 +329,31 @@ const Home = () => {
     }}
     onEdit={(id) => {
     }}
-    playerRole={playerRole({ type: item.type, position: item.position })}
+    playerRole={!item.starter && item?.reentriesUsed < 2 ?  playerRole({ type: item.type, position: item.position }) : "Re-entry"}
+    onPlayRolePress={() => {
+      if(!item.starter && item?.reentriesUsed < 2)
+        return;
+
+      const player = getPlayerById(item.id);
+
+      const isPlayerDP = player?.originalPosition === 'DP';
+
+      if(isPlayerDP){
+        reinstateDp(player.id);
+      }
+
+      // flex is pending
+      const isPlayerFlex = player?.originalPosition === 'FLEX';
+      if(isPlayerFlex){
+        
+      }
+      const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+      console.log('current',currentOccupant);
+      
+      if (currentOccupant) {
+        substitute(item.id, currentOccupant.id);
+      }
+    }}
   /></>
 
 
@@ -333,7 +362,7 @@ const Home = () => {
     title={item.player}
     titleStyle={{ color: "rgba(99, 97, 97, 0.64)", textDecorationLine: 'line-through' }}
     playingPosition={`Playing: ${item.position}`}
-    // originalPosition={`Can't Re-Enter`}
+    originalPosition={``}
     showNumber={false}
     variant='grey'
     showKebabIcon={false}
@@ -672,7 +701,7 @@ const Home = () => {
                   contentContainerStyle={{
                     paddingBottom: 20
                   }}
-                  data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
+                  data={getPlayingPlayerList()}
                   renderItem={({ item, index }) =>
                     <>
                       <GradientCard
@@ -686,7 +715,7 @@ const Home = () => {
                         showButton={true}
                         buttonText='Change'
                         onButtonPress={(id) => {
-                          console.log('id..................................', id);
+                          
                           setFromPositionId(id);
                           // Transition immediately to next step
                           setChangePositionStep(2);
@@ -741,9 +770,26 @@ const Home = () => {
                         showButton={true}
                         buttonText='Swap'
                         onButtonPress={(id) => {
-                          console.log('id', id);
-                          console.log('fromPositionId', fromPositionId);
-                          swapPositions(id, fromPositionId);
+                          const fromPlayer = getSelectedPlayer();
+
+                          const toPlayer = getPlayerById(id as string);
+
+                          if (!toPlayer) return;
+
+                          const isfromPlayerisDP = fromPlayer?.position === "DP";
+
+                          if (!fromPlayer) return;
+
+                          if(isfromPlayerisDP){
+                            if(toPlayer?.type === "FLEX"){
+                              dpPlaysDefenseForFlex(fromPlayer.id, toPlayer.id);
+                            }
+                            else if(toPlayer?.type === "regular"){
+                              dpPlaysDefenseForRegular(fromPlayer.id, toPlayer.id);
+                            }
+                          }else{
+                            swapPositions(toPlayer?.id, fromPlayer?.id);
+                          }
                           setChangePositionStep(0);
                         }}
                         // buttonColor="#FF8017"
@@ -852,8 +898,6 @@ const Home = () => {
                     onButtonPress={(id) => {
                       const player = gameState.lineup.find((p) => p.id === id)
                       const isFlexPlayer = player?.type === 'FLEX'
-
-                      console.log('>>>isFlexPlayer', isFlexPlayer);
 
                       const dpPlayerId = getDpPlayerId();
                       if (isFlexPlayer) {
@@ -1137,7 +1181,6 @@ const Home = () => {
                   }}
                   showNumber={false}
                   buttonVariant='orange'
-                  originalPosition={`Re-entries used: ${item.reentriesUsed}/1`}
                 />
               )}
               keyExtractor={(item) => item.id}

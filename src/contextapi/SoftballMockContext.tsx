@@ -758,10 +758,10 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    showToast({ type: "info", title: "DP/FLEX Update", message: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.` })
+    showToast({ type: "info", title: "DP/FLEX Update", message: `${dp.player} now fields at ${flex.position}.(LineUp Drops to 9)` })
     saveGameLog({
       id: generateUUID(),
-      log: `${dp.player} now fields at ${flex.position} as FLEX leaves the field.`,
+      log: `${dp.player} now fields at ${flex.position}.(LineUp Drops to 9)`,
       type: "info",
       timestamp: new Date().toISOString()
     });

@@ -857,6 +857,7 @@ interface GradientCardProps {
     isTwoButtonEnabled?: boolean
     OnClickUponChangeButton?: (id?: string | number) => void;
     playerRole?: string;
+    onPlayRolePress?: () => void;
     playerUnavailable?: boolean;
     IsChangeIconRequired?: boolean,
     isEditAllowed?: boolean
@@ -898,7 +899,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     title = 'Casey Weiss',
     titleStyle,
     playingPosition = 'DP',
-    originalPosition = 'DP',
+    originalPosition = '',
     showNumber = true,
     number = 7,
     variant = 'blue',
@@ -918,6 +919,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     isTwoButtonEnabled = false,
     OnClickUponChangeButton,
     playerRole,
+    onPlayRolePress,
     playerUnavailable = false,
     IsChangeIconRequired = false,
     isEditAllowed = true
@@ -1148,7 +1150,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
 
                                 </WWView>
                             </>}
-                            {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : variant == "green" ? styles.OPBackground : styles.NormalBackground}><Text style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}
+                            {playerRole && <View style={variant == "orange" ? styles.FlexBackground : variant == "blue" ? styles.DpBackground : variant == "green" ? styles.OPBackground : styles.NormalBackground}><Text onPress={() => onPlayRolePress?.()} style={variant == "orange" ? styles.FlexRoleText : variant == "blue" ? styles.DpRoleText : styles.NormalRoleText}>{playerRole}</Text></View>}
                         </View>
                     </View>
                 </LinearGradient>
