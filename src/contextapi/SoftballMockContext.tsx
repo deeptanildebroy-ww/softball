@@ -721,10 +721,10 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const flexName = getPlayer(flexId, updatedLineup)?.player;
     const dpName = getPlayer(dpId, updatedLineup)?.player;
-    showToast({ type: "info", title: "DP/FLEX Update", message: `${flexName} now bats for ${dpName}(DP left the field).` })
+    showToast({ type: "info", title: "DP/FLEX Update", message: `${flexName} now bats for ${dpName}.(Line-up drops to 9)` })
     saveGameLog({
       id: generateUUID(),
-      log: `${flexName} now bats for ${dpName}(DP left the field).`,
+      log: `${flexName} now bats for ${dpName}.(Line-up drops to 9)`,
       type: 'info',
       timestamp: new Date().toISOString()
     });
@@ -1203,11 +1203,11 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    showToast({ type: "success", title: "DP/FLEX Update", message: `${incoming?.player} reinstated as DP, FLEX stopped batting.` })
+    showToast({ type: "success", title: "DP/FLEX Update", message: `${incoming?.player} reinstated as DP, Back to 10.` })
 
     saveGameLog({
       id: generateUUID(),
-      log: `${incoming?.player} reinstated as DP, FLEX stopped batting.`,
+      log: `${incoming?.player} reinstated as DP, Back to 10`,
       type: 'success',
       timestamp: new Date().toISOString()
     });

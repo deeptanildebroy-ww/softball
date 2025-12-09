@@ -159,6 +159,12 @@ const Home = () => {
   },
     [gameState]);
 
+  const isDPFlexExists = useMemo(() => {
+    return gameState.lineup.some(p => p.type === 'DP' || p.type === 'DP_FIELD' || p.type === 'FLEX' || p.type === 'FLEX_BAT');
+  }, [gameState.lineup]);
+
+  
+
 
   const getAllPlayerList = useCallback(() => {
     return gameState.lineup
@@ -327,7 +333,7 @@ const Home = () => {
     title={item.player}
     titleStyle={{ color: "rgba(99, 97, 97, 0.64)", textDecorationLine: 'line-through' }}
     playingPosition={`Playing: ${item.position}`}
-    originalPosition={`Can't Re-Enter`}
+    // originalPosition={`Can't Re-Enter`}
     showNumber={false}
     variant='grey'
     showKebabIcon={false}
@@ -452,7 +458,7 @@ const Home = () => {
                   ]
                   : getOpPlayerId()
                     ? [`DP takes the fielding spot of ${getOpPlayerName()}`]
-                    : isDPisFielding() ? ["DP is already fielding"] : ["Flex is already batting"]
+                    : isDPisFielding() ? ["DP is already fielding"] : isDPFlexExists ? ["Flex is already batting"] : ["You have no DP or Flex in the game"]
               }
             />
 
@@ -858,7 +864,7 @@ const Home = () => {
                       setShowDpTakeField(false)
                       actionSheetRef?.current?.hide()
                     }}
-                    showNumber={false}
+                    showNumber={true}
                     buttonVariant='orange'
                   />
                 )
@@ -1019,7 +1025,8 @@ const Home = () => {
                     setBenchSubstitutionSecond(false);
                     setBenchSubstitutionFirst(false);
                   }}
-                  showNumber={false}
+                  showNumber={true}
+                  number={item.battingOrder}
                   buttonVariant='orange'
                   originalPosition='Ready to substitute'
                 />
@@ -1250,7 +1257,7 @@ const Home = () => {
                 />
                 <WWButton
                   labelStyle={{ textAlign: 'center' }}
-                  label={`Re-instate Flex/DP`}
+                  label={`Reinstate Flex/Back to 10`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
                   onPress={() => {
