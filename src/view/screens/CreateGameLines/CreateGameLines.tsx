@@ -38,11 +38,8 @@ export default function CreateGameLines() {
     const customModalRef = useRef<CustomModalRef>(null);
     const [startPlayers, setStarterPlayers] = useState<any>([]);
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
-<<<<<<< HEAD
     const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
-=======
     const shouldOpenSheet = useRef(false);
->>>>>>> origin/fixing
 
 
     useEffect(() => {
