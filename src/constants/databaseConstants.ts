@@ -10,6 +10,6 @@ export const ALL_POSITION = {
     OP: "Can switch with any fielder",
     DP: "Batting only",
     P: "Batting & Fielding",
-    FLEX: "Fields Only (No Batting)",
+    FLEX: "Fielding only",
     BENCH: "Available"
 }
