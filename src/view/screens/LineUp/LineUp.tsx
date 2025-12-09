@@ -119,7 +119,7 @@ const CreateLineUp = () => {
                         rightIcon={<WWImage source={ImageName.add} height={20} width={20} />}
                         onPress={() => sheetRef.current?.show()}
                         disabled={!isAddPlayerEnabled}
-                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5, height: 50, borderWidth: isAddPlayerEnabled ? 1 : 0 }}
+                        style={{ opacity: isAddPlayerEnabled ? 1 : 0.5, borderWidth: isAddPlayerEnabled ? 1 : 0 }}
                       />
                     </WWView>
                   </WWView>
@@ -127,7 +127,7 @@ const CreateLineUp = () => {
               </WWAnimatedView>
             </WWView>
 
-              <AddPlayerSheet
+            <AddPlayerSheet
               ref={sheetRef}
               dropdownItems={getAvailablePositions()}
               onSubmit={(playerData) => {

@@ -234,9 +234,11 @@ export default function MockLineUpScreen() {
                         <WWButton
                             type="themed-outline"
                             label="ADD PLAYER"
-                            rightIcon={<WWImage source={ImageName.add} height={20} width={20} tintColor={"blue"} />}
+                            rightIcon={<WWImage source={ImageName.add} height={15} width={20} tintColor={"blue"} />}
                             onPress={() => sheetRef.current?.show()}
-                            style={[styles.Bottombutton, { backgroundColor: '#FFFFFF', }]}
+                            style={[
+                                // styles.Bottombutton,
+                                { backgroundColor: '#FFFFFF', }]}
 
                         />
                     </WWView>
@@ -249,7 +251,7 @@ export default function MockLineUpScreen() {
                             onPress={() => {
                                 setConfirmationModal(true)
                             }}
-                            style={styles.Bottombutton}
+                        // style={styles.Bottombutton}
                         />
                     </WWView>
                 </WWView>
@@ -301,17 +303,17 @@ export default function MockLineUpScreen() {
                     }}>
 
                         {checkError.current ? (
-                                <WWView style={{ flex: 1 , marginBottom : hp(5) }}>
-                                    <WWButton
-                                        type="themed-outline"
-                                        label="Select Player"
-                                        onPress={() => {
-                                            setConfirmationModal(false)
-                                            sheetRef.current?.show();
-                                        }}
-                                        style={{ marginHorizontal: 20, borderColor: "#2B42D4", height : 60}}
-                                    />
-                                </WWView>
+                            <WWView style={{ flex: 1, marginBottom: hp(5) }}>
+                                <WWButton
+                                    type="themed-outline"
+                                    label="Select Player"
+                                    onPress={() => {
+                                        setConfirmationModal(false)
+                                        sheetRef.current?.show();
+                                    }}
+                                    style={{ marginHorizontal: 20, borderColor: "#2B42D4", height: 60 }}
+                                />
+                            </WWView>
                         ) : (<WWView style={{
                             // flex: 1,
                             flexDirection: "row",
