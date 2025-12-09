@@ -68,7 +68,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench , reinstateFlex } = useSoftballMockRulesEngine();
 
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -344,8 +344,11 @@ const Home = () => {
 
       // flex is pending
       const isPlayerFlex = player?.originalPosition === 'FLEX';
+
       if(isPlayerFlex){
-        
+        const dpPlayerId = getDpPlayerId();
+        const dpPlayer = getPlayerById(dpPlayerId as string);
+        reinstateDp(dpPlayer?.id as string);
       }
       const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
       console.log('current',currentOccupant);

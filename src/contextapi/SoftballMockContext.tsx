@@ -42,6 +42,7 @@ interface SoftballMockContextType {
   substituteBenchForFlex: (benchPlayerId: string) => void;
   opToFieldFlexToBatDpToBench: (opPlayerId: string, flexPlayerId: string, dpPlayerId: string) => void;
   reinstateDp: (incomingDpId: string) => void;
+  reinstateFlex: (incomingFlexId: string) => void;
   getPlayer: (id: string, list: Player[]) => Player | undefined;
 }
 
@@ -1225,6 +1226,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     substituteBenchForFlex,
     opToFieldFlexToBatDpToBench,
     reinstateDp,
+    reinstateFlex,
     getPlayer,
     addPlayer,
     getAvailablePositions,
