@@ -816,7 +816,7 @@ const Home = () => {
           </WWView>
 
         </WWModal>
-        const { } = useSoftballRulesEngine();
+  
 
         {/* dp takes field */}
         <WWModal
