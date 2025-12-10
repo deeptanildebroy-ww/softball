@@ -20,3 +20,4 @@ export const WelcomeScreenBG = require('./Welcome_Screen_BG.png') as ImageRequir
 export const Ball = require('./Ball.png') as ImageRequireSource;
 export const HeaderCurve = require('./header_curve.png') as ImageRequireSource;
 export const PageBackground = require('./Page_Background.png') as ImageRequireSource;
+export const appIcon = require('./app_icon.png') as ImageRequireSource;

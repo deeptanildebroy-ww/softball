@@ -18,6 +18,7 @@ import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
+import EmptyState from '../../components/ui/EmptyState/EmptyState';
 
 
 
@@ -184,17 +185,21 @@ export default function CreateGameLines() {
                     </WWText>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
-                        {startPlayers.map((pl, i) => {
-                            return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
-                        })}
+                        {gameState.lineup.length != 0 ? <>
 
-                        {benchPlayer.length != 0 && <WWView>
-                            <LineHeading title='Available Bench' />
-                            {benchPlayer.map((pl, i) => {
-                                return <React.Fragment key={i}>{renderBenchPlayerCard(pl)}</React.Fragment>
+                            {startPlayers.map((pl, i) => {
+                                return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
                             })}
-                        </WWView>}
 
+                            {benchPlayer.length != 0 && <WWView>
+                                <LineHeading title='Available Bench' />
+                                {benchPlayer.map((pl, i) => {
+                                    return <React.Fragment key={i}>{renderBenchPlayerCard(pl)}</React.Fragment>
+                                })}
+                            </WWView>}
+                        </> : <WWView style={{ position: "relative", top: 150, width: "70%", margin: "auto" }}>
+                            <EmptyState message='No player data available. Please add players to continue.' />
+                        </WWView>}
 
                     </ScrollView>
 
