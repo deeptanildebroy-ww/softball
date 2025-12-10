@@ -93,7 +93,7 @@ export default function CreateGameLines() {
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
-            number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase() : item.battingOrder}
+            number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase() : item.type === 'DP' ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
             variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
             showKebabIcon={true}
             // onKebabPress={() => handleKebabPress(item.id)}

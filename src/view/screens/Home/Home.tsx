@@ -1475,7 +1475,7 @@ const Home = () => {
             )}
 
             {activeButton === 'BENCH SUBSTITUTIONS' && (
-              <WWView style={{ flex: 1, gap: 12 }}>
+              <WWView style={{ flex: 1, gap: 12 , justifyContent : 'flex-end' , marginBottom : 32}}>
                 <WWButton
                   labelStyle={{ textAlign: 'center', fontSize:12 }}
                   label="BENCH SUB"
@@ -1487,7 +1487,7 @@ const Home = () => {
                     }, 200);
                   }}
                 />
-                <WWButton
+                {/* <WWButton
                   labelStyle={{ textAlign: 'center', fontSize:12 }}
                   label="RE-ENTRY"
                   type="filled"
@@ -1498,7 +1498,7 @@ const Home = () => {
                     }, 200);
 
                   }}
-                />
+                /> */}
               </WWView>
             )}
           </WWView>
