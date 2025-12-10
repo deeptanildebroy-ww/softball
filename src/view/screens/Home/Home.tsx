@@ -286,14 +286,13 @@ const Home = () => {
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => {
-    console.log('i', item)
 
     return (<>
       {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
       <GradientCard
         id={item.id}
         title={item.player}
-        playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP/${item.position}` : `Playing: ${item.position}`}
+        playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP / ${item.position}` : item.type === 'FLEX_BAT' ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
