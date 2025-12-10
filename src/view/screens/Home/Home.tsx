@@ -1307,7 +1307,6 @@ const Home = () => {
                     resetGame();
                     resetGameLog()
                     navigation.replace(Screens.Welcome);
-
                   }}
                 />
               </WWView>

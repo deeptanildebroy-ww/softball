@@ -403,12 +403,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       return { error: true, message: `FLEX can be selected only when DP is selected.` };
     }
 
-    saveGameLog({
-      id: generateUUID(),
-      log: "Line Up has been validated successfully.",
-      type: 'target',
-      timestamp: new Date().toISOString()
-    });
+    // saveGameLog({
+    //   id: generateUUID(),
+    //   log: "Line Up has been validated successfully.",
+    //   type: 'target',
+    //   timestamp: new Date().toISOString()
+    // });
 
     return { error: false };
   }, [players, saveGameLog]);
@@ -776,7 +776,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: reg!.position};
+        return { ...p, fielding: true, position: reg!.position };
       }
       if (p.id === regularId) {
         return { ...p, fielding: false, position: 'OP', type: 'OP' };
@@ -1210,7 +1210,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   const reinstateFlex = useCallback((incomingFlexId: string, incomingDpId: string) => {
     const incomingFlex = getPlayer(incomingFlexId, gameState.lineup);
     const incomingDp = getPlayer(incomingDpId, gameState.lineup);
-    
+
   }, [gameState, getPlayer])
 
   // --- VALUE ---

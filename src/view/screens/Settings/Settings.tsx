@@ -13,6 +13,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import LottieView from 'lottie-react-native'
 import { AnimatedFile } from '../../../assets'
+import { useGameLogEngine } from '../../../contextapi/GameLogContext'
 
 const settingsData = [
   { id: '1', text: 'Game Log History', screen: Screens.Gamelog },
@@ -35,13 +36,14 @@ const Settings = () => {
   const color = useColor();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const { resetGame } = useSoftballRulesEngine();
+  const { resetGameLog } = useGameLogEngine();
   const [ConfirmationModal, setConfirmationModal] = useState(false);
   const renderItem = ({ item }: { item: { text: string, screen: Screens } }) => (
     <CardWithIcon
       text={item.text}
       onPress={() => {
         if (item.id != 4) {
-          item.screen && navigation.navigate(item.screen)
+          item.screen && navigation.navigate(item.screen);
         } else {
           setConfirmationModal(true)
         }
@@ -112,8 +114,9 @@ const Settings = () => {
                 onPress={() => {
                   setConfirmationModal(false)
                   resetGame();
+                  resetGameLog();
                   setTimeout(() => {
-                    navigation.navigate(Screens.Welcome)
+                    navigation.replace(Screens.Welcome)
                   }, 400)
                 }}
               />

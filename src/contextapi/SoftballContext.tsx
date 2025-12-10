@@ -406,12 +406,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return { error: true, message: `FLEX can be selected only when DP is selected.` };
     }
 
-    saveGameLog({
-      id: generateUUID(),
-      log: "Line Up has been validated successfully.",
-      type: 'target',
-      timestamp: new Date().toISOString()
-    })
+    // saveGameLog({
+    //   id: generateUUID(),
+    //   log: "Line Up has been validated successfully.",
+    //   type: 'target',
+    //   timestamp: new Date().toISOString()
+    // })
     return { error: false };
   }, [gameState]);
 
