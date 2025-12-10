@@ -1288,6 +1288,7 @@ const Home = () => {
                     width: 40
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => { setConfirmationModal(false) }}
+                  style={{ height: 50 }}
                 />
               </WWView>
               <WWBlankSpace width={wp(2)} />
@@ -1308,6 +1309,7 @@ const Home = () => {
                     resetGameLog()
                     navigation.replace(Screens.Welcome);
                   }}
+                  style={{ height: 50 }}
                 />
               </WWView>
             </WWView>

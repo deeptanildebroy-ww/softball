@@ -97,6 +97,7 @@ const Settings = () => {
                   width: 40
                 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => { setConfirmationModal(false) }}
+                style={{ height: 50 }}
               />
             </WWView>
             <WWBlankSpace width={wp(2)} />
@@ -119,6 +120,7 @@ const Settings = () => {
                     navigation.replace(Screens.Welcome)
                   }, 400)
                 }}
+                style={{ height: 50 }}
               />
             </WWView>
           </WWView>
