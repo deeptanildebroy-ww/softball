@@ -23,6 +23,7 @@ import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockCont
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
 import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
 import playerRole from '../../../utils/playerRole'
+import { useGameLogEngine } from '../../../contextapi/GameLogContext'
 
 const Home = () => {
   const colors = useColor()
@@ -69,7 +70,7 @@ const Home = () => {
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
   const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench, reinstateFlex } = useSoftballMockRulesEngine();
-
+  const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
       .filter(pl => !pl.isBenched)
@@ -286,8 +287,8 @@ const Home = () => {
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => {
-    console.log('i',item)
-    
+    console.log('i', item)
+
     return (<>
       {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
       <GradientCard
@@ -1304,7 +1305,8 @@ const Home = () => {
                   onPress={() => {
                     setConfirmationModal(false)
                     resetGame();
-                    navigation.navigate(Screens.Welcome)
+                    resetGameLog()
+                    navigation.replace(Screens.Welcome);
 
                   }}
                 />
@@ -1359,7 +1361,7 @@ const Home = () => {
 
             <WWView style={{
               flex: 1,
-              marginTop:10
+              marginTop: 10
             }}>
 
               <WWButton
@@ -1368,12 +1370,12 @@ const Home = () => {
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40,
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop/>}
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   setConfirmationModal(true)
 
                 }}
-                style={{height:60}}
+                style={{ height: 60 }}
               />
             </WWView>
           </ScrollView>
@@ -1421,7 +1423,7 @@ const Home = () => {
             {activeButton === 'FLEX/DP CHANGES' && (
               <WWView style={{ flex: 1, gap: 12, }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="Flex bats for dp"
                   type="outline"
                   onPress={() => {
@@ -1433,7 +1435,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Reinstate Flex/Back to 10`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
@@ -1450,7 +1452,7 @@ const Home = () => {
             {activeButton === 'POSITION CHANGES' && (
               <WWView style={{ flex: 1, gap: 12 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize:12 }}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="CHANGE POSITION"
                   type="outline"
                   onPress={() => {
@@ -1461,7 +1463,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="DP TAKES FIELD"
                   type="filled"
                   onPress={() => {
@@ -1475,9 +1477,9 @@ const Home = () => {
             )}
 
             {activeButton === 'BENCH SUBSTITUTIONS' && (
-              <WWView style={{ flex: 1, gap: 12 , justifyContent : 'flex-end' , marginBottom : 32}}>
+              <WWView style={{ flex: 1, gap: 12, justifyContent: 'flex-end', marginBottom: 32 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize:12 }}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="BENCH SUB"
                   type="outline"
                   onPress={() => {
