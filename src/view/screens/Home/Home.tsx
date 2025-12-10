@@ -323,7 +323,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={`Original: ${item.originalPosition}`}
+        originalPosition={`Can Re-Enter at #${item.battingOrder}`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -332,7 +332,12 @@ const Home = () => {
         buttonText="Re-Enter"
         buttonVariant='orange'
         onButtonPress={() => {
-          
+          // Auto-substitute in original batting order
+          const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+          if (currentOccupant) {
+            substitute(item.id, currentOccupant.id);
+          }
+          setReentrySubmodal(false);
         }}
       />
     ) :
@@ -1011,25 +1016,29 @@ const Home = () => {
               )}
               renderItem={({ item }) => {
 
-                if(item.starter){
-                  return(
+                if (item.starter) {
+                  return (
                     <GradientCard
-                    id={item.id}
-                    title={item.player}
-                    playingPosition={`Currently at ${item.position}`}
-                    // originalPosition={`${item.originalPosition}`}
-                    variant="grey"
-                    showKebabIcon={false}
-                    showButton={true}
-                    buttonText='Re-Enter'
-                    onButtonPress={(id) => {
-                      // setIncomingId(id);
-                      // setBenchSubstitutionSecond(true);
-                    }}
-                    showNumber={false}
-                    buttonVariant='orange'
-                    originalPosition='Ready to substitute'
-                  />
+                      id={item.id}
+                      title={item.player}
+                      playingPosition={`Currently at ${item.position}`}
+                      // originalPosition={`${item.originalPosition}`}
+                      variant="grey"
+                      showKebabIcon={false}
+                      showButton={true}
+                      buttonText='Re-Enter'
+                      onButtonPress={(id) => {
+                        // Auto-substitute in original batting order
+                        const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+                        if (currentOccupant) {
+                          substitute(item.id, currentOccupant.id);
+                        }
+                        setReentrySubmodal(false);
+                      }}
+                      showNumber={false}
+                      buttonVariant='orange'
+                      originalPosition='Ready to substitute'
+                    />
                   )
                 }
                 return (<GradientCard
