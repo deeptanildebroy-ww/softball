@@ -19,7 +19,7 @@ export interface ToolTipButtonProps {
     textStyle?: TextStyle;
 }
 
- const ToolTipButton: React.FC<ToolTipButtonProps> = ({
+const ToolTipButton: React.FC<ToolTipButtonProps> = ({
     label,
     type = 'grey',
     onPress,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     },
 
     label: {
-        fontSize: 14,
+        fontSize: 12,
         // fontWeight: '700',
         fontFamily: FontFamily.OSWALD.BOLD,
         letterSpacing: 1.2,

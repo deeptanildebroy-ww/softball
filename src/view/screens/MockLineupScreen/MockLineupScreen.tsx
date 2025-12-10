@@ -238,7 +238,7 @@ export default function MockLineUpScreen() {
                             onPress={() => sheetRef.current?.show()}
                             style={[
                                 // styles.Bottombutton,
-                                { backgroundColor: '#FFFFFF', }]}
+                                { backgroundColor: '#FFFFFF', height: 50 }]}
 
                         />
                     </WWView>
@@ -251,7 +251,7 @@ export default function MockLineUpScreen() {
                             onPress={() => {
                                 setConfirmationModal(true)
                             }}
-                        // style={styles.Bottombutton}
+                            style={{ height: 50 }}
                         />
                     </WWView>
                 </WWView>
@@ -333,6 +333,7 @@ export default function MockLineUpScreen() {
                                         width: 40
                                     }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                     onPress={() => { setConfirmationModal(false) }}
+                                    style={{ height: 50 }}
                                 />
                             </WWView>
                             <WWBlankSpace width={wp(2)} />
@@ -352,6 +353,7 @@ export default function MockLineUpScreen() {
                                         addingMockDataToOriginalLinesup();
                                         navigation.replace(Screens.TabScreen)
                                     }}
+                                    style={{ height: 50 }}
                                 />
                             </WWView>
                         </WWView>)}
@@ -443,10 +445,30 @@ export default function MockLineUpScreen() {
                         borderBottomRightRadius: 16,
                     }}>
                         <WWView style={{ flexDirection: "row", gap: 10 }}>
+
                             <WWView style={{ flex: 1 }}>
                                 <WWButton
-                                    type="filled"
+                                    label="Cancel"
+                                    type="outline"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                    onPress={() => setDeleteConfirmationModal(false)}
+                                    style={{ height: 50 }}
+                                />
+                            </WWView>
+
+                            <WWView style={{ flex: 1 }}>
+                                <WWButton
                                     label="Delete"
+                                    type='filled'
+                                    backgroundColor="#F5523C"
+                                    // backgroundColor="#F5523C"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                     onPress={() => {
                                         setDeleteConfirmationModal(false);
                                         deletePlayer(deleteUserRef.current)
@@ -455,14 +477,6 @@ export default function MockLineUpScreen() {
                                 />
                             </WWView>
 
-                            <WWView style={{ flex: 1 }}>
-                                <WWButton
-                                    type='secondary'
-                                    label="Cancel"
-                                    onPress={() => setDeleteConfirmationModal(false)}
-                                    style={{ height: 50 }}
-                                />
-                            </WWView>
                         </WWView>
 
 

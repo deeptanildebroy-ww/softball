@@ -10,7 +10,7 @@ export const MockUpLinesUpDragScreenStyle = createStyle(({ wp, hp, colors }) => 
     },
     bottomButtomConatainer: {
         flexDirection: "row",
-        gap: wp(1),
+        gap: wp(2),
         marginVertical: hp(2),
         paddingHorizontal: 16
 

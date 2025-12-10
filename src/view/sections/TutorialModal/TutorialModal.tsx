@@ -66,13 +66,7 @@ const TutorialModal = forwardRef<TutorialModalRef, {}>((props, ref) => {
   const handleFinish = () => {
     setIsVisible(false);
 
-    if (gameState.lineup.length == 0) {
-      navigation.navigate(Screens.CreateLineUp);
-    } else if (validateFullLineup().error) {
-      navigation.navigate(Screens.CreateGameLinesUp);
-    } else {
-      navigation.navigate(Screens.TabScreen)
-    }
+    // navigation.navigate(Screens.Welcome)
     // Optional: Navigate after tutorial
 
   };

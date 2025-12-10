@@ -207,7 +207,7 @@ export default function CreateGameLines() {
                                 onPress={() => sheetRef.current?.show()}
                                 style={[
                                     // styles.Bottombutton, 
-                                    { backgroundColor: '#FFFFFF', }]}
+                                    { backgroundColor: '#FFFFFF', height: 50 }]}
 
                             />
                         </WWView>
@@ -218,7 +218,7 @@ export default function CreateGameLines() {
                                 label="Submit"
                                 rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                 onPress={handleSubmit}
-                            // style={styles.Bottombutton}
+                                style={{ height: 50 }}
                             />
                         </WWView>
                     </WWView>
@@ -274,6 +274,7 @@ export default function CreateGameLines() {
                                     width: 40
                                 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                 onPress={() => { setConfirmationModal(false) }}
+                                style={{ height: 50 }}
                             />
                         </WWView>
                         <WWBlankSpace width={wp(2)} />
@@ -291,6 +292,7 @@ export default function CreateGameLines() {
                                 onPress={() => {
                                     navigation.replace(Screens.TabScreen)
                                 }}
+                                style={{ height: 50 }}
                             />
                         </WWView>
                     </WWView>
@@ -380,13 +382,13 @@ export default function CreateGameLines() {
 
                             <WWButton
                                 label='Cancel'
-                                type='filled'
-                                backgroundColor="#F5523C"
+                                type='outline'
                                 rightIcon={<LottieView style={{
                                     height: 30,
                                     width: 40
-                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                 onPress={() => { setDeleteConfirmationModal(false) }}
+                                style={{ height: 50 }}
                             />
                         </WWView>
                         <WWBlankSpace width={wp(2)} />
@@ -396,15 +398,17 @@ export default function CreateGameLines() {
 
                             <WWButton
                                 label='Delete'
-                                type='outline'
+                                type='filled'
+                                backgroundColor="#F5523C"
                                 rightIcon={<LottieView style={{
                                     height: 30,
                                     width: 40
-                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                 onPress={() => {
                                     setDeleteConfirmationModal(false);
                                     deletePlayer(deleteUserRef.current)
                                 }}
+                                style={{ height: 50 }}
                             />
                         </WWView>
                     </WWView>
