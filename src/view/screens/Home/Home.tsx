@@ -1358,7 +1358,9 @@ const Home = () => {
                   setConfirmationModal(true)
 
                 }}
-              // style={{ height: 60 }}
+              style={{
+                paddingVertical : 15
+              }}
               />
             </WWView>
           </ScrollView>
