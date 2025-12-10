@@ -39,4 +39,4 @@ export { default as BlueRightArrow } from './BlueRightArrow';
 export { default as SettingsBgsvg } from './SettingsBgsvg';
 export { default as ChangeIcon } from './ChangeIcon';
 export { default as LineupExitIcon } from './LineupExitIcon';
-
+export { default as AppLogo } from './AppLogo';

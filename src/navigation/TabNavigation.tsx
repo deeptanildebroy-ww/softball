@@ -30,7 +30,7 @@ const CustomTabBar = ({ state, descriptors, navigation }: any) => {
       style={[
         styles.tabBar,
         {
-          // backgroundColor: '#FFFFFF', 
+          backgroundColor: '#FFFFFF', 
           height: hp(8),
           paddingBottom: insets.bottom + hp(3.5)
         },

@@ -338,12 +338,11 @@ const Welcome = () => {
 
               <WWButton
                 label='Cancel'
-                type='filled'
-                backgroundColor="#F5523C"
+                type="outline"
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                 onPress={() => { setConfirmationModal(false) }}
               />
             </WWView>
@@ -354,12 +353,13 @@ const Welcome = () => {
 
               <WWButton
                 label='Proceed'
-                type='outline'
+                 type='filled'
+                backgroundColor="#F5523C"
                 // backgroundColor="#F5523C"
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40
-                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   resetGame();
                   navigation.replace(Screens.CreateLineUp)

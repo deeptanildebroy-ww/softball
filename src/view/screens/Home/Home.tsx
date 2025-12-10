@@ -68,7 +68,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench , reinstateFlex } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench, reinstateFlex } = useSoftballMockRulesEngine();
 
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -168,7 +168,7 @@ const Home = () => {
     return gameState.lineup.some(p => p.type === 'DP' || p.type === 'DP_FIELD' || p.type === 'FLEX' || p.type === 'FLEX_BAT');
   }, [gameState.lineup]);
 
-  
+
 
 
   const getAllPlayerList = useCallback(() => {
@@ -744,7 +744,7 @@ const Home = () => {
                         showButton={true}
                         buttonText='Change'
                         onButtonPress={(id) => {
-                          
+
                           setFromPositionId(id);
                           // Transition immediately to next step
                           setChangePositionStep(2);
@@ -809,14 +809,14 @@ const Home = () => {
 
                           if (!fromPlayer) return;
 
-                          if(isfromPlayerisDP){
-                            if(toPlayer?.type === "FLEX"){
+                          if (isfromPlayerisDP) {
+                            if (toPlayer?.type === "FLEX") {
                               dpPlaysDefenseForFlex(fromPlayer.id, toPlayer.id);
                             }
-                            else if(toPlayer?.type === "regular"){
+                            else if (toPlayer?.type === "regular") {
                               dpPlaysDefenseForRegular(fromPlayer.id, toPlayer.id);
                             }
-                          }else{
+                          } else {
                             swapPositions(toPlayer?.id, fromPlayer?.id);
                           }
                           setChangePositionStep(0);
@@ -877,7 +877,7 @@ const Home = () => {
           </WWView>
 
         </WWModal>
-  
+
 
         {/* dp takes field */}
         <WWModal
@@ -1312,11 +1312,11 @@ const Home = () => {
 
 
           <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
-          <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom, }}>
+          {/* <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom, }}>
 
             <WWEditButton onPress={() => setConfirmationModal(true)} />
 
-          </WWView>
+          </WWView> */}
           {/* <FlatList
             data={gameState.lineup}
             renderItem={renderCard}
@@ -1348,6 +1348,25 @@ const Home = () => {
               })}
             </WWView>
 
+            <WWView style={{
+              flex: 1,
+              marginTop:10
+            }}>
+
+              <WWButton
+                label='Continue to end the simulation'
+                type="filled"
+                rightIcon={<LottieView style={{
+                  height: 30,
+                  width: 40,
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop/>}
+                onPress={() => {
+                  setConfirmationModal(true)
+
+                }}
+                style={{height:60}}
+              />
+            </WWView>
           </ScrollView>
 
 
@@ -1393,7 +1412,7 @@ const Home = () => {
             {activeButton === 'FLEX/DP CHANGES' && (
               <WWView style={{ flex: 1, gap: 12, }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center' }}
+                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
                   label="Flex bats for dp"
                   type="outline"
                   onPress={() => {
@@ -1405,7 +1424,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' }}
+                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
                   label={`Reinstate Flex/Back to 10`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
@@ -1422,7 +1441,7 @@ const Home = () => {
             {activeButton === 'POSITION CHANGES' && (
               <WWView style={{ flex: 1, gap: 12 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center', }}
+                  labelStyle={{ textAlign: 'center', fontSize:12 }}
                   label="CHANGE POSITION"
                   type="outline"
                   onPress={() => {
@@ -1433,7 +1452,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' }}
+                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
                   label="DP TAKES FIELD"
                   type="filled"
                   onPress={() => {
@@ -1449,7 +1468,7 @@ const Home = () => {
             {activeButton === 'BENCH SUBSTITUTIONS' && (
               <WWView style={{ flex: 1, gap: 12 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center' }}
+                  labelStyle={{ textAlign: 'center', fontSize:12 }}
                   label="BENCH SUB"
                   type="outline"
                   onPress={() => {
@@ -1460,7 +1479,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' }}
+                  labelStyle={{ textAlign: 'center', fontSize:12 }}
                   label="RE-ENTRY"
                   type="filled"
                   onPress={() => {
