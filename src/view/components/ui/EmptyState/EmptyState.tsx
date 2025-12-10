@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { IconComponent } from '../../../../assets';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { appIcon } from '../../../../assets/images/index';
 
 const EmptyState = ({
     message = 'No data found',
@@ -9,7 +9,11 @@ const EmptyState = ({
 }) => {
     return (
         <View style={styles.container}>
-            <IconComponent.AppLogo width={iconSize} height={iconSize} />
+            <Image
+                source={appIcon}
+                style={{ width: iconSize, height: iconSize }}
+                resizeMode="contain"
+            />
             <Text style={styles.message}>{message}</Text>
         </View>
     );

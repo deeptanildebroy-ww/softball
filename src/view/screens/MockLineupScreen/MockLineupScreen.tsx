@@ -20,6 +20,7 @@ import { getVariant } from '../../../utils/getVariant';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import { CustomModalRef } from '../../sections/CustomModal/CustomModal';
+import EmptyState from '../../components/ui/EmptyState/EmptyState';
 
 export default function MockLineUpScreen() {
     const { players, setPlayers, saveMockGame, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
@@ -217,15 +218,17 @@ export default function MockLineUpScreen() {
                     isBack={true}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
-                    {startPlayers.map((pl, i) => {
+                    {players.length != 0 ? <>    {startPlayers.map((pl, i) => {
                         return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
                     })}
-                    <WWView>
-                        {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
-                        {benchPlayer.map((pl, i) => {
-                            return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
-                        })}
-                    </WWView>
+                        <WWView>
+                            {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
+                            {benchPlayer.map((pl, i) => {
+                                return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
+                            })}
+                        </WWView></> : <WWView style={{ position: "relative", top: 150, width: "70%", margin: "auto" }}>
+                        <EmptyState message='No player data available. Please add players to continue.' />
+                    </WWView>}
 
                 </ScrollView>
 
@@ -311,6 +314,10 @@ export default function MockLineUpScreen() {
                                         setConfirmationModal(false)
                                         sheetRef.current?.show();
                                     }}
+                                     rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                     style={{ marginHorizontal: 20, borderColor: "#2B42D4", height: 60 }}
                                 />
                             </WWView>
