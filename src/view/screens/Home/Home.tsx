@@ -34,8 +34,7 @@ const Home = () => {
   const [changePositionStep, setChangePositionStep] = useState(0);
 
 
-  const [benchSubstitutionFirst, setBenchSubstitutionFirst] = useState(false)
-  const [benchSubstitutionSecond, setBenchSubstitutionSecond] = useState(false)
+  const [benchSubstitutionStep, setBenchSubstitutionStep] = useState(0);
   const [reentrySubmodal, setReentrySubmodal] = useState(false);
 
   const [showDpTaIkeField, setShowDpTakeField] = useState(false)
@@ -286,8 +285,8 @@ const Home = () => {
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => {
-    console.log('i',item)
-    
+    console.log('i', item)
+
     return (<>
       {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
       <GradientCard
@@ -296,7 +295,7 @@ const Home = () => {
         playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP/${item.position}` : `Playing: ${item.position}`}
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
-        number={item.type === "DP" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
+        number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
         variant={item.type === "FLEX" ? "orange" :
           item.position === "DP" ? "blue" : item.originalPosition === "DP" ? "blue" :
             item.position === "OP" ? "green" :
@@ -888,69 +887,77 @@ const Home = () => {
         <WWModal
           isVisible={showDpTaIkeField}
           onRequestClose={() => setShowDpTakeField(false)}
-          additionalStyles={{ maxHeight: "90%" }}
+        // additionalStyles={{ maxHeight: "90%" }}
         >
           <ModalHeader
             title="DP Takes Field "
             onClose={() => setShowDpTakeField(false)}
           />
           <WWView style={{
-            padding: 20, backgroundColor: "white",
+            height: "90%",
+            padding: 20,
+            backgroundColor: "white",
             borderBottomLeftRadius: 16,
             borderBottomRightRadius: 16,
 
           }}>
 
-            {getDpPlayerId() ? <FlatList
-              ListHeaderComponent={
-                <BlueInfoCard
-                  heading='DP Takes Field'
-                  bulletPoints={[
-                    `${getDpPlayerName()} keeps batting spot #${getDPPlayerbattingOrder()}.`,
-                    "Player whose fielding position the DP takes becomes the OP and is hitting only",
-                    "The OP can swap positions with any fielder, under “Position Changes”"
-                  ]}
+            {getDpPlayerId() ?
+              <>
+                <FlatList
+                  ListHeaderComponent={
+                    <BlueInfoCard
+                      heading='DP Takes Field'
+                      bulletPoints={[
+                        `${getDpPlayerName()} keeps batting spot #${getDPPlayerbattingOrder()}.`,
+                        "Player whose fielding position the DP takes becomes the OP and is hitting only",
+                        "The OP can swap positions with any fielder, under “Position Changes”"
+                      ]}
+                    />
+                  }
+                  showsVerticalScrollIndicator={false}
+                  data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
+                  contentContainerStyle={{
+                    paddingBottom: 20
+                  }}
+                  renderItem={({ item }) => {
+                    return (
+                      <GradientCard
+                        id={item.id}
+                        title={item.player}
+                        playingPosition={`Playing: ${item.position}`}
+                        originalPosition={`Original: ${item.originalPosition}`}
+                        number={item.battingOrder}
+                        variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        showKebabIcon={false}
+                        showButton={true}
+                        buttonText='Move'
+                        onButtonPress={(id) => {
+                          const player = gameState.lineup.find((p) => p.id === id)
+                          const isFlexPlayer = player?.type === 'FLEX'
+
+                          const dpPlayerId = getDpPlayerId();
+                          if (isFlexPlayer) {
+                            dpPlaysDefenseForFlex(dpPlayerId as string, id as string)
+                          } else {
+                            dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
+                          }
+                          setShowDpTakeField(false)
+                          actionSheetRef?.current?.hide()
+                        }}
+                        showNumber={true}
+                        buttonVariant='orange'
+                      />
+                    )
+                  }}
+                  keyExtractor={(_, index) => index.toString()}
+
+                // ListFooterComponent={() => {
+                //   return 
+                // }}
                 />
-              }
-              showsVerticalScrollIndicator={false}
-              data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
-              contentContainerStyle={{
-                paddingBottom: 100
-              }}
-              renderItem={({ item }) => {
-                return (
-                  <GradientCard
-                    id={item.id}
-                    title={item.player}
-                    playingPosition={`Playing: ${item.position}`}
-                    originalPosition={`Original: ${item.originalPosition}`}
-                    number={item.battingOrder}
-                    variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-                    showKebabIcon={false}
-                    showButton={true}
-                    buttonText='Move'
-                    onButtonPress={(id) => {
-                      const player = gameState.lineup.find((p) => p.id === id)
-                      const isFlexPlayer = player?.type === 'FLEX'
-
-                      const dpPlayerId = getDpPlayerId();
-                      if (isFlexPlayer) {
-                        dpPlaysDefenseForFlex(dpPlayerId as string, id as string)
-                      } else {
-                        dpPlaysDefenseForRegular(dpPlayerId as string, id as string)
-                      }
-                      setShowDpTakeField(false)
-                      actionSheetRef?.current?.hide()
-                    }}
-                    showNumber={true}
-                    buttonVariant='orange'
-                  />
-                )
-              }}
-              keyExtractor={(_, index) => index.toString()}
-
-              ListFooterComponent={() => {
-                return <WWButton
+                <WWBlankSpace height={10} />
+                <WWButton
                   label='Cancel'
                   type='filled'
                   backgroundColor="#F5523C"
@@ -960,13 +967,13 @@ const Home = () => {
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => { setShowDpTakeField(false) }}
                 />
-              }}
-            /> : (<BlueInfoCard
-              heading='DP Takes Field'
-              bulletPoints={[
-                "Currently There is No DP player to take field in the Current Lineup"
-              ]}
-            />)}
+              </>
+              : (<BlueInfoCard
+                heading='DP Takes Field'
+                bulletPoints={[
+                  "Currently There is No DP player to take field in the Current Lineup"
+                ]}
+              />)}
 
 
           </WWView>
@@ -975,210 +982,186 @@ const Home = () => {
 
 
 
-        {/* Bench substitution first */}
+        {/* Bench substitution modal (consolidated) */}
         <WWModal
-          isVisible={benchSubstitutionFirst}
-          onRequestClose={() => setBenchSubstitutionFirst(false)}
+          isVisible={benchSubstitutionStep > 0}
+          onRequestClose={() => setBenchSubstitutionStep(0)}
           additionalStyles={{ maxHeight: "90%" }}
         >
 
           <ModalHeader
             title="Bench Substitution"
-            onClose={() => setBenchSubstitutionFirst(false)}
+            onClose={() => setBenchSubstitutionStep(0)}
           />
 
           <WWView style={{
             height: "90%",
             padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16
           }}>
-            <BlueInfoCard
-              heading='Substitution Rules:'
-              bulletPoints={[
-                "Starters may re-enter once."
-              ]}
-            />
+            {benchSubstitutionStep === 1 ? (
+              <>
+                <BlueInfoCard
+                  heading='Substitution Rules:'
+                  bulletPoints={[
+                    "Starters may re-enter once."
+                  ]}
+                />
 
 
-            <LineHeading title='Select Bench Players' />
+                <LineHeading title='Select Bench Players' />
 
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingBottom: 20,
-              }}
-              data={BenchedPlayers}
-              ListEmptyComponent={() => (
-                <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
-                    No bench players available
-                  </WWText>
-                </WWView>
-              )}
-              renderItem={({ item }) => {
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingBottom: 20,
+                  }}
+                  data={BenchedPlayers}
+                  ListEmptyComponent={() => (
+                    <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                      <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
+                        No bench players available
+                      </WWText>
+                    </WWView>
+                  )}
+                  renderItem={({ item }) => {
 
-                if (item.starter) {
-                  return (
-                    <GradientCard
+                    if (item.starter) {
+                      return (
+                        <GradientCard
+                          id={item.id}
+                          title={item.player}
+                          playingPosition={`Currently at ${item.position}`}
+                          // originalPosition={`${item.originalPosition}`}
+                          variant="grey"
+                          showKebabIcon={false}
+                          showButton={true}
+                          buttonText='Re-Enter'
+                          onButtonPress={(id) => {
+                            // Auto-substitute in original batting order
+                            const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+                            if (currentOccupant) {
+                              substitute(item.id, currentOccupant.id);
+                            }
+                            setReentrySubmodal(false);
+                          }}
+                          showNumber={false}
+                          buttonVariant='orange'
+                          originalPosition='Ready to substitute'
+                        />
+                      )
+                    }
+                    return (<GradientCard
                       id={item.id}
                       title={item.player}
-                      playingPosition={`Currently at ${item.position}`}
+                      playingPosition={`${item.position}`}
                       // originalPosition={`${item.originalPosition}`}
                       variant="grey"
                       showKebabIcon={false}
                       showButton={true}
-                      buttonText='Re-Enter'
+                      buttonText='Select player'
                       onButtonPress={(id) => {
-                        // Auto-substitute in original batting order
-                        const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
-                        if (currentOccupant) {
-                          substitute(item.id, currentOccupant.id);
-                        }
-                        setReentrySubmodal(false);
+                        setIncomingId(id);
+                        setBenchSubstitutionStep(2);
                       }}
                       showNumber={false}
+                      buttonVariant='white'
+                      originalPosition='Ready to substitute'
+                    />)
+                  }}
+                  keyExtractor={(_, index) => index.toString()}
+
+                // ListFooterComponent={() => {
+                //   return 
+                // }}
+                />
+                <WWBlankSpace height={10} />
+                <WWButton
+                  label='Cancel'
+                  type='filled'
+                  backgroundColor="#F5523C"
+                  rightIcon={<LottieView style={{
+                    height: 25,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setBenchSubstitutionStep(0) }}
+                />
+              </>
+            ) : (
+              <>
+                <LineHeading title='Select Players' />
+
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingBottom: 100,
+                  }}
+                  data={getPlayingPlayerList().filter(p => !p.isBenched)}
+                  ListEmptyComponent={() => (
+                    <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                      <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
+                        No Players available
+                      </WWText>
+                    </WWView>
+                  )}
+                  renderItem={({ item }) => {
+                    return <GradientCard
+                      id={item.id}
+                      title={item.player}
+                      playingPosition={`${item.position}`}
+                      // originalPosition={`${item.originalPosition}`}
+                      variant='grey'
+                      showKebabIcon={false}
+                      showButton={true}
+                      buttonText='Replace'
+                      onButtonPress={(id) => {
+                        console.log('id', id);
+                        console.log('incomingId', incomingId);
+                        substitute(incomingId as string, id as string);
+                        setBenchSubstitutionStep(0);
+                      }}
+                      showNumber={true}
+                      number={item.battingOrder}
                       buttonVariant='orange'
                       originalPosition='Ready to substitute'
                     />
-                  )
-                }
-                return (<GradientCard
-                  id={item.id}
-                  title={item.player}
-                  playingPosition={`${item.position}`}
-                  // originalPosition={`${item.originalPosition}`}
-                  variant="grey"
-                  showKebabIcon={false}
-                  showButton={true}
-                  buttonText='Select player'
-                  onButtonPress={(id) => {
-                    setIncomingId(id);
-                    setBenchSubstitutionSecond(true);
                   }}
-                  showNumber={false}
-                  buttonVariant='white'
-                  originalPosition='Ready to substitute'
-                />)
-              }}
-              keyExtractor={(_, index) => index.toString()}
-
-            // ListFooterComponent={() => {
-            //   return 
-            // }}
-            />
-            <WWBlankSpace height={10} />
-            <WWButton
-              label='Cancel'
-              type='filled'
-              backgroundColor="#F5523C"
-              rightIcon={<LottieView style={{
-                height: 25,
-                width: 40
-              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { setBenchSubstitutionFirst(false) }}
-            />
-          </WWView>
-
-        </WWModal>
-
-
-        {/* Bench substitution second */}
-        <WWModal
-          isVisible={benchSubstitutionSecond}
-          onRequestClose={() => setBenchSubstitutionSecond(false)}
-          additionalStyles={{ maxHeight: "90%" }}
-        >
-
-          <ModalHeader
-            title="Bench Substitution"
-            onClose={() => setBenchSubstitutionSecond(false)}
-          />
-
-          <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
-
-
-
-            <LineHeading title='Select Players' />
-
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingBottom: 100,
-              }}
-              data={getPlayingPlayerList().filter(p => !p.isBenched)}
-              ListEmptyComponent={() => (
-                <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
-                    No Players available
-                  </WWText>
-                </WWView>
-              )}
-              renderItem={({ item }) => {
-                return <GradientCard
-                  id={item.id}
-                  title={item.player}
-                  playingPosition={`${item.position}`}
-                  // originalPosition={`${item.originalPosition}`}
-                  variant='grey'
-                  showKebabIcon={false}
-                  showButton={true}
-                  buttonText='Replace'
-                  onButtonPress={(id) => {
-                    console.log('id', id);
-                    console.log('incomingId', incomingId);
-                    substitute(incomingId as string, id as string);
-                    setBenchSubstitutionSecond(false);
-                    setBenchSubstitutionFirst(false);
-                  }}
-                  showNumber={true}
-                  number={item.battingOrder}
-                  buttonVariant='orange'
-                  originalPosition='Ready to substitute'
+                  keyExtractor={(_, index) => index.toString()}
                 />
-              }}
-              keyExtractor={(_, index) => index.toString()}
-
-            // ListFooterComponent={() => {
-            //   return <WWView style={{
-            //     // flex: 1,
-            //     flexDirection: "row",
-            //     marginTop: 20,
-
-            //   }}>
-            //     <WWView style={{
-            //       flex: 1
-            //     }}>
-            //       <WWButton
-            //         label='Back'
-            //         type='outline'
-            //         // backgroundColor="#F5523C"
-            //         rightIcon={<LottieView style={{
-            //           height: 25,
-            //           width: 40
-            //         }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-            //         onPress={() => { setBenchSubstitutionSecond(false) }}
-            //       />
-
-
-            //     </WWView>
-            //     <WWBlankSpace width={wp(2)} />
-            //     <WWView style={{
-            //       flex: 1
-            //     }}>
-
-            //       <WWButton
-            //         label='Cancel'
-            //         type='filled'
-            //         backgroundColor="#F5523C"
-            //         rightIcon={<LottieView style={{
-            //           height: 25,
-            //           width: 40
-            //         }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-            //         onPress={() => { setBenchSubstitutionSecond(false) }}
-            //       />
-            //     </WWView>
-            //   </WWView>
-            // }}
-            />
+                <WWBlankSpace height={10} />
+                <WWView style={{
+                  flexDirection: "row",
+                }}>
+                  <WWView style={{
+                    flex: 1
+                  }}>
+                    <WWButton
+                      label='Back'
+                      type='outline'
+                      rightIcon={<LottieView style={{
+                        height: 25,
+                        width: 40
+                      }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                      onPress={() => { setBenchSubstitutionStep(1) }}
+                    />
+                  </WWView>
+                  <WWBlankSpace width={wp(2)} />
+                  <WWView style={{
+                    flex: 1
+                  }}>
+                    <WWButton
+                      label='Cancel'
+                      type='filled'
+                      backgroundColor="#F5523C"
+                      rightIcon={<LottieView style={{
+                        height: 25,
+                        width: 40
+                      }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                      onPress={() => { setBenchSubstitutionStep(0) }}
+                    />
+                  </WWView>
+                </WWView>
+              </>
+            )}
           </WWView>
 
         </WWModal>
@@ -1359,21 +1342,21 @@ const Home = () => {
 
             <WWView style={{
               flex: 1,
-              marginTop:10
+              marginTop: 10
             }}>
 
               <WWButton
-                label='Continue to end the simulation'
+                label='End the simulation'
                 type="filled"
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40,
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop/>}
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   setConfirmationModal(true)
 
                 }}
-                style={{height:60}}
+              // style={{ height: 60 }}
               />
             </WWView>
           </ScrollView>
@@ -1421,7 +1404,7 @@ const Home = () => {
             {activeButton === 'FLEX/DP CHANGES' && (
               <WWView style={{ flex: 1, gap: 12, }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="Flex bats for dp"
                   type="outline"
                   onPress={() => {
@@ -1433,7 +1416,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Reinstate Flex/Back to 10`}
                   type="secondary"
                   // backgroundColor='#7B7C7F'
@@ -1450,7 +1433,7 @@ const Home = () => {
             {activeButton === 'POSITION CHANGES' && (
               <WWView style={{ flex: 1, gap: 12 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize:12 }}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="CHANGE POSITION"
                   type="outline"
                   onPress={() => {
@@ -1461,7 +1444,7 @@ const Home = () => {
                   }}
                 />
                 <WWButton
-                  labelStyle={{ textAlign: 'center' ,fontSize:12}}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="DP TAKES FIELD"
                   type="filled"
                   onPress={() => {
@@ -1475,15 +1458,15 @@ const Home = () => {
             )}
 
             {activeButton === 'BENCH SUBSTITUTIONS' && (
-              <WWView style={{ flex: 1, gap: 12 , justifyContent : 'flex-end' , marginBottom : 32}}>
+              <WWView style={{ flex: 1, gap: 12 }}>
                 <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize:12 }}
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="BENCH SUB"
                   type="outline"
                   onPress={() => {
                     actionSheetRef?.current?.hide();
                     setTimeout(() => {
-                      setBenchSubstitutionFirst(true);
+                      setBenchSubstitutionStep(1);
                     }, 200);
                   }}
                 />

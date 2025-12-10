@@ -104,7 +104,7 @@ export default function MockLineUpScreen() {
                         title={item.player}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
-                        number={item?.type === "DP" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
+                        number={item?.type === "DP" ? `${item.battingOrder}/DP` : item?.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
                         variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={true}
                         // isTwoButtonEnabled={true}
@@ -314,7 +314,7 @@ export default function MockLineUpScreen() {
                                         setConfirmationModal(false)
                                         sheetRef.current?.show();
                                     }}
-                                     rightIcon={<LottieView style={{
+                                    rightIcon={<LottieView style={{
                                         height: 30,
                                         width: 40
                                     }} source={AnimatedFile.BlueArrow} autoPlay loop />}

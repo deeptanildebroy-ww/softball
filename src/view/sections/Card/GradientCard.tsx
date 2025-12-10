@@ -1027,15 +1027,17 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         justifyContent: 'center',
                                         alignItems: 'center',
                                         overflow: 'hidden',
+                                        backgroundColor: playerUnavailable ? '#8b8c91ff' : '#233ACC'
                                     }}>
-                                        <LinearGradient colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6']}
+                                        {/* <LinearGradient
+                                            colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : [' , '#586EF6']}
                                             start={{ x: 0, y: 0.7 }}
                                             end={{ x: 1, y: 0.2 }}
-                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                            <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
-                                                {showNumber ? number : getInitial()}
-                                            </Text>
-                                        </LinearGradient>
+                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}> */}
+                                        <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
+                                            {showNumber ? number : getInitial()}
+                                        </Text>
+                                        {/* </LinearGradient> */}
                                     </View>
                                 }
 
