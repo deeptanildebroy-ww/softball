@@ -776,7 +776,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: reg!.position };
+        return { ...p, fielding: true, position: reg!.position};
       }
       if (p.id === regularId) {
         return { ...p, fielding: false, position: 'OP', type: 'OP' };

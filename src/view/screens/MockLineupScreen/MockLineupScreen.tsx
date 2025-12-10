@@ -103,7 +103,7 @@ export default function MockLineUpScreen() {
                         title={item.player}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
-                        number={item.battingOrder}
+                        number={item?.type === "DP" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
                         variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={true}
                         // isTwoButtonEnabled={true}

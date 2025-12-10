@@ -898,7 +898,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     id, // Destructure ID
     title = 'Casey Weiss',
     titleStyle,
-    playingPosition = 'DP',
+    playingPosition = '',
     originalPosition = '',
     showNumber = true,
     number = 7,
@@ -1228,7 +1228,7 @@ const styles = StyleSheet.create({
     } as TextStyle,
     subtitle: {
         fontSize: FontSize.Size.small_1x,
-        fontFamily: FontFamily.INTER.MEDIUM,
+        fontFamily: FontFamily.INTER.EXTRA_BOLD,
         opacity: 0.9,
         marginTop: 2,
     } as TextStyle,
