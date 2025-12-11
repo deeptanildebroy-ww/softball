@@ -295,7 +295,7 @@ const Home = () => {
         playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP / ${item.position}` : item.type === 'FLEX_BAT' ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
-        number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
+        number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "FLEX_BAT" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
         variant={item.type === "FLEX" ? "orange" :
           item.position === "DP" ? "blue" : item.originalPosition === "DP" ? "blue" :
             item.position === "OP" ? "green" :
@@ -327,13 +327,22 @@ const Home = () => {
         showButton={true}
         buttonText="Re-Enter"
         buttonVariant='orange'
-        onButtonPress={() => {
+        onButtonPress={(id) => {
           // Auto-substitute in original batting order
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+
+          const tapPlayer = getPlayerById(id as string);
+
           if (currentOccupant) {
-            substitute(item.id, currentOccupant.id);
+            if (currentOccupant.originalType === 'FLEX') {
+              if (tapPlayer) {
+                reinstateDp(tapPlayer.id as string)
+              }
+            }
+            else {
+              substitute(item.id, currentOccupant.id);
+            }
           }
-          setReentrySubmodal(false);
         }}
       />
     ) :
@@ -1325,9 +1334,9 @@ const Home = () => {
                   setConfirmationModal(true)
 
                 }}
-              style={{
-                paddingVertical : 15
-              }}
+                style={{
+                  paddingVertical: 15
+                }}
               />
             </WWView>
           </ScrollView>
