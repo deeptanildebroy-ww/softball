@@ -55,7 +55,7 @@ interface GradientCardProps {
 const GRADIENTS: Record<CardVariant, string[]> = {
     blue: ['#233ACC', '#586EF6'],
     orange: ['#FF6B35', '#FF8F5C'],
-    white: ['#FFFFFF', '#F5F5F5'],
+    white: ['#F0F0F0', '#F0F0F0'],
     grey: ['#F0F0F0', '#F0F0F0'],
     green: ['#10B981', '#34D399'],
 };
@@ -270,62 +270,26 @@ const GradientCard: React.FC<GradientCardProps> = ({
                         {/* Left Section - Avatar */}
                         {showAvatar && (
                             <View style={styles.leftSection}>
-                                {/* {variant === 'blue' || variant === 'green' || variant === 'orange' ? (
-                                    <WWView style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                        <Text style={[styles.avatarText, { color: '#3544A7' }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                    </WWView>
-                                ) : (
-                                    <View
-                                        style={{
-                                            width: 45,
-                                            height: 45,
-                                            borderRadius: 40,
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            overflow: 'hidden',
-                                        }}
-                                    >
-                                        <LinearGradient
-                                            colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6']}
-                                            start={{ x: 0, y: 0.7 }}
-                                            end={{ x: 1, y: 0.2 }}
-                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}
-                                        >
-                                            <Text style={[styles.avatarText, { color: '#FFFFFF' }]}>
-                                                {showNumber ? number : getInitial()}
-                                            </Text>
-                                        </LinearGradient>
-                                    </View>
-                                )} */}
-
-                                {variant == "blue" || variant == "green" || variant == "orange" ?
+                                {/* {variant == "blue" || variant == "green" || variant == "orange" ?
                                     <WWView style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
                                         <Text style={[styles.avatarText, { color: "#3544A7" }]}>
-                                            {showNumber ? number : getInitial()}
+                                            {showNumber ? number?.toString() : getInitial()}
                                         </Text>
-                                    </WWView> :
-                                    <View style={{
-                                        width: 45,
-                                        height: 45,
-                                        borderRadius: 40,
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        overflow: 'hidden',
-                                        backgroundColor: playerUnavailable ? '#8b8c91ff' : '#233ACC'
-                                    }}>
-                                        {/* <LinearGradient
-                                            colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : [' , '#586EF6']}
-                                            start={{ x: 0, y: 0.7 }}
-                                            end={{ x: 1, y: 0.2 }}
-                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}> */}
-                                        <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                        {/* </LinearGradient> */}
-                                    </View>
-                                }
+                                    </WWView> : */}
+                                <View style={{
+                                    width: 45,
+                                    height: 45,
+                                    borderRadius: 40,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    overflow: 'hidden',
+                                    backgroundColor: playerUnavailable ? '#8b8c91ff' : variant === 'white' || variant === 'grey' ? '#233ACC' : '#ffffff'
+                                }}>
+                                    <Text style={[styles.avatarText, { color: variant === 'white' || variant === 'grey' ? "#FFFFFF" : "#3544A7" }]}>
+                                        {showNumber ? number?.toString() : getInitial()}
+                                    </Text>
+                                </View>
+                                {/* } */}
                             </View>
                         )}
 
