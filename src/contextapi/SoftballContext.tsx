@@ -635,7 +635,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' as PlayerType };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' as PlayerType };
+        return { ...p, batting: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' as PlayerType };
       }
       return p;
     });
@@ -672,7 +672,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' as PlayerType };
       }
       if (p.id === flexId) {
-        return { ...p, fielding: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, fielding: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
       }
       return p;
     });
@@ -810,7 +810,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           // reentriesUsed: p.reentriesUsed + 1
         };
@@ -925,7 +925,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           reentriesUsed: p.reentriesUsed + 1
         };
@@ -1032,7 +1032,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         };

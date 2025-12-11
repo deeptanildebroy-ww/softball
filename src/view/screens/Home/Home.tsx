@@ -301,7 +301,6 @@ const Home = () => {
             item.position === "OP" ? "green" :
               item.type === "regular" && item.position === "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
-        // onKebabPress={() => handleKebabPress(item.id)}
         showButton={false}
         buttonText="Edit"
         buttonVariant="white"
@@ -315,7 +314,6 @@ const Home = () => {
   }
 
 
-
   const renderBenchPlayerCard = (item: Player) =>
     item.starter && item.reentriesUsed < 2 ? (
       <GradientCard
@@ -326,7 +324,6 @@ const Home = () => {
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
-        // onKebabPress={() => handleKebabPress(item.id)}
         showButton={true}
         buttonText="Re-Enter"
         buttonVariant='orange'
@@ -349,7 +346,6 @@ const Home = () => {
           showNumber={false}
           variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
           showKebabIcon={false}
-          // onKebabPress={() => handleKebabPress(item.id)}
           showButton={false}
           buttonText="Edit"
           buttonVariant="white"
@@ -358,34 +354,6 @@ const Home = () => {
           onEdit={(id) => {
           }}
           playerRole={playerRole({ type: item.type, position: item.position })}
-        // playerRole={!item.starter && item?.reentriesUsed < 2 ?  playerRole({ type: item.type, position: item.position }) : "Re-entry"}
-        // onPlayRolePress={() => {
-        //   if(!item.starter && item?.reentriesUsed < 2)
-        //     return;
-
-        //   const player = getPlayerById(item.id);
-
-        //   const isPlayerDP = player?.originalPosition === 'DP';
-
-        //   if(isPlayerDP){
-        //     reinstateDp(player.id);
-        //   }
-
-        //   // flex is pending
-        //   const isPlayerFlex = player?.originalPosition === 'FLEX';
-
-        //   if(isPlayerFlex){
-        //     const dpPlayerId = getDpPlayerId();
-        //     const dpPlayer = getPlayerById(dpPlayerId as string);
-        //     reinstateDp(dpPlayer?.id as string);
-        //   }
-        //   const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
-        //   console.log('current',currentOccupant);
-
-        //   if (currentOccupant) {
-        //     substitute(item.id, currentOccupant.id);
-        //   }
-        // }}
         />
       </>)
 
@@ -399,7 +367,6 @@ const Home = () => {
     showNumber={false}
     variant='grey'
     showKebabIcon={false}
-    // onKebabPress={() => handleKebabPress(item.id)}
     showButton={false}
     buttonText="Edit"
     buttonVariant="white"
