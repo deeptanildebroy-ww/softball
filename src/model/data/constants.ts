@@ -88,7 +88,6 @@ export const MOCK_INITIAL_STATE: any = [
   {
     id: generateUUID(),
     player: 'Casey Weiss',
-    // player: 'DP',
     starter: true,
     isBenched: false,
     batting: true,
@@ -131,7 +130,6 @@ export const MOCK_INITIAL_STATE: any = [
   {
     id: generateUUID(),
     player: 'Cameron Carver',
-    // player: 'Flex',
     starter: true,
     isBenched: false,
     batting: false,

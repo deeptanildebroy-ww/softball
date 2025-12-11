@@ -68,7 +68,7 @@ const Home = () => {
   const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench, reinstateFlex } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
   const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -76,8 +76,6 @@ const Home = () => {
       .sort((a, b) => {
         return a.battingOrder - b.battingOrder;
       });
-
-    console.log('filterStarterPlayers', filterStarterPlayers);
 
     const filterBenchPlayers = gameState.lineup.filter(
       pl => pl.isBenched
@@ -168,14 +166,6 @@ const Home = () => {
     return gameState.lineup.some(p => p.type === 'DP' || p.type === 'DP_FIELD' || p.type === 'FLEX' || p.type === 'FLEX_BAT');
   }, [gameState.lineup]);
 
-
-
-
-  const getAllPlayerList = useCallback(() => {
-    return gameState.lineup
-  },
-    [gameState]);
-
   const eligibleReentryPlayers = useMemo(() => {
     return gameState.lineup.filter(p => {
 
@@ -212,12 +202,6 @@ const Home = () => {
   }, [gameState.lineup]);
 
 
-
-  console.log('eligibleReentryPlayers', eligibleReentryPlayers);
-
-  console.log('outOfGamePlayers', outOfGamePlayers);
-
-
   const getPlayingPlayerList = useCallback(() => {
     return gameState.lineup.filter(p => p.fielding || p.position === 'OP').sort((a, b) => {
       return a.battingOrder - b.battingOrder;
@@ -250,13 +234,27 @@ const Home = () => {
     [gameState]);
 
 
-  console.log('>>>', getDpPlayerId());
-
   const isDPisFielding = useCallback(() => {
     return gameState.lineup.find(p => p.fielding && p.type === 'DP_FIELD') !== undefined;
   }, [gameState]);
 
+  const isFlexisBatting = useCallback(() => {
+    return gameState.lineup.find(p => p.batting && p.type === 'FLEX_BAT') !== undefined;
+  }, [gameState]);
 
+  const isDPisBatting = useCallback(() => {
+    return gameState.lineup.find(p => p.batting && p.type === 'DP') !== undefined;
+  }, [gameState]);
+
+  console.log('isDPisBatting', isDPisBatting());
+
+  console.log('NB>>>',NonBenchedPlayers);
+  console.log('B>>',BenchedPlayers);
+  console.log('OG>>',outOfGamePlayers);
+  console.log('ER>>',eligibleReentryPlayers);
+  
+
+  console.log('isFlexisBatting', isFlexisBatting());
 
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
 
@@ -541,9 +539,6 @@ const Home = () => {
                     const dpPlayerId = getDpPlayerId() || getOriginalDPPlayerId()
                     const opPlayerId = getOpPlayerId()
 
-                    console.log('Flex Bats for DP', flexPlayerId, dpPlayerId, opPlayerId);
-
-
                     if (opPlayerId) {
                       opToFieldFlexToBatDpToBench(opPlayerId as string, flexPlayerId as string, dpPlayerId as string)
                     }
@@ -601,9 +596,9 @@ const Home = () => {
               {/* <BlueInfoCard
               heading='Option 2: Bench Player Becomes New DP'
             /> */}
-              {!getOpPlayerId() ? <>
-
-                {getOriginalDPPlayerId() && (
+              {!getOpPlayerId() ? 
+              <>
+              {getOriginalDPPlayerId() && (
                   <>
                     <BlueInfoCard
                       heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
@@ -626,8 +621,9 @@ const Home = () => {
                       }}
                     />
                     <WWBlankSpace height={hp(1)} />
-                  </>)}
-                <BlueInfoCard
+                  </>)
+              }
+              <BlueInfoCard
                   heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
                 />
 
@@ -666,11 +662,12 @@ const Home = () => {
                   keyExtractor={(_, index) => index.toString()}
                 />
 
-              </> : (<>
+              </> :
+              <>
                 <BlueInfoCard
                   heading={`You can't Re-instate as DP is already playing with a position`}
                 />
-              </>)}
+              </>}
               <WWBlankSpace height={hp(1)} />
               <WWButton
                 label="Cancel"
@@ -1090,8 +1087,6 @@ const Home = () => {
                       showButton={true}
                       buttonText='Replace'
                       onButtonPress={(id) => {
-                        console.log('id', id);
-                        console.log('incomingId', incomingId);
                         substitute(incomingId as string, id as string);
                         setBenchSubstitutionStep(0);
                       }}
@@ -1216,6 +1211,7 @@ const Home = () => {
         </WWModal>
 
 
+        {/* End Simulation Confirmation Modal */}
         <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
           <ModalHeader
             title="End the simulation?"
@@ -1277,26 +1273,10 @@ const Home = () => {
 
 
 
-
+        {/* Main Screen */}
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
-
-
-          <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
-          {/* <WWView style={{ position: "absolute", bottom: "15%", right: "5%", zIndex: 1, paddingBottom: insets.bottom, }}>
-
-            <WWEditButton onPress={() => setConfirmationModal(true)} />
-
-          </WWView> */}
-          {/* <FlatList
-            data={gameState.lineup}
-            renderItem={renderCard}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 120 }}
-          /> */}
-
-
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 165 }}>
+            {NonBenchedPlayers.length > 0 && <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />}
             {NonBenchedPlayers.map((pl, i) => {
               return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
             })}
@@ -1383,7 +1363,7 @@ const Home = () => {
 
             {activeButton === 'FLEX/DP CHANGES' && (
               <WWView style={{ flex: 1, gap: 12, }}>
-                <WWButton
+                  <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label="Flex bats for dp"
                   type="outline"
@@ -1395,18 +1375,29 @@ const Home = () => {
 
                   }}
                 />
-                <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
-                  label={`Reinstate Flex/Back to 10`}
-                  type="secondary"
-                  // backgroundColor='#7B7C7F'
-                  onPress={() => {
-                    actionSheetRef?.current?.hide()
-                    setTimeout(() => {
-                      setReinstateFlexModal(true);
-                    }, 200);
-                  }}
-                />
+                {!isDPisBatting() && (
+                  <WWButton
+                    labelStyle={{ textAlign: 'center', fontSize: 12 }}
+                    label={`ReInstate DP (Back to 10)`}
+                    type="secondary"
+                    onPress={() => {
+                      actionSheetRef?.current?.hide()
+                      setTimeout(() => {
+                        setReinstateFlexModal(true);
+                      }, 200);
+                    }}
+                  />)}
+                  {isDPisBatting() && <WWButton
+                    labelStyle={{ textAlign: 'center', fontSize: 12 }}
+                    label={`Drop Flex`}
+                    type="filled"
+                    onPress={() => {
+                      const dpPlayerId = getDpPlayerId();
+                      const flexPlayerId = getFlexPlayerId();
+                      dpPlaysDefenseForFlex(dpPlayerId, flexPlayerId);
+                      actionSheetRef?.current?.hide();
+                    }}
+                  />}
               </WWView>
             )}
 
