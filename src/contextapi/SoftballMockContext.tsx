@@ -572,7 +572,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         };
       }
@@ -699,7 +699,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
+        return { ...p, batting: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
       }
       return p;
     });
@@ -738,7 +738,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' };
       }
       if (p.id === flexId) {
-        return { ...p, fielding: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, fielding: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
       }
       return p;
     });
@@ -779,7 +779,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: reg!.position };
       }
       if (p.id === regularId) {
-        return { ...p, fielding: false, position: 'OP', type: 'OP' };
+        return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };
       }
       return p;
     });
@@ -879,7 +879,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           // reentriesUsed: p.reentriesUsed + 1
         };
@@ -995,7 +995,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           reentriesUsed: p.reentriesUsed + 1
         };
@@ -1104,7 +1104,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         };
