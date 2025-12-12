@@ -1,5 +1,4 @@
-
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
     View,
     Text,
@@ -55,7 +54,7 @@ interface GradientCardProps {
 const GRADIENTS: Record<CardVariant, string[]> = {
     blue: ['#233ACC', '#586EF6'],
     orange: ['#FF6B35', '#FF8F5C'],
-    white: ['#FFFFFF', '#F5F5F5'],
+    white: ['#F0F0F0', '#F0F0F0'],
     grey: ['#F0F0F0', '#F0F0F0'],
     green: ['#10B981', '#34D399'],
 };
@@ -90,7 +89,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     playingPosition = '',
     originalPosition = '',
     showNumber = true,
-    number = 7,
+    number,
     variant = 'blue',
     showKebabIcon = true,
     onKebabPress,
@@ -113,6 +112,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     IsChangeIconRequired = false,
     isEditAllowed = true,
 }) => {
+    const [localVerient, setLocalVerient] = useState(variant);
+
     const [isMenuVisible, setIsMenuVisible] = useState(false);
     const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
     const kebabRef = useRef<View>(null);
@@ -120,18 +121,46 @@ const GradientCard: React.FC<GradientCardProps> = ({
     const getInitial = (): string => title.charAt(0).toUpperCase();
     const colorModel = useColor();
 
-    const colors = GRADIENTS[variant];
-    const textColor = TEXT_COLORS[variant];
-    const isLightVariant = variant === 'white' || variant === 'grey' || variant === 'orange';
+    useEffect(() => {
+        setLocalVerient(variant);
+    }, [variant]);
+
+    const colors = GRADIENTS[localVerient];
+    const textColor = TEXT_COLORS[localVerient];
+    const isLightVariant = localVerient === 'white' || localVerient === 'grey' || localVerient === 'orange';
 
     const avatarStyles = {
-        backgroundColor: variant === 'white' ? '#233ACC' : '#FFFFFF',
-        color: variant === 'white' ? '#FFFFFF' : '#1F2937',
+        backgroundColor: localVerient === 'white' ? '#233ACC' : '#FFFFFF',
+        color: localVerient === 'white' ? '#FFFFFF' : '#1F2937',
     };
 
-    const whiteVariantBorder = variant === 'white'
-        ? { borderWidth: 1, borderColor: '#B7E0FF', borderRadius: 15 }
-        : {};
+    // Fixed border logic - now properly handles all variants
+    const getContentBorderStyles = (): ViewStyle => {
+        switch (localVerient) {
+            case 'white':
+                return {
+                    borderWidth: 1,
+                    borderColor: '#B7E0FF',
+                    borderRadius: 15,
+                };
+            case 'grey':
+                return {
+                    borderWidth: 1,
+                    borderColor: '#d4d0d0ff',
+                    borderRadius: 15,
+                };
+            case 'blue':
+            case 'orange':
+            case 'green':
+            default:
+                return {
+                    borderWidth: 0,
+                    borderColor: 'transparent',
+                };
+        }
+    };
+
+    const contentBorderStyles = getContentBorderStyles();
 
     const buttonStyles = BUTTON_STYLES[buttonVariant];
 
@@ -259,73 +288,30 @@ const GradientCard: React.FC<GradientCardProps> = ({
                     ]}
                 >
                     <View style={styles.triangleContainer}>
-                        {variant === 'white' ? (
+                        {localVerient === 'white' ? (
                             <IconComponent.CardTriangleOrange height={160} width={160} />
                         ) : (
                             <IconComponent.CardTriangle height={160} width={160} />
                         )}
                     </View>
 
-                    <View style={[styles.content, whiteVariantBorder]}>
+                    <View style={[styles.content, contentBorderStyles]}>
                         {/* Left Section - Avatar */}
                         {showAvatar && (
                             <View style={styles.leftSection}>
-                                {/* {variant === 'blue' || variant === 'green' || variant === 'orange' ? (
-                                    <WWView style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                        <Text style={[styles.avatarText, { color: '#3544A7' }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                    </WWView>
-                                ) : (
-                                    <View
-                                        style={{
-                                            width: 45,
-                                            height: 45,
-                                            borderRadius: 40,
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            overflow: 'hidden',
-                                        }}
-                                    >
-                                        <LinearGradient
-                                            colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : ['#233ACC', '#586EF6']}
-                                            start={{ x: 0, y: 0.7 }}
-                                            end={{ x: 1, y: 0.2 }}
-                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}
-                                        >
-                                            <Text style={[styles.avatarText, { color: '#FFFFFF' }]}>
-                                                {showNumber ? number : getInitial()}
-                                            </Text>
-                                        </LinearGradient>
-                                    </View>
-                                )} */}
-
-                                {variant == "blue" || variant == "green" || variant == "orange" ?
-                                    <WWView style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}>
-                                        <Text style={[styles.avatarText, { color: "#3544A7" }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                    </WWView> :
-                                    <View style={{
-                                        width: 45,
-                                        height: 45,
-                                        borderRadius: 40,
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        overflow: 'hidden',
-                                        backgroundColor: playerUnavailable ? '#8b8c91ff' : '#233ACC'
-                                    }}>
-                                        {/* <LinearGradient
-                                            colors={playerUnavailable ? ['#8b8c91ff', '#8b8c91ff'] : [' , '#586EF6']}
-                                            start={{ x: 0, y: 0.7 }}
-                                            end={{ x: 1, y: 0.2 }}
-                                            style={[styles.avatar, { backgroundColor: avatarStyles.backgroundColor }]}> */}
-                                        <Text style={[styles.avatarText, { color: "#FFFFFF" }]}>
-                                            {showNumber ? number : getInitial()}
-                                        </Text>
-                                        {/* </LinearGradient> */}
-                                    </View>
-                                }
+                                <View style={{
+                                    width: 45,
+                                    height: 45,
+                                    borderRadius: 40,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    overflow: 'hidden',
+                                    backgroundColor: playerUnavailable ? '#8b8c91ff' : localVerient === 'white' || localVerient === 'grey' ? '#233ACC' : '#ffffff'
+                                }}>
+                                    <Text style={[styles.avatarText, { color: localVerient === 'white' || localVerient === 'grey' ? "#FFFFFF" : "#3544A7" }]}>
+                                        {showNumber ? number : getInitial()}
+                                    </Text>
+                                </View>
                             </View>
                         )}
 
@@ -335,7 +321,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                 style={[
                                     styles.title,
                                     {
-                                        color: variant === 'blue' || variant === 'green' || variant === 'orange'
+                                        color: localVerient === 'blue' || localVerient === 'green' || localVerient === 'orange'
                                             ? '#FFFFFF'
                                             : '#3544A7',
                                     },
@@ -396,9 +382,9 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         style={({ pressed }) => [
                                             styles.actionButton,
                                             {
-                                                backgroundColor: variant === 'orange' ? 'white' : '#FF8017',
+                                                backgroundColor: localVerient === 'orange' ? 'white' : '#FF8017',
                                                 borderWidth: buttonStyles.borderWidth,
-                                                borderColor: variant === 'orange' ? 'white' : '#FF8017',
+                                                borderColor: localVerient === 'orange' ? 'white' : '#FF8017',
                                             },
                                             pressed && styles.actionButtonPressed,
                                         ]}
@@ -406,7 +392,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         <Text
                                             style={[
                                                 styles.buttonText,
-                                                { color: variant === 'orange' ? '#3544A7' : 'white' },
+                                                { color: localVerient === 'orange' ? '#3544A7' : 'white' },
                                             ]}
                                         >
                                             Change
@@ -422,7 +408,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                                     backgroundColor: buttonColor || buttonStyles.backgroundColor,
                                                     borderWidth: buttonStyles.borderWidth,
                                                     borderColor:
-                                                        variant === 'orange' ? 'white' : buttonStyles.borderColor,
+                                                        localVerient === 'orange' ? 'white' : buttonStyles.borderColor,
                                                 },
                                                 pressed && styles.actionButtonPressed,
                                             ]}
@@ -439,11 +425,11 @@ const GradientCard: React.FC<GradientCardProps> = ({
                             {playerRole && (
                                 <View
                                     style={
-                                        variant === 'orange'
+                                        localVerient === 'orange'
                                             ? styles.FlexBackground
-                                            : variant === 'blue'
+                                            : localVerient === 'blue'
                                                 ? styles.DpBackground
-                                                : variant === 'green'
+                                                : localVerient === 'green'
                                                     ? styles.OPBackground
                                                     : styles.NormalBackground
                                     }
@@ -451,9 +437,9 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                     <Text
                                         onPress={() => onPlayRolePress?.()}
                                         style={
-                                            variant === 'orange'
+                                            localVerient === 'orange'
                                                 ? styles.FlexRoleText
-                                                : variant === 'blue'
+                                                : localVerient === 'blue'
                                                     ? styles.DpRoleText
                                                     : styles.NormalRoleText
                                         }

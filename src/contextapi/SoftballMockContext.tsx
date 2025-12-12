@@ -4,7 +4,7 @@ import { PersistanceStorageKey } from '../store/mmkv/PersistanceStorageKey';
 import { generateUUID } from '../utils/uuid';
 import { ToastMessage } from '../adapter/alert/ToastMessage';
 import { MOCK_INITIAL_STATE } from '../model/data/constants'; // Ensure this path is correct
-import { useSoftballRulesEngine } from './SoftballContext'; // The context we created in Step 1
+import { PlayerType, useSoftballRulesEngine } from './SoftballContext'; // The context we created in Step 1
 
 
 // ==========================================
@@ -58,7 +58,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   const sheetRef = useRef<any>(null);
 
   // --- LOCAL MOCK STATE --- 
-  const [players, setPlayers] = useState<any>(() => {
+  const [players, setPlayers] = useState<Player[]>(() => {
     const savedData = StorageController.GET_STRING(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
     if (savedData) {
       try {
@@ -442,7 +442,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       battingOrder: index + 1,
     }));
 
-    const updatedFieldPositions = { ...gameState.fieldPositions };
+    const updatedFieldPositions : any = { ...gameState.fieldPositions };
     formattedPlayers.forEach((p: any) => {
       if (p.starter && p.fielding && p.position) {
         updatedFieldPositions[p.position] = p.player;
@@ -572,7 +572,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         };
       }
@@ -581,7 +581,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     saveGame({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -620,7 +620,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
       saveGame({
         ...gameState,
-        lineup: updatedLineup,
+        lineup: updatedLineup as Player[],
         status: {
           ...gameState.status,
           activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -664,7 +664,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
       saveGame({
         ...gameState,
-        lineup: updatedLineup,
+        lineup: updatedLineup as Player[],
         status: {
           ...gameState.status,
           activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -699,22 +699,22 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
+        return { ...p, batting: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
       }
       return p;
     });
 
     saveGame(JSON.parse(JSON.stringify({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
       }
     })));
 
-    const flexName = getPlayer(flexId, updatedLineup)?.player;
-    const dpName = getPlayer(dpId, updatedLineup)?.player;
+    const flexName = getPlayer(flexId, updatedLineup as Player[])?.player;
+    const dpName = getPlayer(dpId, updatedLineup as Player[])?.player;
     showToast({ type: "info", title: "DP/FLEX Update", message: `${flexName} now bats for ${dpName}.(Line-up drops to 9)` })
     saveGameLog({
       id: generateUUID(),
@@ -738,14 +738,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' };
       }
       if (p.id === flexId) {
-        return { ...p, fielding: false, position: 'Bench', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, fielding: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
       }
       return p;
     });
 
     saveGame({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -779,14 +779,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return { ...p, fielding: true, position: reg!.position };
       }
       if (p.id === regularId) {
-        return { ...p, fielding: false, position: 'OP', type: 'OP' };
+        return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };
       }
       return p;
     });
 
     saveGame({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -879,7 +879,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           // reentriesUsed: p.reentriesUsed + 1
         };
@@ -995,7 +995,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH' as PlayerType,
           reentriesUsed: p.reentriesUsed + 1
         };
@@ -1104,7 +1104,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: true,
           batting: false,
           fielding: false,
-          position: 'Bench',
+          position: 'BENCH',
           type: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         };
@@ -1115,7 +1115,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     saveGame({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
@@ -1190,7 +1190,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     saveGame({
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedLineup as Player[],
       status: {
         ...gameState.status,
         activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
@@ -1207,9 +1207,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
 
-  const reinstateFlex = useCallback((incomingFlexId: string, incomingDpId: string) => {
-    const incomingFlex = getPlayer(incomingFlexId, gameState.lineup);
-    const incomingDp = getPlayer(incomingDpId, gameState.lineup);
+  const reinstateFlex = useCallback((incomingFlexId: string) => {
 
   }, [gameState, getPlayer])
 
