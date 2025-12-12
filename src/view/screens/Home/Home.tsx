@@ -203,7 +203,7 @@ const Home = () => {
 
 
   const getPlayingPlayerList = useCallback(() => {
-    return gameState.lineup.filter(p => p.fielding || p.position === 'OP').sort((a, b) => {
+    return gameState.lineup.filter(p => (p.fielding || p.position === 'OP') && !p.isBenched).sort((a, b) => {
       return a.battingOrder - b.battingOrder;
     });
   },
