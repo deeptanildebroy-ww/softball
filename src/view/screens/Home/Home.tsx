@@ -210,6 +210,22 @@ const Home = () => {
     [gameState]);
 
 
+  const fieldingPlayers = useMemo(() => {
+    const players = getPlayingPlayerList()
+      .filter((p) => p.position !== 'DP')
+      .sort((a, b) => {
+        // Place battingOrder 10 at the top
+        if (a.battingOrder === 10) return -1;
+        if (b.battingOrder === 10) return 1;
+
+        // Rest sorted by battingOrder (1,2,3,4...)
+        return a.battingOrder - b.battingOrder;
+      })
+
+    return players;
+  }, [getPlayingPlayerList]);
+
+
   const getFlexPlayerName = useCallback(() => {
     return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched)?.player ?? 'N/A';
   }, [gameState]);
@@ -245,16 +261,6 @@ const Home = () => {
   const isDPisBatting = useCallback(() => {
     return gameState.lineup.find(p => p.batting && p.type === 'DP') !== undefined;
   }, [gameState]);
-
-  console.log('isDPisBatting', isDPisBatting());
-
-  console.log('NB>>>', NonBenchedPlayers);
-  console.log('B>>', BenchedPlayers);
-  console.log('OG>>', outOfGamePlayers);
-  console.log('ER>>', eligibleReentryPlayers);
-
-
-  console.log('isFlexisBatting', isFlexisBatting());
 
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
 
@@ -318,7 +324,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={`Can Re-Enter at #${item.battingOrder}`}
+        originalPosition={`Can Re-Enter in ${item.battingOrder} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -327,18 +333,24 @@ const Home = () => {
         buttonVariant='orange'
         onButtonPress={(id) => {
           // Auto-substitute in original batting order
-          const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && p.id !== item.id);
+          const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched && p.id !== item.id);
 
           const tapPlayer = getPlayerById(id as string);
+          console.log('tapPlayer:', tapPlayer);
 
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
               if (tapPlayer) {
+                console.log('A', tapPlayer);
                 reinstateDp(tapPlayer.id as string)
               }
             }
             else {
-              substitute(item.id, currentOccupant.id);
+              // console.log('C', tapPlayer);
+              if(tapPlayer) {
+                console.log('Substituting', item.id, 'for', currentOccupant.id);
+                substitute(item.id, currentOccupant.id);
+              }
             }
           }
         }}
@@ -493,7 +505,7 @@ const Home = () => {
                     "Team drops to 9 (temporarily removing the flex)"
                   ]
                   : getOpPlayerId()
-                    ? [`DP takes the fielding spot of ${getOpPlayerName()}`]
+                    ? [`This will move the OP to the field`]
                     : isDPisFielding() ? ["DP is already fielding"] : isDPFlexExists ? ["Flex is already batting"] : ["You have no DP or Flex in the game"]
               }
             />
@@ -884,12 +896,13 @@ const Home = () => {
                       bulletPoints={[
                         `${getDpPlayerName()} keeps batting spot #${getDPPlayerbattingOrder()}.`,
                         "Player whose fielding position the DP takes becomes the OP and is hitting only",
-                        "The OP can swap positions with any fielder, under “Position Changes”"
+                        "The OP can swap positions with any fielder, under “Position Changes”",
+                        "If you take Flex’s spot: drop to 9 (no OP). If you take a fielder’s spot: that fielder becomes OP."
                       ]}
                     />
                   }
                   showsVerticalScrollIndicator={false}
-                  data={getPlayingPlayerList().filter((p) => p.position !== 'DP')}
+                  data={fieldingPlayers}
                   contentContainerStyle={{
                     paddingBottom: 20
                   }}
@@ -1304,7 +1317,7 @@ const Home = () => {
             }}>
 
               <WWButton
-                label='End the simulation'
+                label='End Simulation'
                 type="filled"
                 rightIcon={<LottieView style={{
                   height: 30,
@@ -1375,7 +1388,6 @@ const Home = () => {
 
                   }}
                 />
-                {!isDPisBatting() && (
                   <WWButton
                     labelStyle={{ textAlign: 'center', fontSize: 12 }}
                     label={`ReInstate DP (Back to 10)`}
@@ -1386,7 +1398,7 @@ const Home = () => {
                         setReinstateFlexModal(true);
                       }, 200);
                     }}
-                  />)}
+                  />
                 {isDPisBatting() && <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Drop Flex`}

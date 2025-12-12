@@ -529,7 +529,9 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
     const incoming = getPlayer(incomingId, gameState.lineup);
+    console.log('incoming:', incoming);
     const outgoing = getPlayer(outgoingId, gameState.lineup);
+    console.log('outgoing:', outgoing);
 
     if (!incoming || !outgoing) return;
 
@@ -556,6 +558,17 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === incomingId) {
+
+        console.log('Setting incoming player to active:', {
+          ...p,
+          isBenched: false,
+          batting: outgoing.batting,
+          fielding: outgoing.fielding,
+          battingOrder: outgoing.battingOrder,
+          position: outgoing.position,
+          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+        });
+        
         return {
           ...p,
           isBenched: false,
@@ -567,6 +580,15 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         };
       }
       if (p.id === outgoingId) {
+        console.log('Setting outgoing player to benched:', {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: 'BENCH',
+          reentriesUsed: p.reentriesUsed + 1
+        });
+        
         return {
           ...p,
           isBenched: true,
