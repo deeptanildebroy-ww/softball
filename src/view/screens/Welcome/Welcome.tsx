@@ -52,7 +52,7 @@ const Welcome = () => {
     {
       imageSource: ImageName.tutorialBanner1,
       title: "Tutorial",
-      description: "Set your batting order by dragging and dropping players. They can also be dragged to the bench."
+      description: "Set your batting order by selecting a player and updating their position. You can also move players to the bench."
     },
     {
       imageSource: ImageName.tutorialBanner2,

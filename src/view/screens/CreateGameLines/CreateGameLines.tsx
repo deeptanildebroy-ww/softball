@@ -19,6 +19,7 @@ import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 import EmptyState from '../../components/ui/EmptyState/EmptyState';
+import { showToast } from '../../../utils/showToast';
 
 
 
@@ -32,7 +33,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup } = useSoftballRulesEngine();
+    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState()
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const [confirmation, setConfirmation] = useState('')
@@ -41,7 +42,8 @@ export default function CreateGameLines() {
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
     const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
     const shouldOpenSheet = useRef(false);
-
+    const [currentLabelClicked, setCurrentLabelClicked] = useState<any[]>([])
+    const [confirmationForChanging, setConfirmationForChanging] = useState(false);
 
     useEffect(() => {
         // Filter out bench players
@@ -84,6 +86,17 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
+    useEffect(() => {
+        if (currentLabelClicked.length == 2) {
+            if (currentLabelClicked[0].position != currentLabelClicked[1].position) {
+                setConfirmationForChanging(true)
+            } else {
+                showToast({ type: "info", title: "Swap Not Allowed", message: `Players must have different positions to swap them.` })
+                setCurrentLabelClicked([])
+            }
+        }
+    }, [currentLabelClicked])
+
 
 
     const renderStartPlayerCard = (item: any) => <>
@@ -111,6 +124,9 @@ export default function CreateGameLines() {
                 const filterData = gameState.lineup.filter(ele => ele.id == id)
                 setEditUserData(filterData[0])
             }}
+            onLabelClick={() => setCurrentLabelClicked(prev => {
+                return [...prev, item]
+            })}
         />
     </>;
 
@@ -138,6 +154,9 @@ export default function CreateGameLines() {
                 const filterData = gameState.lineup.filter(ele => ele.id == id)
                 setEditUserData(filterData[0])
             }}
+            onLabelClick={() => setCurrentLabelClicked(prev => {
+                return [...prev, item]
+            })}
         />
     </>;
 
@@ -417,6 +436,60 @@ export default function CreateGameLines() {
                             />
                         </WWView>
                     </WWView>
+
+                </WWView>
+            </WWModal>
+
+            {/* Confirmation Modal after click on label */}
+            <WWModal isVisible={confirmationForChanging} onRequestClose={() => setConfirmationForChanging(false)} >
+                <ModalHeader
+                    title={`Confirm swap: ${currentLabelClicked[0]?.player} (${currentLabelClicked[0]?.position}) and ${currentLabelClicked[1]?.player} (${currentLabelClicked[1]?.position})?`}
+                // showCloseButton={false}
+
+                />
+
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                }}>
+                    <WWView style={{ flexDirection: "row", gap: 10 }}>
+
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                label="Cancel"
+                                type="outline"
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                onPress={() => {
+                                    setConfirmationForChanging(false);
+                                    setCurrentLabelClicked([])
+                                }}
+                                style={{ height: 50 }}
+                            />
+                        </WWView>
+
+                        <WWView style={{ flex: 1 }}>
+                            <WWButton
+                                label="Swap"
+                                type="filled"
+                                rightIcon={<LottieView style={{
+                                    height: 30,
+                                    width: 40
+                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={() => {
+                                    swapPlayersInCreateLine(currentLabelClicked[0].id, currentLabelClicked[1].id,);
+                                    setConfirmationForChanging(false);
+                                    setCurrentLabelClicked([]);
+                                }}
+                                style={{ height: 50 }}
+                            />
+                        </WWView>
+
+                    </WWView>
+
+
 
                 </WWView>
             </WWModal>

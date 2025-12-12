@@ -39,7 +39,7 @@ interface GradientCardProps {
     onEdit?: (id?: string | number) => void;
     onDelete?: (id?: string | number) => void;
     showAvatar?: boolean;
-    onLongPress?: () => void;
+    onLabelClick?: () => void;
     isActive?: boolean;
     notAllowedDelete?: boolean;
     isTwoButtonEnabled?: boolean;
@@ -49,6 +49,7 @@ interface GradientCardProps {
     playerUnavailable?: boolean;
     IsChangeIconRequired?: boolean;
     isEditAllowed?: boolean;
+
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -101,7 +102,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     onEdit,
     onDelete,
     showAvatar = true,
-    onLongPress,
+    onLabelClick,
     isActive = false,
     notAllowedDelete = false,
     isTwoButtonEnabled = false,
@@ -271,7 +272,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
             </Modal>
 
             <Pressable
-                onLongPress={onLongPress}
+                onPress={onLabelClick}
                 disabled={isActive}
                 style={({ pressed }) => [
                     styles.wrapper,

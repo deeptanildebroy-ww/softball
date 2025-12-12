@@ -1,12 +1,12 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useRef, useState } from 'react';
 import { PageBackground } from '../../sections';
-import { WWActionSheetRef, WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWText, WWTextInput, WWView } from '../../components';
+import { WWActionSheetRef, WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWPressable, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { hp, useStylesheet } from '../../../controller';
 import { LineUpStyles } from './Style';
 import { FontSize } from '../../../constants';
-import { AnimatedFile, ImageName } from '../../../assets';
+import { AnimatedFile, IconComponent, ImageName } from '../../../assets';
 import { StarBackground } from '../../../assets/iconsComponents';
 import { FontFamily } from '../../../assets/fonts';
 import LottieView from 'lottie-react-native';
@@ -69,9 +69,27 @@ const CreateLineUp = () => {
             <WWView safeArea={{ top: true, bottom: true }} style={styles.container}>
               <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                 <WWBlankSpace height={hp(5)} />
-                <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} style={{ textAlign: 'center' }}>
-                  Create Line-up
-                </WWText>
+
+                <WWView style={{ flexDirection: "row", alignItems: "center", gap: 15, }}>
+                  <WWPressable
+                    onPress={() => navigation.navigate(Screens.Welcome)}
+                    style={{
+                      backgroundColor: color?.[ColorName.primaryIndigo100],
+                      borderRadius: 100,
+                      alignSelf: "center",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      height: 42,
+                      width: 42
+                    }}
+                  >
+                    <IconComponent.BackIcon />
+                  </WWPressable>
+                  <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} style={{ textAlign: 'center' }}>
+                    Create Line-up
+                  </WWText>
+                </WWView>
+
                 <WWView style={{ flex: 1, alignItems: 'center', bottom: 25, paddingHorizontal: 10 }}>
                   <StarBackground style={{ top: hp(10) }} />
                   <WWView style={{ width: 144, height: 144, borderRadius: 144, backgroundColor: '#E5F4FF', justifyContent: 'center', alignItems: 'center' }}>
