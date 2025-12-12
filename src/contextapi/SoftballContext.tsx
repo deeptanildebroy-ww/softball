@@ -459,6 +459,53 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
   }, [gameState, saveGame, saveGameLog, toastError]);
 
+
+  const swapPlayersInCreateLine = useCallback((idA: string, idB: string) => {
+    setGameState(prevState => {
+      const playerA = getPlayer(idA, prevState.lineup);
+      const playerB = getPlayer(idB, prevState.lineup);
+
+      if (!playerA || !playerB) {
+        showToast({
+          type: "warning",
+          title: "Player not found",
+          message: "One or both players not found.",
+        });
+        return prevState; // no state change
+      }
+
+      const updatedLineup = prevState.lineup.map(p => {
+        if (p.id === idA) return { ...p, player: playerB.player };
+        if (p.id === idB) return { ...p, player: playerA.player };
+        return p;
+      });
+
+      const newState = {
+        ...prevState,
+        lineup: updatedLineup,
+        status: {
+          ...prevState.status,
+          activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+        }
+      };
+
+      // Persist storage (doesn’t need clone)
+      StorageController.SET_DATA(
+        PersistanceStorageKey.CURRENT_LINEUP_STATE,
+        newState
+      );
+
+      showToast({
+        type: "success",
+        title: "Position Swap",
+        message: `${playerA.player} and ${playerB.player} swapped positions.`,
+      });
+
+      return newState;  // ⬅ React gets a brand new correct state
+    });
+  }, [showToast, getPlayer]);
+
+
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
     const incoming = getPlayer(incomingId, gameState.lineup);
     const outgoing = getPlayer(outgoingId, gameState.lineup);
@@ -957,7 +1004,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     showToast({
       type: "success",
       title: "DP/FLEX Update",
-      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`
+      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} moves to bench`
     });
 
     saveGameLog({
@@ -1161,7 +1208,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     substituteBenchForDP,
     substituteBenchForFlex,
     opToFieldFlexToBatDpToBench,
-    reinstateDp
+    reinstateDp,
+    swapPlayersInCreateLine
   };
 
   return (

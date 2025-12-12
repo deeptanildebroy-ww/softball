@@ -55,6 +55,7 @@ const Settings = () => {
     <PageBackground>
       <Header
         title={"Settings"}
+        isBack={true}
       />
       <WWView safeArea={{ bottom: true }} style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 18 }} >
@@ -69,7 +70,7 @@ const Settings = () => {
 
       <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
         <ModalHeader
-          title="End the simulation?"
+          title="Do you want to end the simulation?"
           onClose={() => setConfirmationModal(false)}
         />
 
@@ -90,12 +91,11 @@ const Settings = () => {
 
               <WWButton
                 label='Cancel'
-                type='filled'
-                backgroundColor="#F5523C"
+                type='outline'
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                 onPress={() => { setConfirmationModal(false) }}
                 style={{ height: 50 }}
               />
@@ -107,11 +107,12 @@ const Settings = () => {
 
               <WWButton
                 label='Proceed'
-                type='outline'
+                backgroundColor="#F5523C"
+                type='filled'
                 rightIcon={<LottieView style={{
                   height: 30,
                   width: 40
-                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   setConfirmationModal(false)
                   resetGame();

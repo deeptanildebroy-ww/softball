@@ -21,6 +21,7 @@ import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockCont
 import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 import EmptyState from '../../components/ui/EmptyState/EmptyState';
+import { showToast } from '../../../utils/showToast';
 
 export default function MockLineUpScreen() {
     const { players, setPlayers, saveMockGame, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
@@ -44,7 +45,9 @@ export default function MockLineUpScreen() {
     const sheetRef = useRef<WWActionSheetRef>(null);
     const errorMessageForModal = useRef("");
     const checkError = useRef(false)
-    const isBtnEnabled = useRef<boolean>(false)
+    const isBtnEnabled = useRef<boolean>(false);
+    const [currentLabelClicked, setCurrentLabelClicked] = useState<any[]>([])
+    const [confirmationForChanging, setConfirmationForChanging] = useState(false);
 
 
 
@@ -83,6 +86,18 @@ export default function MockLineUpScreen() {
         setRestPlayer(rplayer);
         setRestBenchPlayer(bPlayer)
     }, [changeUserData.current])
+
+
+    useEffect(() => {
+        if (currentLabelClicked.length == 2) {
+            if (currentLabelClicked[0].position != currentLabelClicked[1].position) {
+                setConfirmationForChanging(true)
+            } else {
+                showToast({ type: "info", title: "Swap Not Allowed", message: `Players must have different positions to swap them.` })
+                setCurrentLabelClicked([])
+            }
+        }
+    }, [currentLabelClicked])
 
 
     const renderActiveItem = useCallback(
@@ -125,7 +140,9 @@ export default function MockLineUpScreen() {
                         showButton={false}
                         showAvatar={true}
                         IsChangeIconRequired={true}
-
+                        onLabelClick={() => setCurrentLabelClicked(prev => {
+                            return [...prev, item]
+                        })}
                     />
                 </WWView>
             );
@@ -172,6 +189,9 @@ export default function MockLineUpScreen() {
                         showButton={false}
                         showAvatar={true}
                         IsChangeIconRequired={true}
+                        onLabelClick={() => setCurrentLabelClicked(prev => {
+                            return [...prev, item]
+                        })}
                     />
                 </WWView>
             );
@@ -206,7 +226,6 @@ export default function MockLineUpScreen() {
 
 
     }, [ConfirmationModal])
-
 
 
     return (
@@ -479,6 +498,60 @@ export default function MockLineUpScreen() {
                                     onPress={() => {
                                         setDeleteConfirmationModal(false);
                                         deletePlayer(deleteUserRef.current)
+                                    }}
+                                    style={{ height: 50 }}
+                                />
+                            </WWView>
+
+                        </WWView>
+
+
+
+                    </WWView>
+                </WWModal>
+
+                {/* Confirmation Modal after click on label */}
+                <WWModal isVisible={confirmationForChanging} onRequestClose={() => setConfirmationForChanging(false)} >
+                    <ModalHeader
+                        title={`Confirm swap: ${currentLabelClicked[0]?.player} (${currentLabelClicked[0]?.position}) and ${currentLabelClicked[1]?.player} (${currentLabelClicked[1]?.position})?`}
+                    // showCloseButton={false}
+
+                    />
+
+                    <WWView style={{
+                        backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16,
+                    }}>
+                        <WWView style={{ flexDirection: "row", gap: 10 }}>
+
+                            <WWView style={{ flex: 1 }}>
+                                <WWButton
+                                    label="Cancel"
+                                    type="outline"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                                    onPress={() => {
+                                        setConfirmationForChanging(false);
+                                        setCurrentLabelClicked([])
+                                    }}
+                                    style={{ height: 50 }}
+                                />
+                            </WWView>
+
+                            <WWView style={{ flex: 1 }}>
+                                <WWButton
+                                    label="Swap"
+                                    type="filled"
+                                    rightIcon={<LottieView style={{
+                                        height: 30,
+                                        width: 40
+                                    }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                    onPress={() => {
+                                        swapPlayersPropertiesMock(currentLabelClicked[0].id, currentLabelClicked[1].id,);
+                                        setConfirmationForChanging(false);
+                                        setCurrentLabelClicked([]);
                                     }}
                                     style={{ height: 50 }}
                                 />

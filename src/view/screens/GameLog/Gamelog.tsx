@@ -23,6 +23,7 @@ const Gamelog = () => {
     <PageBackground>
       <Header
         title="Game Log"
+        isBack={true}
       />
       <WWView style={styles.container}>
         <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
