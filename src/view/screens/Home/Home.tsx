@@ -611,100 +611,190 @@ const Home = () => {
           />
 
 
-          {/* {!isDPisTakingFlexPositon() ? 
-          ( */}
-          <ScrollView
-            style={{
-              padding: 20, backgroundColor: "white",
-              borderBottomLeftRadius: 21,
-              borderBottomRightRadius: 21,
-            }}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 40 }}
-          >
-            {!getOpPlayerId() ?
-              <>
-                {getOriginalDPPlayerId() && (
+          {false ?
+            (
+              <ScrollView
+                style={{
+                  padding: 20, backgroundColor: "white",
+                  borderBottomLeftRadius: 21,
+                  borderBottomRightRadius: 21,
+                }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 40 }}
+              >
+                {!getOpPlayerId() ?
+                  <>
+                    {getOriginalDPPlayerId() && (
+                      <>
+                        <BlueInfoCard
+                          heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
+                        />
+                        <GradientCard
+                          id={getOriginalDPPlayerId() as string}
+                          title={getOriginalDPPlayerName()}
+                          playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
+                          originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
+                          variant="grey"
+                          showKebabIcon={false}
+                          showButton={true}
+                          showNumber={false}
+                          buttonText="Click for DP"
+                          onButtonPress={() => {
+                            const dpPlayerId = getOriginalDPPlayerId()
+                            reinstateDp(dpPlayerId as string)
+                            setReinstateFlexModal(false)
+                            actionSheetRef?.current?.hide()
+                          }}
+                        />
+                        <WWBlankSpace height={hp(1)} />
+                      </>)
+                    }
+                    <BlueInfoCard
+                      heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
+                    />
+
+                    <LineHeading title='Select Bench Players' />
+
+                    <FlatList
+                      ListEmptyComponent={() => (
+                        <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                          <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
+                            No bench players available
+                          </WWText>
+                        </WWView>
+                      )}
+                      data={getBenchedPlayerList().filter((p) => !p.starter)}
+                      renderItem={({ item }) => {
+                        return <GradientCard
+                          key={item.id}
+                          id={item.id}
+                          title={item.player}
+                          playingPosition={`Playing: ${item.position}`}
+                          originalPosition={`Original: ${item.originalPosition}`}
+                          variant="grey"
+                          showKebabIcon={false}
+                          showButton={true}
+                          showNumber={false}
+                          buttonText="Click for DP"
+                          onButtonPress={(id) => {
+                            substituteBenchForDP(id as string);
+                            setReinstateFlexModal(false);
+                            setTimeout(() => {
+                              actionSheetRef?.current?.hide()
+                            }, 200);
+                          }}
+                        />
+                      }}
+                      keyExtractor={(_, index) => index.toString()}
+                    />
+
+                  </> :
                   <>
                     <BlueInfoCard
-                      heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
+                      heading={`You can't Re-instate as DP is already playing with a position`}
                     />
+                  </>}
+                <WWBlankSpace height={hp(1)} />
+                <WWButton
+                  label="Cancel"
+                  type="filled"
+                  backgroundColor={"#F5523C"}
+                  rightIcon={<LottieView style={{
+                    height: 30,
+                    width: 40
+                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                  onPress={() => { setReinstateFlexModal(false) }}
+                />
+              </ScrollView>
+            ) : (
+              <ScrollView
+                style={{
+                  padding: 20,
+                  backgroundColor: "white",
+                  borderBottomLeftRadius: 21,
+                  borderBottomRightRadius: 21,
+                }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 40 }}
+              >
+                <BlueInfoCard heading="Select a bench player to become FLEX" />
+
+                <LineHeading title="Bench Players" />
+
+                <FlatList
+                  data={gameState.lineup.filter((p) => !p.starter && p.reentriesUsed < 1)}
+                  keyExtractor={(item) => item.id}
+                  ListEmptyComponent={() => (
+                    <WWView style={{ alignItems: "center" }}>
+                      <WWText color={colors.grey2}>No bench players available</WWText>
+                    </WWView>
+                  )}
+                  renderItem={({ item }) => (
                     <GradientCard
-                      id={getOriginalDPPlayerId() as string}
-                      title={getOriginalDPPlayerName()}
-                      playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
-                      originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
-                      variant="grey"
+                      id={item.id}
+                      title={item.player}
                       showKebabIcon={false}
                       showButton={true}
                       showNumber={false}
-                      buttonText="Click for DP"
+                      buttonText="Click for FLEX"
                       onButtonPress={() => {
-                        const dpPlayerId = getOriginalDPPlayerId()
-                        reinstateDp(dpPlayerId as string)
-                        setReinstateFlexModal(false)
-                        actionSheetRef?.current?.hide()
+                        setSelectedBenchFlex(item); // state
+                        setSelectPositionModal(true);
                       }}
-                    />
-                    <WWBlankSpace height={hp(1)} />
-                  </>)
-                }
-                <BlueInfoCard
-                  heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
-                />
-
-                <LineHeading title='Select Bench Players' />
-
-                <FlatList
-                  ListEmptyComponent={() => (
-                    <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                      <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
-                        No bench players available
-                      </WWText>
-                    </WWView>
-                  )}
-                  data={getBenchedPlayerList().filter((p) => !p.starter)}
-                  renderItem={({ item }) => {
-                    return <GradientCard
-                      key={item.id}
-                      id={item.id}
-                      title={item.player}
                       playingPosition={`Playing: ${item.position}`}
                       originalPosition={`Original: ${item.originalPosition}`}
                       variant="grey"
-                      showKebabIcon={false}
-                      showButton={true}
-                      showNumber={false}
-                      buttonText="Click for DP"
-                      onButtonPress={(id) => {
-                        substituteBenchForDP(id as string);
-                        setReinstateFlexModal(false);
-                        setTimeout(() => {
-                          actionSheetRef?.current?.hide()
-                        }, 200);
-                      }}
                     />
-                  }}
-                  keyExtractor={(_, index) => index.toString()}
+                  )}
                 />
 
-              </> :
-              <>
-                <BlueInfoCard
-                  heading={`You can't Re-instate as DP is already playing with a position`}
+                <WWBlankSpace height={hp(1)} />
+
+                <WWButton
+                  label="Cancel"
+                  type="filled"
+                  backgroundColor="#F5523C"
+                  onPress={() => setReinstateFlexModal(false)}
                 />
-              </>}
-            <WWBlankSpace height={hp(1)} />
-            <WWButton
-              label="Cancel"
-              type="filled"
-              backgroundColor={"#F5523C"}
-              rightIcon={<LottieView style={{
-                height: 30,
-                width: 40
-              }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              onPress={() => { setReinstateFlexModal(false) }}
-            />
+              </ScrollView>
+            )}
+        </WWModal>
+
+        {/* select flex position modal */}
+        <WWModal isVisible={selectPositionModal} onRequestClose={() => setSelectPositionModal(false)}>
+          <ModalHeader
+            title="Select Position for FLEX"
+            onClose={() => setSelectPositionModal(false)}
+          />
+
+          <ScrollView
+            style={{
+              padding: 20,
+              backgroundColor: "white",
+              borderBottomLeftRadius: 21,
+              borderBottomRightRadius: 21,
+            }}
+          >
+            <BlueInfoCard heading="Select a player currently fielding" />
+
+            {gameState.lineup
+              .filter(p => p.fielding === true)
+              .map(player => (
+                <GradientCard
+                  key={player.id}
+                  id={player.id}
+                  title={player.player}
+                  showKebabIcon={false}
+                  showButton={true}
+                  showNumber={false}
+                  buttonText="Assign FLEX"
+                  onButtonPress={() => {
+                    reinstateFlex(selectedBenchFlex.id, player.id);
+                    setSelectPositionModal(false);
+                    setReinstateFlexModal(false);
+                  }}
+                />
+              ))}
           </ScrollView>
         </WWModal>
 
