@@ -54,7 +54,7 @@ export default function MockLineUpScreen() {
     useEffect(() => {
         // Filter out bench players
         const filterStarterPlayers = players
-            .filter(pl => pl.position?.toLowerCase() !== "bench");
+            .filter(pl => pl.position?.toLowerCase() !== "bench").sort((a, b) => a.battingOrder - b.battingOrder);
 
         // Separate FLEX players (based on type)
         const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
@@ -139,10 +139,13 @@ export default function MockLineUpScreen() {
                         // notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
+
                         IsChangeIconRequired={true}
-                        onLabelClick={() => setCurrentLabelClicked(prev => {
-                            return [...prev, item]
-                        })}
+                        onLabelClick={() => {
+                            setCurrentLabelClicked(prev => {
+                                return [...prev, item]
+                            })
+                        }}
                     />
                 </WWView>
             );
@@ -237,17 +240,21 @@ export default function MockLineUpScreen() {
                     isBack={true}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
-                    {players.length != 0 ? <>    {startPlayers.map((pl, i) => {
-                        return <React.Fragment key={i}> {renderActiveItem({ item: pl })}</React.Fragment>
-                    })}
+                    {players.length != 0 ? (<>
+                        {startPlayers.map((pl, i) => {
+                            return <WWView key={i}>{renderActiveItem({ item: pl })}</WWView>
+                        })}
                         <WWView>
                             {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
                             {benchPlayer.map((pl, i) => {
-                                return <React.Fragment key={i}>{renderBenchItem({ item: pl })}</React.Fragment>
+                                return <WWView key={i}>{renderBenchItem({ item: pl })}</WWView>
                             })}
-                        </WWView></> : <WWView style={{ position: "relative", top: 150, width: "70%", margin: "auto" }}>
-                        <EmptyState message='No player data available. Please add players to continue.' />
-                    </WWView>}
+                        </WWView>
+                    </>) : (
+                        <WWView style={{ position: "relative", top: 150, width: "70%", margin: "auto" }}>
+                            <EmptyState message='No player data available. Please add players to continue.' />
+                        </WWView>
+                    )}
 
                 </ScrollView>
 

@@ -32,7 +32,6 @@ interface SoftballMockContextType {
   swapPlayersPropertiesMock: (idA: string, idB: string) => void;
 
   // Game Actions (Wrapped with Toasts/Logging)
-  swapPlayersProperties: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
   swapPositions: (idA: string, idB: string) => void;
   flexBatsForDP: (flexId: string, dpId: string) => void;
@@ -261,6 +260,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       const playerA = currentPlayers.find(p => p.id === idA);
       const playerB = currentPlayers.find(p => p.id === idB);
 
+
       if (!playerA || !playerB) {
         showToast({
           type: "warning",
@@ -270,11 +270,63 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return currentPlayers; // Return unchanged
       }
 
+      if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+        const updatedPlayers = currentPlayers.map(p => {
+          if (p.id === idA) return {
+            ...p,
+            batting: playerB.batting,
+            fielding: playerB.fielding,
+            player: playerB.player,
+          };
+          if (p.id === idB) return {
+            ...p,
+            batting: playerA.batting,
+            fielding: playerA.fielding,
+            player: playerA.player,
+          };
+          return p;
+        });
+
+        StorageController.SET_DATA(
+          PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+          JSON.stringify(updatedPlayers)
+        );
+
+        showToast({
+          type: "success",
+          title: "Position Swap",
+          message: `${playerA.player} and ${playerB.player} swapped positions.`
+        });
+
+        return updatedPlayers;
+      }
+
       const updatedPlayers = currentPlayers.map(p => {
-        if (p.id === idA) return { ...p, player: playerB.player };
-        if (p.id === idB) return { ...p, player: playerA.player };
+        if (p.id === idA) return {
+          ...p,
+          batting: playerB.batting,
+          fielding: playerB.fielding,
+          battingOrder: playerB.isBenched ? playerA.battingOrder : playerB.battingOrder,
+          player: playerB.player,
+          // type: playerB.type,
+          // originalType: playerB.originalType,
+          // position: playerB.position,
+          // originalPosition: playerB.originalPosition
+        };
+        if (p.id === idB) return {
+          ...p,
+          batting: playerA.batting,
+          fielding: playerA.fielding,
+          battingOrder: playerA.isBenched ? playerB.battingOrder : playerA.battingOrder,
+          player: playerA.player,
+          // type: playerA.type,
+          // originalType: playerA.originalType,
+          // position: playerA.position,
+          // originalPosition: playerA.originalPosition
+        };
         return p;
       });
+
 
       // Sync with MMKV storage
       StorageController.SET_DATA(
@@ -442,7 +494,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       battingOrder: index + 1,
     }));
 
-    const updatedFieldPositions : any = { ...gameState.fieldPositions };
+    const updatedFieldPositions: any = { ...gameState.fieldPositions };
     formattedPlayers.forEach((p: any) => {
       if (p.starter && p.fielding && p.position) {
         updatedFieldPositions[p.position] = p.player;
@@ -488,45 +540,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
   // --- WRAPPED GAME ACTIONS (With Toast/Logs) ---
 
-  const swapPlayersProperties = useCallback((idA: string, idB: string) => {
-    const playerA = getPlayer(idA, gameState.lineup);
-    const playerB = getPlayer(idB, gameState.lineup);
-
-    console.log('playerA', playerA);
-    console.log('playerB', playerB);
-
-
-    if (!playerA || !playerB) {
-      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
-      return;
-    }
-
-    const updatedLineup = gameState.lineup.map(p => {
-      if (p.id === idA) return { ...p, player: playerB.player };
-      if (p.id === idB) return { ...p, player: playerA.player };
-      return p;
-    });
-
-    const newState = {
-      ...gameState,
-      lineup: updatedLineup,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
-      }
-    };
-
-    saveGame(JSON.parse(JSON.stringify(newState)));
-    showToast({ type: "success", title: "Position Swap", message: `${playerA.player} and ${playerB.player} swapped positions.` })
-
-    saveGameLog({
-      id: generateUUID(),
-      log: `${playerA.player} and ${playerB.player} swapped names.`,
-      type: 'info',
-      timestamp: new Date().toISOString()
-    });
-  }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
-
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
     const incoming = getPlayer(incomingId, gameState.lineup);
     console.log('incoming:', incoming);
@@ -568,7 +581,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           position: outgoing.position,
           type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
         });
-        
+
         return {
           ...p,
           isBenched: false,
@@ -588,7 +601,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           position: 'BENCH',
           reentriesUsed: p.reentriesUsed + 1
         });
-        
+
         return {
           ...p,
           isBenched: true,
@@ -1049,7 +1062,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     showToast({
       type: "success",
       title: "DP/FLEX Update",
-      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} benched.`
+      message: `${benchPlayer.player} now FLEX, ${currentFlex.player} moves to bench.`
     });
 
     saveGameLog({
@@ -1072,8 +1085,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const opPlayer = getPlayer(opPlayerId, gameState.lineup);
     const flexPlayer = getPlayer(flexPlayerId, gameState.lineup);
     const dpPlayer = getPlayer(dpPlayerId, gameState.lineup);
-
-    console.log(">>>SAsdfgsgd>", opPlayer, flexPlayer, dpPlayer);
 
 
     // Validation
@@ -1144,7 +1155,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    const actionDescription = `${opPlayer.player} returns to ${opPlayer.originalPosition}, ${flexPlayer.player} now bats #${dpPlayer.battingOrder}, ${dpPlayer.player} benched.`;
+    const actionDescription = `${opPlayer.player} returns to ${opPlayer.originalPosition}, ${flexPlayer.player} now bats #${dpPlayer.battingOrder}, ${dpPlayer.player} moves to bench.`;
 
     showToast({
       type: "success",
@@ -1242,7 +1253,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     checkLineupStatus,
     addingMockDataToOriginalLinesup,
     swapPlayersPropertiesMock,
-    swapPlayersProperties,
     substitute,
     swapPositions,
     flexBatsForDP,

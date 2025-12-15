@@ -24,6 +24,7 @@ import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
 import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
 import playerRole from '../../../utils/playerRole'
 import { useGameLogEngine } from '../../../contextapi/GameLogContext'
+import { getOrdinalSuffix } from '../../../utils/ordinalfunction'
 
 const Home = () => {
   const colors = useColor()
@@ -88,6 +89,7 @@ const Home = () => {
   const NonBenchedPlayers = useMemo(() => {
     return gameState.lineup.filter(p => !p.isBenched).sort((a, b) => a.battingOrder - b.battingOrder);
   }, [gameState.lineup]);
+
 
   const BenchedPlayers = useMemo(() => {
     return gameState.lineup.filter(p => {
@@ -324,7 +326,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={`Can Re-Enter in ${item.battingOrder} Spot`}
+        originalPosition={`Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -347,7 +349,7 @@ const Home = () => {
             }
             else {
               // console.log('C', tapPlayer);
-              if(tapPlayer) {
+              if (tapPlayer) {
                 console.log('Substituting', item.id, 'for', currentOccupant.id);
                 substitute(item.id, currentOccupant.id);
               }
@@ -356,25 +358,27 @@ const Home = () => {
         }}
       />
     ) :
-      (<>
-        <GradientCard
-          id={item.id}
-          title={item.player}
-          playingPosition={`Playing: ${item.position}`}
-          originalPosition={`Original: ${item.originalPosition}`}
-          showNumber={false}
-          variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-          showKebabIcon={false}
-          showButton={false}
-          buttonText="Edit"
-          buttonVariant="white"
-          onDelete={(id) => {
-          }}
-          onEdit={(id) => {
-          }}
-          playerRole={playerRole({ type: item.type, position: item.position })}
-        />
-      </>)
+      (
+        <>
+          <GradientCard
+            id={item.id}
+            title={item.player}
+            playingPosition={`Playing: ${item.position}`}
+            originalPosition={`Original: ${item.originalPosition}`}
+            showNumber={false}
+            variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+            showKebabIcon={false}
+            showButton={false}
+            buttonText="Edit"
+            buttonVariant="white"
+            onDelete={(id) => {
+            }}
+            onEdit={(id) => {
+            }}
+            playerRole={playerRole({ type: item.type, position: item.position })}
+          />
+        </>
+      )
 
 
   const renderOutPlayerCard = (item: any) => <>    <GradientCard
@@ -913,10 +917,12 @@ const Home = () => {
                         title={item.player}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
-                        number={item.battingOrder}
-                        variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        number={item.type === "FLEX" ? `${item.battingOrder}/F` : item.battingOrder}
+                        variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={false}
                         showButton={true}
+                        buttonColor={item.type == "FLEX" ? "white" : ""}
+                        buttonLabelColor={item.type == "FLEX" ? '#FF8017' : ""}
                         buttonText='Move'
                         onButtonPress={(id) => {
                           const player = gameState.lineup.find((p) => p.id === id)
@@ -1095,7 +1101,7 @@ const Home = () => {
                       title={item.player}
                       playingPosition={`${item.position}`}
                       // originalPosition={`${item.originalPosition}`}
-                      variant='grey'
+                      variant={item.type === "DP" ? "blue" : item.type === "OP" ? "green" : "white"}
                       showKebabIcon={false}
                       showButton={true}
                       buttonText='Replace'
@@ -1388,20 +1394,20 @@ const Home = () => {
 
                   }}
                 />
-                  <WWButton
-                    labelStyle={{ textAlign: 'center', fontSize: 12 }}
-                    label={`ReInstate DP (Back to 10)`}
-                    type="secondary"
-                    onPress={() => {
-                      actionSheetRef?.current?.hide()
-                      setTimeout(() => {
-                        setReinstateFlexModal(true);
-                      }, 200);
-                    }}
-                  />
+                {!isDPisBatting() && <WWButton
+                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
+                  label={`ReInstate DP (Back to 10)`}
+                  type="secondary"
+                  onPress={() => {
+                    actionSheetRef?.current?.hide()
+                    setTimeout(() => {
+                      setReinstateFlexModal(true);
+                    }, 200);
+                  }}
+                />}
                 {isDPisBatting() && <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
-                  label={`Drop Flex`}
+                  label={`Drop to 9 / Remove Flex`}
                   type="filled"
                   onPress={() => {
                     const dpPlayerId = getDpPlayerId();

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from "react-native";
 import { IconComponent } from "../../../assets";
 import { WWBlankSpace, WWLinearGradient, WWText, WWView } from "../../components";
@@ -31,7 +31,15 @@ export default function ModalHeader({
 }: Props) {
     const color = useColor();
     const defaultTextColor = textColor || color?.[ColorName.white];
+    const [gradientKey, setGradientKey] = useState(0);
 
+    useEffect(() => {
+        // Force a re-render after mount to fix iOS gradient issue
+        const timer = setTimeout(() => {
+            setGradientKey(1);
+        }, 10);
+        return () => clearTimeout(timer);
+    }, []);
 
     const shouldCenterText = centerText !== undefined
         ? centerText
@@ -39,10 +47,12 @@ export default function ModalHeader({
 
     return (
         <LinearGradient
-            colors={[color?.[ColorName.primaryIndigo30], color?.[ColorName.primaryIndigo70], color?.[ColorName.primaryIndigo40],]}
+            key={gradientKey}
+            colors={[color?.[ColorName.primaryIndigo30], color?.[ColorName.primaryIndigo70], color?.[ColorName.primaryIndigo40]]}
             style={[styles.container]}
             start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }} >
+            end={{ x: 1, y: 0.5 }}
+        >
             <WWView style={{
                 flexDirection: "row",
                 alignItems: 'center',
@@ -62,16 +72,11 @@ export default function ModalHeader({
                 {onClose && (
                     <>
                         <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-
                             <IconComponent.CrossIcon stroke={"white"} />
                         </TouchableOpacity>
                         <WWBlankSpace height={10} />
                     </>
                 )}
-
-                {/* Empty space for alignment when centered */}
-
-
             </WWView>
         </LinearGradient>
     );
@@ -80,19 +85,14 @@ export default function ModalHeader({
 const styles = StyleSheet.create({
     container: {
         width: "100%",
-        // paddingVertical: 20,
-        // paddingHorizontal: 16,
         borderTopLeftRadius: 22,
         borderTopRightRadius: 22,
         flexDirection: "column",
         justifyContent: "space-between",
-        // alignItems: "center",
         position: "relative",
     },
     centeredText: {
         flex: 1,
-
-        // textAlign: "center",
     } as TextStyle,
     placeholder: {
         width: 25,
@@ -100,10 +100,8 @@ const styles = StyleSheet.create({
     closeBtn: {
         padding: 5,
         backgroundColor: "#FFFFFF1A",
-        // backgroundColor: 'red',
         width: 25,
         height: 25,
-
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 100,

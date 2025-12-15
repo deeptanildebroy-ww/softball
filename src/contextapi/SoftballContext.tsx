@@ -417,48 +417,195 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
+  // const swapPlayersProperties = useCallback((idA: string, idB: string) => {
+  //   const playerA = gameState.lineup.find(p => p.id === idA);
+  //   const playerB = gameState.lineup.find(p => p.id === idB);
+
+
+  //   if (!playerA || !playerB) {
+  //     showToast({
+  //       type: "warning",
+  //       title: "Player not found",
+  //       message: "One or both players not found."
+  //     });
+  //     return gameState.lineup; // Return unchanged
+  //   }
+
+  //   if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+  //     const updatedPlayers = gameState.lineup.map(p => {
+  //       if (p.id === idA) return {
+  //         ...p,
+  //         batting: playerB.batting,
+  //         fielding: playerB.fielding,
+  //         player: playerB.player,
+  //       };
+  //       if (p.id === idB) return {
+  //         ...p,
+  //         batting: playerA.batting,
+  //         fielding: playerA.fielding,
+  //         player: playerA.player,
+  //       };
+  //       return p;
+  //     });
+
+  //     StorageController.SET_DATA(
+  //       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+  //       JSON.stringify(updatedPlayers)
+  //     );
+
+  //     showToast({
+  //       type: "success",
+  //       title: "Position Swap",
+  //       message: `${playerA.player} and ${playerB.player} swapped positions.`
+  //     });
+  //   }
+  //   else {
+  //     const updatedPlayers = gameState.lineup.map(p => {
+  //       if (p.id === idA) return {
+  //         ...p,
+  //         batting: playerB.batting,
+  //         fielding: playerB.fielding,
+  //         battingOrder: playerB.isBenched ? playerA.battingOrder : playerB.battingOrder,
+  //         player: playerB.player,
+  //         // type: playerB.type,
+  //         // originalType: playerB.originalType,
+  //         // position: playerB.position,
+  //         // originalPosition: playerB.originalPosition
+  //       };
+  //       if (p.id === idB) return {
+  //         ...p,
+  //         batting: playerA.batting,
+  //         fielding: playerA.fielding,
+  //         battingOrder: playerA.isBenched ? playerB.battingOrder : playerA.battingOrder,
+  //         player: playerA.player,
+  //         // type: playerA.type,
+  //         // originalType: playerA.originalType,
+  //         // position: playerA.position,
+  //         // originalPosition: playerA.originalPosition
+  //       };
+  //       return p;
+  //     });
+
+
+  //     // Sync with MMKV storage
+  //     StorageController.SET_DATA(
+  //       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+  //       JSON.stringify(updatedPlayers)
+  //     );
+
+  //     showToast({
+  //       type: "success",
+  //       title: "Position Swap",
+  //       message: `${playerA.player} and ${playerB.player} swapped positions.`
+  //     });
+  //   }
+
+
+  //   const newState = {
+  //     ...gameState,
+  //     lineup: updatedPlayers,
+  //     status: {
+  //       ...gameState.status,
+  //       activePlayerCount: updatedPlayers.filter(p => !p.isBenched).length
+  //     }
+  //   };
+
+  //   saveGame(newState);
+  //   saveGameLog({
+  //     id: generateUUID(),
+  //     log: `${playerA?.player} and ${playerB?.player} swapped properties.`,
+  //     type: 'info',
+  //     timestamp: new Date().toISOString()
+  //   });
+
+  //   showToast({ type: "success", title: "Position Swap", message: `${playerA?.player} and ${playerB?.player} swapped positions.` })
+
+  // }, [gameState, saveGame, saveGameLog, toastError]);
+
+
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
-    const playerA = getPlayer(idA, gameState.lineup);
-    const playerB = getPlayer(idB, gameState.lineup);
+    const { lineup } = gameState;
+
+    const playerA = lineup.find(p => p.id === idA);
+    const playerB = lineup.find(p => p.id === idB);
 
     if (!playerA || !playerB) {
-      showToast({ type: "warning", title: "Player not found", message: "One or both players not found." })
+      showToast({
+        type: "warning",
+        title: "Player not found",
+        message: "One or both players not found.",
+      });
       return;
     }
 
-    const updatedLineup = gameState.lineup.map(p => {
-      if (p.id === idA) {
-        const { id, ...propsB } = playerB;
-        return { ...propsB, id: idA };
+    const isFlexSwap = playerA.type === "FLEX" || playerB.type === "FLEX";
+
+    const updatedPlayers = lineup.map(player => {
+      if (player.id === idA) {
+        return {
+          ...player,
+          batting: playerB.batting,
+          fielding: playerB.fielding,
+          player: playerB.player,
+          ...(isFlexSwap
+            ? {}
+            : {
+              battingOrder: playerB.isBenched
+                ? playerA.battingOrder
+                : playerB.battingOrder,
+            }),
+        };
       }
-      if (p.id === idB) {
-        const { id, ...propsA } = playerA;
-        return { ...propsA, id: idB };
+
+      if (player.id === idB) {
+        return {
+          ...player,
+          batting: playerA.batting,
+          fielding: playerA.fielding,
+          player: playerA.player,
+          ...(isFlexSwap
+            ? {}
+            : {
+              battingOrder: playerA.isBenched
+                ? playerB.battingOrder
+                : playerA.battingOrder,
+            }),
+        };
       }
-      return p;
+
+      return player;
     });
+
+    // 🔹 Persist lineup
+    StorageController.SET_DATA(
+      PersistanceStorageKey.CURRENT_LINEUP_STATE,
+      JSON.stringify(updatedPlayers)
+    );
 
     const newState = {
       ...gameState,
-      lineup: updatedLineup,
+      lineup: updatedPlayers,
       status: {
         ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
-      }
+        activePlayerCount: updatedPlayers.filter(p => !p.isBenched).length,
+      },
     };
 
     saveGame(newState);
+
     saveGameLog({
       id: generateUUID(),
-      log: `${playerA?.player} and ${playerB?.player} swapped properties.`,
-      type: 'info',
-      timestamp: new Date().toISOString()
+      log: `${playerA.player} and ${playerB.player} swapped properties.`,
+      type: "info",
+      timestamp: new Date().toISOString(),
     });
 
-    showToast({ type: "success", title: "Position Swap", message: `${playerA?.player} and ${playerB?.player} swapped positions.` })
-
-  }, [gameState, saveGame, saveGameLog, toastError]);
-
+    showToast({
+      type: "success",
+      title: "Position Swap",
+      message: `${playerA.player} and ${playerB.player} swapped positions.`,
+    });
+  }, [gameState, saveGame, saveGameLog]);
 
   const swapPlayersInCreateLine = useCallback((idA: string, idB: string) => {
     setGameState(prevState => {

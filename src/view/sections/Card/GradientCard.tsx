@@ -49,7 +49,8 @@ interface GradientCardProps {
     playerUnavailable?: boolean;
     IsChangeIconRequired?: boolean;
     isEditAllowed?: boolean;
-
+    gradientColors?: string[];
+    buttonLabelColor?: string;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -112,6 +113,8 @@ const GradientCard: React.FC<GradientCardProps> = ({
     playerUnavailable = false,
     IsChangeIconRequired = false,
     isEditAllowed = true,
+    gradientColors,
+    buttonLabelColor,
 }) => {
     const [localVerient, setLocalVerient] = useState(variant);
 
@@ -369,7 +372,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
                                         pressed && styles.actionButtonPressed,
                                     ]}
                                 >
-                                    <Text style={[styles.buttonText, { color: buttonStyles.textColor }]}>
+                                    <Text style={[styles.buttonText, { color: buttonLabelColor || buttonStyles.textColor }]}>
                                         {buttonText}
                                     </Text>
                                 </Pressable>

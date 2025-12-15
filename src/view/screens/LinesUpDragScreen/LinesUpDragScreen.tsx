@@ -20,7 +20,7 @@ import { ScreenParamList, Screens } from '../../../types';
 
 export default function LinesUpDragScreen() {
     const { gameState, getAvailablePositions, updatePlayer } = useSoftballRulesEngine();
-    const { swapPlayersProperties } = useSoftballMockRulesEngine();
+    const { swapPlayersProperties } = useSoftballRulesEngine();
     const { saveGameLog } = useGameLogEngine();
     const styles = useStylesheet(LinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()
