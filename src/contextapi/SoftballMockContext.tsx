@@ -1240,10 +1240,118 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [gameState, saveGame, saveGameLog, toastError, toastSuccess, getPlayer]);
 
-  const reinstateFlex = useCallback((incomingFlexId: string) => {
 
-  }, [gameState, getPlayer])
+  const reinstateFlex = useCallback(
+    (incomingFlexId: string, selectedPlayerId: string) => {
+      const lineup = gameState.lineup;
 
+      const currentDP = lineup.find(p => p.type === "DP");
+      const incomingFlex = getPlayer(incomingFlexId, lineup);
+      const selectedPlayer = getPlayer(selectedPlayerId, lineup);
+
+      if (!currentDP) {
+        showToast({
+          type: "warning",
+          title: "No FLEX Available",
+          message: "DP is not currently batting, FLEX cannot be re-instated.",
+        });
+        return;
+      }
+
+      if (!incomingFlex || !selectedPlayer) return;
+
+      if (!incomingFlex.isBenched) {
+        showToast({
+          type: "warning",
+          title: "Invalid FLEX Selection",
+          message: "The returning/new FLEX must be selected from the bench.",
+        });
+        return;
+      }
+
+      if (!incomingFlex.starter && incomingFlex.reentriesUsed > 0) {
+        showToast({
+          type: "warning",
+          title: "Player Ineligible",
+          message: "This substitute is ineligible to enter the game.",
+        });
+        return;
+      }
+
+      if (!selectedPlayer.fielding) {
+        showToast({
+          type: "warning",
+          title: "Invalid Position",
+          message: "Selected player must be currently fielding.",
+        });
+        return;
+      }
+
+      const updatedLineup = lineup.map(player => {
+        // 🟠 Bench player becomes FLEX
+        if (player.id === incomingFlexId) {
+          return {
+            ...player,
+            isBenched: false,
+            batting: false,
+            fielding: true,
+            type: "FLEX",
+            position: selectedPlayer.position,
+          };
+        }
+
+        // 🔵 Selected fielding player logic
+        if (player.id === selectedPlayerId) {
+          // DP_FIELD → DP (bat only)
+          if (player.type === "DP_FIELD") {
+            return {
+              ...player,
+              fielding: false,
+              type: "DP",
+              position: "DP",
+            };
+          }
+
+          // Regular → OP
+          if (player.type === "regular") {
+            return {
+              ...player,
+              fielding: false,
+              type: "OP",
+              position: "OP",
+            };
+          }
+        }
+
+        return player;
+      });
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup as Player[],
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(
+            p => p.starter && !p.isBenched
+          ).length,
+        },
+      });
+
+      showToast({
+        type: "success",
+        title: "DP/FLEX Update",
+        message: `${incomingFlex.player} reinstated as FLEX`,
+      });
+
+      saveGameLog({
+        id: generateUUID(),
+        log: `${incomingFlex.player} reinstated as FLEX`,
+        type: "success",
+        timestamp: new Date().toISOString(),
+      });
+    },
+    [gameState, saveGame, saveGameLog, getPlayer]
+  );
   // --- VALUE ---
   const value = {
     players,
