@@ -236,7 +236,7 @@ export default function MockLineUpScreen() {
 
     return (
         <PageBackground>
-            <GestureHandlerRootView style={{ flex: 1 }}>
+            <WWView style={{ flex: 1 }} safeArea={{bottom : true}}>
                 {/* Header */}
                 <Header
                     title='Mock Lineup'
@@ -563,7 +563,7 @@ export default function MockLineUpScreen() {
                 </WWModal>
 
 
-            </GestureHandlerRootView>
+            </WWView>
         </PageBackground>
 
     )
