@@ -27,6 +27,7 @@ export default function MockLineUpScreen() {
     const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
+    const {bottom} = useSafeAreaInsets()
 
     const styles = useStylesheet(MockUpLinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()
@@ -144,9 +145,8 @@ export default function MockLineUpScreen() {
 
                         IsChangeIconRequired={true}
                         onLabelClick={() => {
-                            setCurrentLabelClicked(prev => {
-                                return [...prev, item]
-                            })
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
                         }}
                     />
                 </WWView>
@@ -194,9 +194,10 @@ export default function MockLineUpScreen() {
                         showButton={false}
                         showAvatar={true}
                         IsChangeIconRequired={true}
-                        onLabelClick={() => setCurrentLabelClicked(prev => {
-                            return [...prev, item]
-                        })}
+                        onLabelClick={() => {
+                            setChangePositionModal(true);
+                            changeUserData.current = item;
+                        }}
                     />
                 </WWView>
             );
@@ -234,14 +235,14 @@ export default function MockLineUpScreen() {
 
 
     return (
-        <PageBackground >
+        <PageBackground>
             <GestureHandlerRootView style={{ flex: 1 }}>
                 {/* Header */}
                 <Header
                     title='Mock Lineup'
                     isBack={true}
                 />
-                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16, }}>
+                <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16 }}>
                     {players.length != 0 ? (<>
                         {startPlayers.map((pl, i) => {
                             return <WWView key={i}>{renderActiveItem({ item: pl })}</WWView>
@@ -287,18 +288,6 @@ export default function MockLineUpScreen() {
                     </WWView>
                 </WWView>
 
-                {/* Edit Sheet */}
-                {/* <AddPlayerSheet
-                    ref={editSheetRef}
-                    isEdited={true}
-                    userdata={editUserData}
-                    dropdownItems={[]} // Pass your positions here
-                    onSubmit={(playerData: any) => {
-                        // Implement update logic here
-                        // updatePlayer(editUserData.id, { name: playerData.player });
-                        // setEditUserData(null);
-                    }}
-                /> */}
                 <AddPlayerSheet
                     ref={editSheetRef}
                     isEdited={true}

@@ -15,7 +15,10 @@ import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
 import { IconComponent } from '../../../assets';
 import { useColor } from '../../../model';
-import { WWView } from '../../components';
+import { WWAnimatedView, WWView } from '../../components';
+import { AnimatedView } from 'react-native-reanimated/lib/typescript/component/View';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
 type ButtonVariant = 'white' | 'orange';
@@ -117,6 +120,39 @@ const GradientCard: React.FC<GradientCardProps> = ({
     buttonLabelColor,
 }) => {
     const [localVerient, setLocalVerient] = useState(variant);
+
+    const scale = useSharedValue(1);
+
+    // Define tap gesture
+    const tapGesture = Gesture.Tap()
+        .onBegin(() => {
+            // Scale down on press
+            scale.value = withSpring(1.25, {
+                damping: 10,
+                stiffness: 100,
+            });
+        })
+        .onFinalize(() => {
+            // Bounce back with overshoot
+            scale.value = withSpring(1, {
+                damping: 3,
+                stiffness: 100,
+                overshootClamping: false,
+            });
+        })
+        // .onEnd(() => {
+        //     // Call your onPress handler
+        //     if (onLabelClick) {
+        //         runOnJS(onLabelClick)();
+        //     }
+        // });
+
+    // Animated style
+    const animatedStyle = useAnimatedStyle(() => {
+        return {
+            transform: [{ scale: scale.value }],
+        };
+    });
 
     const [isMenuVisible, setIsMenuVisible] = useState(false);
     const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
@@ -275,7 +311,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
             </Modal>
 
             <Pressable
-                onPress={onLabelClick}
+                // onPress={onLabelClick}
                 disabled={isActive}
                 style={({ pressed }) => [
                     styles.wrapper,
@@ -302,21 +338,39 @@ const GradientCard: React.FC<GradientCardProps> = ({
                     <View style={[styles.content, contentBorderStyles]}>
                         {/* Left Section - Avatar */}
                         {showAvatar && (
-                            <View style={styles.leftSection}>
-                                <View style={{
-                                    width: 45,
-                                    height: 45,
-                                    borderRadius: 40,
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    overflow: 'hidden',
-                                    backgroundColor: playerUnavailable ? '#8b8c91ff' : localVerient === 'white' || localVerient === 'grey' ? '#233ACC' : '#ffffff'
-                                }}>
-                                    <Text style={[styles.avatarText, { color: localVerient === 'white' || localVerient === 'grey' ? "#FFFFFF" : "#3544A7" }]}>
-                                        {showNumber ? number : getInitial()}
-                                    </Text>
-                                </View>
-                            </View>
+                            <GestureDetector gesture={tapGesture}>
+                                <Animated.View style={[styles.leftSection, animatedStyle]} onTouchEnd={() => onLabelClick?.()}>
+                                    <View
+                                        style={{
+                                            width: 45,
+                                            height: 45,
+                                            borderRadius: 40,
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            overflow: 'hidden',
+                                            backgroundColor: playerUnavailable
+                                                ? '#8b8c91ff'
+                                                : localVerient === 'white' || localVerient === 'grey'
+                                                    ? '#233ACC'
+                                                    : '#ffffff',
+                                        }}
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.avatarText,
+                                                {
+                                                    color:
+                                                        localVerient === 'white' || localVerient === 'grey'
+                                                            ? '#FFFFFF'
+                                                            : '#3544A7',
+                                                },
+                                            ]}
+                                        >
+                                            {showNumber ? number : getInitial()}
+                                        </Text>
+                                    </View>
+                                </Animated.View>
+                            </GestureDetector>
                         )}
 
                         {/* Middle Section - Info */}

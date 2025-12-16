@@ -347,14 +347,17 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const positions = activePlayers.map(p => p.position);
     const types = activePlayers.map(p => p.type);
 
-    const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT");
-    const hasFlex = types.includes("FLEX") || types.includes("FLEX_BAT");
+
+    const fieldingPlayerCount = activePlayers.filter(p => p.fielding).length;
+
+    const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT") || types.includes("OP");
+    const hasFlex = types.includes("FLEX");
 
 
     const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
-    const starterCount = activePlayers.filter(p => p.position !== "BENCH").length;
+    const starterCount = activePlayers.filter(p => p.starter).length;
 
-    const requiredCount = hasFlex || hasDP ? 10 : 9;
+    const requiredCount = hasFlex && hasDP ? 10 : 9;
 
     console.table({
       hasDP,
@@ -365,6 +368,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       coreFilledPositions,
       starterCount,
       requiredCount,
+      fieldingPlayerCount
     })
 
     if (starterCount < requiredCount) {
@@ -610,7 +614,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           fielding: outgoing.fielding,
           battingOrder: outgoing.battingOrder,
           position: outgoing.position,
-          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+          type: (outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')) as PlayerType
         };
       }
       if (p.id === outgoingId) {
@@ -1133,7 +1137,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           ...p,
           batting: true,
           battingOrder: dpPlayer.battingOrder,
-          type: 'FLEX_BAT',
+          type: 'FLEX_BAT' as PlayerType,
           fielding: false
         };
       }
@@ -1146,7 +1150,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
           batting: false,
           fielding: false,
           position: 'BENCH',
-          type: 'BENCH',
+          type: 'BENCH' as PlayerType,
           reentriesUsed: p.reentriesUsed + 1
         };
       }

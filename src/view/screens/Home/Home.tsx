@@ -63,6 +63,9 @@ const Home = () => {
 
   const { gameState, resetGame } = useSoftballRulesEngine();
 
+  console.log('gameState', gameState.lineup);
+  
+
   
 
   const [startPlayers, setStarterPlayers] = useState<any>([]);
@@ -315,7 +318,7 @@ const Home = () => {
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "FLEX_BAT" ? `${item.battingOrder}/DP` : item.type === "DP_FIELD" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
-        variant={item.type === "DP" ? 'blue' : item.type === "FLEX" ? 'orange' : item.type === "OP" ? 'green' : item.type === 'BENCH' ? 'grey' : 'white'}
+        variant={(item.type === "DP") || (item.type === "DP_FIELD") || (item.type === "FLEX_BAT") ? 'blue' : item.type === "FLEX" ? 'orange' : item.type === "OP" ? 'green' : item.type === 'BENCH' ? 'grey' : 'white'}
         showKebabIcon={false}
         showButton={false}
         buttonText="Edit"
@@ -1517,7 +1520,7 @@ const Home = () => {
                     }, 200);
                   }}
                 />}
-                {isDPisBatting() && <WWButton
+                {!isFlexBenched() && <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Drop to 9 / Remove Flex`}
                   type="filled"
