@@ -63,6 +63,8 @@ const Home = () => {
 
   const { gameState, resetGame } = useSoftballRulesEngine();
 
+  
+
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
 
@@ -75,7 +77,7 @@ const Home = () => {
   const [selectedBenchFlex, setSelectedBenchFlex] = useState<any>(null);
   const [selectPositionModal, setSelectPositionModal] = useState(false);
 
-  const { flexBatsForDP, reinstateDp, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, reinstateFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
   const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -261,16 +263,11 @@ const Home = () => {
   const isDPisFielding = useCallback(() => {
     return gameState.lineup.find(p => p.fielding && p.type === 'DP_FIELD') !== undefined;
   }, [gameState]);
+    
 
-  const isDPisTakingFlexPositon = useCallback(() => {
-    const dpPosition = gameState.lineup.find(p => p.type === 'DP')?.position;
-    const flexPosition = gameState.lineup.find(p => p.type === 'FLEX')?.originalPosition;
-    return dpPosition === flexPosition;
+  const isFlexBenched = useCallback(() => {
+    return gameState.lineup.find(p => p.type === 'FLEX' && p.isBenched) !== undefined;
   }, [gameState]);
-
-
-  console.log('isDPisTakingFlexPositon', isDPisTakingFlexPositon());
-
 
   const isFlexisBatting = useCallback(() => {
     return gameState.lineup.find(p => p.batting && p.type === 'FLEX_BAT') !== undefined;
@@ -318,10 +315,7 @@ const Home = () => {
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "FLEX_BAT" ? `${item.battingOrder}/DP` : item.type === "DP_FIELD" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
-        variant={item.type === "FLEX" ? "orange" :
-          item.position === "DP" ? "blue" : item.originalPosition === "DP" ? "blue" :
-            item.position === "OP" ? "green" :
-              item.type === "regular" && item.position === "BENCH" ? "grey" : "white"}
+        variant={item.type === "DP" ? 'blue' : item.type === "FLEX" ? 'orange' : item.type === "OP" ? 'green' : item.type === 'BENCH' ? 'grey' : 'white'}
         showKebabIcon={false}
         showButton={false}
         buttonText="Edit"
@@ -352,7 +346,6 @@ const Home = () => {
         onButtonPress={(id) => {
           // Auto-substitute in original batting order
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched && p.id !== item.id);
-          console.log('currentOccupant:', currentOccupant);
 
           if (!currentOccupant) {
             showToast({
@@ -363,19 +356,15 @@ const Home = () => {
           }
 
           const tapPlayer = getPlayerById(id as string);
-          console.log('tapPlayer:', tapPlayer);
 
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
               if (tapPlayer) {
-                console.log('A', tapPlayer);
                 reinstateDp(tapPlayer.id as string)
               }
             }
             else {
-              // console.log('C', tapPlayer);
               if (tapPlayer) {
-                console.log('Substituting', item.id, 'for', currentOccupant.id);
                 substitute(item.id, currentOccupant.id);
               }
             }
@@ -606,12 +595,12 @@ const Home = () => {
         >
           <ModalHeader
             centerText={false}
-            title={`Re-instate Flex/DP\n(return to 10 players)`}
+            title={`Re-instate ${isFlexBenched() ? 'Flex' : 'DP'}\n(return to 10 players)`}
             onClose={() => setReinstateFlexModal(false)}
           />
 
 
-          {false ?
+          {!isFlexBenched() ?
             (
               <ScrollView
                 style={{
@@ -706,7 +695,8 @@ const Home = () => {
                   onPress={() => { setReinstateFlexModal(false) }}
                 />
               </ScrollView>
-            ) : (
+            ) :
+            (
               <ScrollView
                 style={{
                   padding: 20,
@@ -739,7 +729,10 @@ const Home = () => {
                       buttonText="Click for FLEX"
                       onButtonPress={() => {
                         setSelectedBenchFlex(item); // state
-                        setSelectPositionModal(true);
+                        setReinstateFlexModal(false);
+                        setTimeout(() => {
+                          setSelectPositionModal(true);
+                        }, 200);
                       }}
                       playingPosition={`Playing: ${item.position}`}
                       originalPosition={`Original: ${item.originalPosition}`}
@@ -757,7 +750,8 @@ const Home = () => {
                   onPress={() => setReinstateFlexModal(false)}
                 />
               </ScrollView>
-            )}
+            )
+          }
         </WWModal>
 
         {/* select flex position modal */}
@@ -784,12 +778,18 @@ const Home = () => {
                   key={player.id}
                   id={player.id}
                   title={player.player}
+                  playingPosition={`Playing: ${player.position}`}
+                  originalPosition={`Original: ${player.originalPosition}`}
                   showKebabIcon={false}
                   showButton={true}
                   showNumber={false}
+                  variant={player.type === 'DP_FIELD' ? 'blue' : 'white'}
                   buttonText="Assign FLEX"
                   onButtonPress={() => {
-                    reinstateFlex(selectedBenchFlex.id, player.id);
+                    // TODO: Implement reinstateFlex functionality
+                    if (selectedBenchFlex) {
+                      reinstateFlex(selectedBenchFlex.id, player.id);
+                    }
                     setSelectPositionModal(false);
                     setReinstateFlexModal(false);
                   }}
@@ -831,7 +831,7 @@ const Home = () => {
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "OP" ? `${item.battingOrder}/OP` : item.battingOrder}
-                        variant={item.type == "FLEX" ? "orange" : item.type == "DP" ? "blue" : item.type == "OP" ? "green" : "white"}
+                        variant={item.type == "FLEX" ? "orange" : (item.type == "DP" || item.type == "DP_FIELD") ? "blue" : item.type == "OP" ? "green" : "white"}
                         showKebabIcon={false}
                         showButton={true}
                         buttonText='Change'
@@ -886,7 +886,7 @@ const Home = () => {
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "OP" ? `${item.battingOrder}/OP` : item.battingOrder}
-                        variant={item.type == "FLEX" ? "orange" : item.type == "DP" ? "blue" : item.type == "OP" ? "green" : "white"}
+                        variant={item.type == "FLEX" ? "orange" : (item.type == "DP" || item.type == "DP_FIELD") ? "blue" : item.type == "OP" ? "green" : "white"}
                         showKebabIcon={false}
                         showButton={true}
                         buttonText='Swap'
@@ -894,6 +894,10 @@ const Home = () => {
                           const fromPlayer = getSelectedPlayer();
 
                           const toPlayer = getPlayerById(id as string);
+
+                          console.log('fromPlayer:', fromPlayer);
+                          console.log('toPlayer:', toPlayer);
+                          
 
                           if (!toPlayer) return;
 
@@ -1503,8 +1507,8 @@ const Home = () => {
                   }}
                 />
                 {!isDPisBatting() && <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize: 12 }}
-                  label={`ReInstate DP (Back to 10)`}
+                  labelStyle={{ textAlign: 'center', fontSize: 11 }}
+                  label={`Reinstate ${isFlexBenched() ? 'Flex' : 'DP'} (Back to 10)`}
                   type="secondary"
                   onPress={() => {
                     actionSheetRef?.current?.hide()

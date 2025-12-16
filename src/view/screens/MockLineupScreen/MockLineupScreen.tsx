@@ -24,7 +24,7 @@ import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
 
 export default function MockLineUpScreen() {
-    const { players, setPlayers, saveMockGame, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
+    const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
 
@@ -50,25 +50,27 @@ export default function MockLineUpScreen() {
     const [confirmationForChanging, setConfirmationForChanging] = useState(false);
 
 
-
     useEffect(() => {
+
         // Filter out bench players
         const filterStarterPlayers = players
-            .filter(pl => pl.position?.toLowerCase() !== "bench").sort((a, b) => a.battingOrder - b.battingOrder);
+            .filter(pl => !pl.isBenched).sort((a, b) => a.battingOrder - b.battingOrder);
+
 
         // Separate FLEX players (based on type)
         const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
 
+
         // Other players (non-FLEX)
         const nonFlexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() !== "flex");
+
 
         // Combine: non-FLEX first, FLEX last
         const sortedStarterPlayers = [...nonFlexPlayers, ...flexPlayers];
 
+
         // Bench players
-        const filterBenchPlayers = players.filter(
-            pl => pl.position?.toLowerCase() === "bench"
-        );
+        const filterBenchPlayers = players.filter(pl => pl.isBenched);
 
         setStarterPlayers(sortedStarterPlayers);
         setBenchPlayer(filterBenchPlayers);
