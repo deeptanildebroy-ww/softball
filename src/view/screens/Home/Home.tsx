@@ -416,6 +416,10 @@ const Home = () => {
             onEdit={(id) => {
             }}
             playerRole={playerRole({ type: item.type, position: item.position })}
+            onPlayRolePress={() => {
+              setIncomingId(item.id);
+              setBenchSubstitutionStep(2);
+            }}
           />
         </>
       )
