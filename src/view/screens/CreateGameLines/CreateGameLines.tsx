@@ -2,7 +2,7 @@ import { View, Text, FlatList, ScrollView } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
 import { CreateGameLinesUpStyles } from './Style';
-import { Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
+import { BlueInfoCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWModal, WWSingleSelectDropdown, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { useNavigation } from '@react-navigation/native';
@@ -33,10 +33,9 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine } = useSoftballRulesEngine();
+    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
-    const [confirmation, setConfirmation] = useState('')
     const customModalRef = useRef<CustomModalRef>(null);
     const [startPlayers, setStarterPlayers] = useState<any>([]);
     const [benchPlayer, setBenchPlayer] = useState<any>([]);
@@ -44,11 +43,29 @@ export default function CreateGameLines() {
     const shouldOpenSheet = useRef(false);
     const [currentLabelClicked, setCurrentLabelClicked] = useState<any[]>([])
     const [confirmationForChanging, setConfirmationForChanging] = useState(false);
+    const [changePositionModal, setChangePositionModal] = useState(false);
+    const changeUserData = useRef<any>(null);
+    const [restPlayer, setRestPlayer] = useState<any>([]);
+    const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
+    const firstBenchIndex = restPlayer?.findIndex((p: any) => p?.position?.toLowerCase() === "bench");
+
+
+    useEffect(() => {
+        let rplayer;
+        let bPlayer;
+        if (changeUserData.current?.position.toLowerCase() != 'bench') {
+            rplayer = gameState.lineup.filter((ele: any) => ele.id != changeUserData.current?.id);
+        } else {
+            bPlayer = gameState.lineup.filter((ele: any) => ele.id != changeUserData.current?.id && ele.position.toLowerCase() != "bench");
+        }
+        setRestPlayer(rplayer);
+        setRestBenchPlayer(bPlayer);
+    }, [changeUserData.current]);
 
     useEffect(() => {
         // Filter out bench players
         const filterStarterPlayers = gameState.lineup
-            .filter(pl => pl.position?.toLowerCase() !== "bench");
+            .filter((pl: any) => pl.position?.toLowerCase() !== "bench");
 
         // Separate FLEX players (based on type)
         const flexPlayers = filterStarterPlayers.filter(pl => pl.type?.toLowerCase() === "flex");
@@ -128,6 +145,11 @@ export default function CreateGameLines() {
                         const filterData = gameState.lineup.filter(ele => ele.id == id)
                         setEditUserData(filterData[0])
                     }}
+                    OnClickUponChangeButton={(id) => {
+                        setChangePositionModal(true);
+                        changeUserData.current = item;
+                    }}
+                    IsChangeIconRequired={true}
                     onLabelClick={() => setCurrentLabelClicked(prev => {
                         return [...prev, item]
                     })}
@@ -446,6 +468,78 @@ export default function CreateGameLines() {
                         </WWView>
                     </WWView>
 
+                </WWView>
+            </WWModal>
+
+
+            {/* Change Position Modal */}
+            <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
+                <ModalHeader
+                    title="Change Positions"
+                    onClose={() => setChangePositionModal(false)}
+                />
+
+                <WWView style={{
+                    backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16, paddingBottom: 0
+                }}>
+                    <BlueInfoCard
+                        heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
+                    />
+                    <WWView style={{ height: "85%" }}>
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {restPlayer?.map((item, index) => {
+                                const showBenchHeading = index === firstBenchIndex;
+                                return <React.Fragment key={index}>
+                                    {showBenchHeading && <LineHeading title="Available Bench" />}
+                                    {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
+                                    <GradientCard
+                                        id={item.id}
+                                        title={item.player}
+                                        playingPosition={`Playing: ${item.position}`}
+                                        originalPosition={`Original: ${item.originalPosition}`}
+                                        showNumber={true}
+                                        number={item.player?.charAt(0).toUpperCase()}
+                                        variant={"grey"}
+                                        showKebabIcon={false}
+                                        showButton={true}
+                                        buttonText="Click"
+                                        buttonVariant="orange"
+                                        onButtonPress={(id) => {
+                                            setChangePositionModal(false);
+                                            const changePlayerData = changeUserData.current;
+                                            swapPlayersProperties(changePlayerData.id, id);
+                                        }}
+                                    />
+                                </React.Fragment>
+                            })}
+
+                            {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
+                                {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
+                                <GradientCard
+                                    id={item.id}
+                                    title={item.player}
+                                    playingPosition={`Playing: ${item.position}`}
+                                    originalPosition={`Original: ${item.originalPosition}`}
+                                    showNumber={true}
+                                    number={item.player?.charAt(0).toUpperCase()}
+                                    variant={"grey"}
+                                    showKebabIcon={false}
+                                    showButton={true}
+                                    buttonText="Click"
+                                    buttonVariant="orange"
+                                    onButtonPress={(id) => {
+                                        setChangePositionModal(false);
+                                        const changePlayerData = changeUserData.current;
+                                        swapPlayersProperties(changePlayerData.id, id);
+                                    }}
+                                /></React.Fragment>
+
+                            )}
+
+
+                        </ScrollView>
+                    </WWView>
                 </WWView>
             </WWModal>
 
