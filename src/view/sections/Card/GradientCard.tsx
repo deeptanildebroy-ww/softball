@@ -20,7 +20,7 @@ import { AnimatedView } from 'react-native-reanimated/lib/typescript/component/V
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green';
+type CardVariant = 'blue' | 'orange' | 'white' | 'grey' | 'green' | 'purple';
 type ButtonVariant = 'white' | 'orange';
 
 interface GradientCardProps {
@@ -54,6 +54,7 @@ interface GradientCardProps {
     isEditAllowed?: boolean;
     gradientColors?: string[];
     buttonLabelColor?: string;
+    jiggle?: boolean;
 }
 
 const GRADIENTS: Record<CardVariant, string[]> = {
@@ -62,6 +63,7 @@ const GRADIENTS: Record<CardVariant, string[]> = {
     white: ['#F0F0F0', '#F0F0F0'],
     grey: ['#F0F0F0', '#F0F0F0'],
     green: ['#10B981', '#34D399'],
+    purple: ['#8B5CF6', '#A78BFA'],
 };
 
 const TEXT_COLORS: Record<CardVariant, string> = {
@@ -70,6 +72,7 @@ const TEXT_COLORS: Record<CardVariant, string> = {
     white: '#7F7F7F',
     grey: '#7F7F7F',
     green: '#FFFFFF',
+    purple: '#FFFFFF',
 };
 
 const BUTTON_STYLES = {
@@ -118,10 +121,36 @@ const GradientCard: React.FC<GradientCardProps> = ({
     isEditAllowed = true,
     gradientColors,
     buttonLabelColor,
+    jiggle = false
 }) => {
     const [localVerient, setLocalVerient] = useState(variant);
+    
 
     const scale = useSharedValue(1);
+    const rotation = useSharedValue(0);
+
+    // Continuous jiggle animation when enabled
+    useEffect(() => {
+        if (jiggle) {
+            const jiggleAnimation = () => {
+                rotation.value = withSpring(
+                    Math.random() * 10 - 5, // Random rotation between -5 and 5 degrees
+                    { damping: 2, stiffness: 100 }
+                );
+                scale.value = withSpring(
+                    1.05 + Math.random() * 0.05, // Random scale between 1.05 and 1.1
+                    { damping: 2, stiffness: 100 }
+                );
+            };
+
+            const interval = setInterval(jiggleAnimation, 800);
+            return () => clearInterval(interval);
+        } else {
+            // Reset to normal when jiggle is disabled
+            rotation.value = withSpring(0);
+            scale.value = withSpring(1);
+        }
+    }, [jiggle]);
 
     // Define tap gesture
     const tapGesture = Gesture.Tap()
@@ -134,7 +163,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
         })
         .onFinalize(() => {
             // Bounce back with overshoot
-            scale.value = withSpring(1, {
+            scale.value = withSpring(jiggle ? 1.05 : 1, {
                 damping: 3,
                 stiffness: 100,
                 overshootClamping: false,
@@ -150,7 +179,7 @@ const GradientCard: React.FC<GradientCardProps> = ({
     // Animated style
     const animatedStyle = useAnimatedStyle(() => {
         return {
-            transform: [{ scale: scale.value }],
+            transform: [{ scale: scale.value }, { rotate: `${rotation.value}deg` }],
         };
     });
 

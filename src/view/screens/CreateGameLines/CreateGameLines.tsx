@@ -34,7 +34,7 @@ export default function CreateGameLines() {
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine } = useSoftballRulesEngine();
-    const [editUserData, setEditUserData] = useState()
+    const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const [confirmation, setConfirmation] = useState('')
     const customModalRef = useRef<CustomModalRef>(null);
@@ -99,41 +99,49 @@ export default function CreateGameLines() {
 
 
 
-    const renderStartPlayerCard = (item: any) => <>
-        {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
-        <GradientCard
-            id={item.id}
-            title={item.player}
-            playingPosition={`Playing: ${item.position}`}
-            originalPosition={`Original: ${item.originalPosition}`}
-            showNumber={true}
-            number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase() : item.type === 'DP' ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
-            variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
-            showKebabIcon={true}
-            // onKebabPress={() => handleKebabPress(item.id)}
-            showButton={false}
-            buttonText="Edit"
-            buttonVariant="white"
-            onButtonPress={() => handleButtonPress(item.id)}
-            onDelete={(id) => {
-                setDeleteConfirmationModal(true)
-                deleteUserRef.current = id;
-            }}
-            onEdit={(id) => {
-                editSheetRef.current?.show()
-                const filterData = gameState.lineup.filter(ele => ele.id == id)
-                setEditUserData(filterData[0])
-            }}
-            onLabelClick={() => setCurrentLabelClicked(prev => {
-                return [...prev, item]
-            })}
-        />
-    </>;
+    const renderStartPlayerCard = (item: any) => {
+        const isPurple = currentLabelClicked.some(clickedItem => clickedItem.id === item.id);
+
+        return (
+            <>
+                {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
+                <GradientCard
+                    id={item.id}
+                    title={item.player}
+                    titleStyle={isPurple ? {color : '#fff'} : {}}
+                    playingPosition={`Playing: ${item.position}`}
+                    originalPosition={`Original: ${item.originalPosition}`}
+                    showNumber={true}
+                    number={item.type == "FLEX" ? item.player?.charAt(0).toUpperCase() : item.type === 'DP' ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
+                    variant={isPurple ? "purple" : item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                    showKebabIcon={true}
+                    showButton={false}
+                    buttonText="Edit"
+                    buttonVariant="white"
+                    onButtonPress={() => handleButtonPress(item.id)}
+                    onDelete={(id) => {
+                        setDeleteConfirmationModal(true)
+                        deleteUserRef.current = id;
+                    }}
+                    onEdit={(id) => {
+                        editSheetRef.current?.show()
+                        const filterData = gameState.lineup.filter(ele => ele.id == id)
+                        setEditUserData(filterData[0])
+                    }}
+                    onLabelClick={() => setCurrentLabelClicked(prev => {
+                        return [...prev, item]
+                    })}
+                    jiggle={true}
+                />
+            </>
+        );
+    };
 
     const renderBenchPlayerCard = (item: any) => <>
         <GradientCard
             id={item.id}
             title={item.player}
+            titleStyle={currentLabelClicked.some(clickedItem => clickedItem.id === item.id) ? {color: '#fff'} : {}}
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
@@ -157,6 +165,7 @@ export default function CreateGameLines() {
             onLabelClick={() => setCurrentLabelClicked(prev => {
                 return [...prev, item]
             })}
+            jiggle={true}
         />
     </>;
 

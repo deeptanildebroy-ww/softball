@@ -80,7 +80,7 @@ const Home = () => {
   const [selectedBenchFlex, setSelectedBenchFlex] = useState<any>(null);
   const [selectPositionModal, setSelectPositionModal] = useState(false);
 
-  const { flexBatsForDP, reinstateDp, reinstateFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, reinstateFlex, reinstateOriginalFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
   const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -216,9 +216,11 @@ const Home = () => {
 
 
   const getPlayingPlayerList = useCallback(() => {
-    return gameState.lineup.filter(p => (p.fielding || p.position === 'OP') && !p.isBenched).sort((a, b) => {
+    const playingPlayers = gameState.lineup.filter(p => (p.fielding || p.position === 'OP') && !p.isBenched).sort((a, b) => {
       return a.battingOrder - b.battingOrder;
     });
+    console.log("getPlayingPlayerList called", playingPlayers.length, "players", playingPlayers.map(p => ({ name: p.player, position: p.position, battingOrder: p.battingOrder })));
+    return playingPlayers;
   },
     [gameState]);
 
@@ -255,6 +257,12 @@ const Home = () => {
     return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched)?.id;
   },
     [gameState]);
+  
+
+  const getOriginalFlexPlayerId = useCallback(() => {
+    return gameState.lineup.find(p => p.originalType === 'FLEX')?.id;
+  },
+    [gameState]);
 
 
   const getDpPlayerId = useCallback(() => {
@@ -269,8 +277,13 @@ const Home = () => {
     
 
   const isFlexBenched = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'FLEX' && p.isBenched) !== undefined;
+    console.log('isFlexBenched check:',gameState.lineup.find(p => p.type === 'FLEX' && p.battingOrder === 10 && !p.isBenched));
+    
+    return gameState.lineup.find(p => p.type === 'FLEX' && p.battingOrder === 10 && !p.isBenched) == undefined;
   }, [gameState]);
+
+  console.log('isFlexBench', isFlexBenched());
+  
 
   const isFlexisBatting = useCallback(() => {
     return gameState.lineup.find(p => p.batting && p.type === 'FLEX_BAT') !== undefined;
@@ -308,7 +321,8 @@ const Home = () => {
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => {
-
+    console.log('each player:', item);
+    
     return (<>
       {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
       <GradientCard
@@ -339,7 +353,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={`Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
+        originalPosition={item.type === 'FLEX' ? `Can re-enter as Flex` :`Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -359,6 +373,15 @@ const Home = () => {
           }
 
           const tapPlayer = getPlayerById(id as string);
+
+          if(tapPlayer?.originalType === 'FLEX') {
+            // Handle Flex re-entry case
+            const flexPlayerId = getOriginalFlexPlayerId();
+            if (flexPlayerId) {
+              reinstateOriginalFlex(flexPlayerId);
+              return;
+            }
+          }
 
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
@@ -1202,7 +1225,7 @@ const Home = () => {
                   contentContainerStyle={{
                     paddingBottom: 100,
                   }}
-                  data={getPlayingPlayerList().filter(p => !p.isBenched)}
+                  data={gameState.lineup.filter((p: any) => !p.isBenched)}
                   ListEmptyComponent={() => (
                     <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
                       <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
@@ -1415,7 +1438,7 @@ const Home = () => {
               return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
             })}
             <WWView>
-              {BenchedPlayers.length > 0 && <LineHeading title='Available Bench' />}
+              <LineHeading title='Available Bench' />
               {BenchedPlayers.map((pl, i) => {
                 return (
                   <React.Fragment key={i}>

@@ -102,17 +102,11 @@ export default function MockLineUpScreen() {
         }
     }, [currentLabelClicked])
 
-
     const renderActiveItem = useCallback(
         ({ item }: any) => {
-            const displayPosition =
-                item?.fielding && item?.position
-                    ? item?.position
-                    : item?.type === "DP"
-                        ? "DP (Bat Only)"
-                        : item?.type === "BENCH"
-                            ? "BENCH"
-                            : "FLEX (Field)";
+
+
+            const isPurple = currentLabelClicked.includes(item);
 
             return (
                 <WWView>
@@ -120,12 +114,12 @@ export default function MockLineUpScreen() {
                     <GradientCard
                         id={item.id}
                         title={item.player}
+                        titleStyle={isPurple ? {color : '#fff'} : {}}
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item?.type === "DP" ? `${item.battingOrder}/DP` : item?.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
-                        variant={item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
+                        variant={isPurple ? 'purple' : item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={true}
-                        // isTwoButtonEnabled={true}
                         onDelete={(id) => {
                             setDeleteConfirmationModal(true)
                             deleteUserRef.current = id;
@@ -139,32 +133,23 @@ export default function MockLineUpScreen() {
                             setChangePositionModal(true);
                             changeUserData.current = item;
                         }}
-                        // notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
-
                         IsChangeIconRequired={true}
                         onLabelClick={() => {
-                            setChangePositionModal(true);
-                            changeUserData.current = item;
+                            setCurrentLabelClicked((prev) => [...prev, item]);
                         }}
+                        jiggle={true}
                     />
                 </WWView>
             );
         },
-        [players] // dependencies
+        [players, currentLabelClicked] // add currentLabelClicked to dependencies
     );
+
 
     const renderBenchItem = useCallback(
         ({ item }: any) => {
-            const displayPosition =
-                item?.fielding && item?.position
-                    ? item?.position
-                    : item?.type === "DP"
-                        ? "DP (Bat Only)"
-                        : item?.type === "BENCH"
-                            ? "BENCH"
-                            : "FLEX (Field)";
 
             return (
                 <WWView>
@@ -195,8 +180,7 @@ export default function MockLineUpScreen() {
                         showAvatar={true}
                         IsChangeIconRequired={true}
                         onLabelClick={() => {
-                            setChangePositionModal(true);
-                            changeUserData.current = item;
+                            setCurrentLabelClicked((prev) => [...prev, item]);
                         }}
                     />
                 </WWView>
@@ -262,18 +246,6 @@ export default function MockLineUpScreen() {
                 </ScrollView>
 
                 <WWView style={styles.bottomButtomConatainer}>
-                    <WWView style={{ flex: 1 }}>
-                        <WWButton
-                            type="themed-outline"
-                            label="ADD PLAYER"
-                            rightIcon={<WWImage source={ImageName.add} height={15} width={20} tintColor={"blue"} />}
-                            onPress={() => sheetRef.current?.show()}
-                            style={[
-                                // styles.Bottombutton,
-                                { backgroundColor: '#FFFFFF', height: 50 }]}
-
-                        />
-                    </WWView>
 
                     <WWView style={{ flex: 1 }}>
                         <WWButton
@@ -512,8 +484,6 @@ export default function MockLineUpScreen() {
                 <WWModal isVisible={confirmationForChanging} onRequestClose={() => setConfirmationForChanging(false)} >
                     <ModalHeader
                         title={`Confirm swap: ${currentLabelClicked[0]?.player} (${currentLabelClicked[0]?.position}) and ${currentLabelClicked[1]?.player} (${currentLabelClicked[1]?.position})?`}
-                    // showCloseButton={false}
-
                     />
 
                     <WWView style={{
@@ -547,6 +517,10 @@ export default function MockLineUpScreen() {
                                         width: 40
                                     }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                                     onPress={() => {
+                                        console.log('Swapping players:', currentLabelClicked[0].id, 'and', currentLabelClicked[1].id);
+                                        console.log('Player 1 data:', currentLabelClicked[0]);
+                                        console.log('Player 2 data:', currentLabelClicked[1]);
+                                        
                                         swapPlayersPropertiesMock(currentLabelClicked[0].id, currentLabelClicked[1].id,);
                                         setConfirmationForChanging(false);
                                         setCurrentLabelClicked([]);
