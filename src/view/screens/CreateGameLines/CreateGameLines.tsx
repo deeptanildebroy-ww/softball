@@ -711,7 +711,7 @@ export default function CreateGameLines() {
                     paddingHorizontal: 16,
                     borderBottomLeftRadius: 16,
                     borderBottomRightRadius: 16,
-                    minHeight: hp(50)
+                    minHeight: hp(50),
                 }}>
                     <BlueInfoCard
                         heading="Select which fielding player FLEX will replace"
@@ -724,7 +724,7 @@ export default function CreateGameLines() {
 
                     <LineHeading title="Active Fielding Players" />
 
-                    <ScrollView showsVerticalScrollIndicator={false}>
+                    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 , paddingBottom : 40} }>
                         <FlatList
                             data={gameState.lineup.filter(p =>
                                 p.fielding &&

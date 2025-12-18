@@ -24,7 +24,7 @@ export interface Player {
   position: string; // Current field position (P, C, 1B...)
   originalPosition: string; // Saved for reference
   type: PlayerType;
-  originalType: 'regular' | 'DP' | 'FLEX';
+  originalType: 'regular' | 'DP' | 'FLEX' | 'BENCH';
   reentriesUsed: number;
   pendingPositionAssignment?: boolean;
 }
@@ -359,6 +359,7 @@ const getAvailablePositions = useCallback(() => {
         .filter(p => p.type !== "BENCH")
         .map(p => p.battingOrder)
         .sort((a, b) => a - b);
+      
 
       for (let i = 1; i <= starterOrders.length; i++) {
         if (!starterOrders.includes(i)) return i;
@@ -395,7 +396,7 @@ const getAvailablePositions = useCallback(() => {
         isBenched: false,
         batting: true,
         fielding: false,
-        battingOrder: getNextBattingOrder(),
+        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
         position: "DP",
         originalPosition: "DP",
         type: "DP",
@@ -403,18 +404,35 @@ const getAvailablePositions = useCallback(() => {
         reentriesUsed: 0,
       };
     }
+    else if (newPlayer?.position === "BENCH"){
+      playerToAdd = {
+        ...newPlayer,
+        id: generateUUID(),
+        starter: false,
+        isBenched: true,
+        batting: true,
+        fielding: false,
+        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
+        position: newPlayer.position,
+        originalPosition: newPlayer.position,
+        type: "BENCH",
+        originalType: "BENCH",
+        reentriesUsed: 0,
+      };
+    }
+    // for regular player
     else {
       playerToAdd = {
         ...newPlayer,
         id: generateUUID(),
-        starter: newPlayer.position !== "BENCH",
-        isBenched: newPlayer.position === "BENCH",
+        starter: false,
+        isBenched: false,
         batting: true,
-        fielding: newPlayer.position !== "BENCH",
-        battingOrder: getNextBattingOrder(),
+        fielding: true,
+        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
         position: newPlayer.position,
         originalPosition: newPlayer.position,
-        type: newPlayer.position === "BENCH" ? "BENCH" : "regular",
+        type: "regular",
         originalType: "regular",
         reentriesUsed: 0,
       };
@@ -646,61 +664,86 @@ const getAvailablePositions = useCallback(() => {
 
 
   // AssignFLEX position for incomplete Setup
-  const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
-    const flexPlayer = gameState.lineup.find(p => p.id === flexId);
-    const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
+const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
+  const flexPlayer = gameState.lineup.find(p => p.id === flexId);
+  const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
 
-    if (!flexPlayer || !replacedPlayer) {
-      return showToast({
-        type: "warning",
-        title: "Player not found",
-        message: "Unable to complete FLEX assignment"
-      });
+  if (!flexPlayer || !replacedPlayer) {
+    return showToast({
+      type: "warning",
+      title: "Player not found",
+      message: "Unable to complete FLEX assignment"
+    });
+  }
+
+  // Store the benched player's batting order before changes
+  const benchedBattingOrder = replacedPlayer.battingOrder;
+
+  const updatedLineup = gameState.lineup.map(p => {
+    // FLEX takes the replaced player's fielding position
+    if (p.id === flexId) {
+      return {
+        ...p,
+        fielding: true,
+        position: replacedPlayer.position,
+        originalPosition: replacedPlayer.position,
+        pendingPositionAssignment: false,
+        batting: false, // FLEX doesn't bat
+        battingOrder: 10 // FLEX is typically 10th
+      };
+    }
+    
+    // Replaced player goes to bench
+    if (p.id === replacedPlayerId) {
+      return {
+        ...p,
+        isBenched: true,
+        batting: false,
+        fielding: false,
+        position: 'BENCH',
+        originalPosition: 'BENCH',
+        type: 'BENCH',
+        originalType: 'BENCH',
+        battingOrder: null, // Remove batting order
+      };
+    }
+    
+    return p;
+  });
+
+  // Update batting orders: shift down all players after the benched player
+  const updatedBattingOrderLineUp = updatedLineup.map((p) => {
+    // Skip benched players and FLEX
+    if (p.isBenched || p.type === 'FLEX') {
+      return p;
     }
 
-    const updatedLineup = gameState.lineup.map(p => {
-      // FLEX takes the replaced player's fielding position
-      if (p.id === flexId) {
-        return {
-          ...p,
-          fielding: true,
-          position: replacedPlayer.position,
-          originalPosition: replacedPlayer.position,
-          pendingPositionAssignment: false
-        };
-      }
-      // Replaced player goes to bench
-      if (p.id === replacedPlayerId) {
-        return {
-          ...p,
-          isBenched: true,
-          batting: false,
-          fielding: false,
-          position: 'BENCH',
-          originalPosition : 'BENCH',
-          type : 'BENCH',
-          originalType : 'BENCH',
-          battingOrder : null,
-        };
-      }
-      return p;
-    });
+    // If player's batting order is greater than benched player's order, decrement by 1
+    if (p.battingOrder && p.battingOrder > benchedBattingOrder) {
+      return {
+        ...p,
+        battingOrder: p.battingOrder - 1
+      };
+    }
 
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
-      }
-    });
+    return p;
+  });
 
-    showToast({
-      type: "success",
-      title: "FLEX Position Assigned",
-      message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
-    });
-  }, [gameState, saveGame]);
+  saveGame({
+    ...gameState,
+    lineup: updatedBattingOrderLineUp,
+    status: {
+      ...gameState.status,
+      activePlayerCount: updatedBattingOrderLineUp.filter(p => !p.isBenched).length
+    }
+  });
+
+  showToast({
+    type: "success",
+    title: "FLEX Position Assigned",
+    message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
+  });
+}, [gameState, saveGame]);
 
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
@@ -842,6 +885,8 @@ const getAvailablePositions = useCallback(() => {
         return {
           ...p,
           player: playerB.player,
+          starter : playerB.starter,
+          isBenched : playerB.isBenched,
         };
       }
 
@@ -858,6 +903,8 @@ const getAvailablePositions = useCallback(() => {
         return {
           ...p,
           player: playerA.player,
+          starter : playerA.starter,
+          isBenched : playerA.isBenched,
         };
       }
 

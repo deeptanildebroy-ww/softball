@@ -225,6 +225,10 @@ const Home = () => {
     [gameState]);
 
 
+    console.log('Bench',BenchedPlayers);
+    
+
+
   const fieldingPlayers = useMemo(() => {
     const players = getPlayingPlayerList()
       .filter((p) => p.position !== 'DP')
