@@ -62,14 +62,14 @@ const Home = () => {
   ]);
 
   const { gameState, resetGame } = useSoftballRulesEngine();
-
-  console.log('gameState', gameState.lineup);
-  
-
-  
-
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
+
+
+  console.log(
+    'lineUp',gameState.lineup
+  );
+  
 
 
 
@@ -257,10 +257,24 @@ const Home = () => {
     return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched)?.id;
   },
     [gameState]);
+
+  const isOriginalFlexCanComeback = useCallback(() => {
+    return gameState.lineup.find(p => p.originalType === 'FLEX' && p.reentriesUsed < 2) !== undefined;
+  }, [gameState]);
   
 
   const getOriginalFlexPlayerId = useCallback(() => {
     return gameState.lineup.find(p => p.originalType === 'FLEX')?.id;
+  },
+    [gameState]);
+
+  const getOriginalFlexPlayerName = useCallback(() => {
+    return gameState.lineup.find(p => p.originalType === 'FLEX')?.player;
+  },
+    [gameState]);
+
+  const getOriginalFlexPlayerOriginalPosition = useCallback(() => {
+    return gameState.lineup.find(p => p.originalType === 'FLEX')?.originalPosition;
   },
     [gameState]);
 
@@ -321,7 +335,6 @@ const Home = () => {
   }, [gameState]);
 
   const renderStartPlayerCard = (item: any) => {
-    console.log('each player:', item);
     
     return (<>
       {item.type?.toLowerCase() === "flex" && <LineHeading title='Flex Player' />}
@@ -629,8 +642,16 @@ const Home = () => {
             onClose={() => setReinstateFlexModal(false)}
           />
 
-
-          {!isFlexBenched() ?
+          {!isDPFlexExists && (
+            <WWView style={{
+              padding: 20, backgroundColor: "white",
+              borderBottomLeftRadius: 21,
+              borderBottomRightRadius: 21,
+            }}>
+              <BlueInfoCard heading="Must start the game with flex/dp to use during the game, cannot add once game starts" />
+            </WWView>
+          )}
+          {!isFlexBenched() && isDPFlexExists ?
             (
               <ScrollView
                 style={{
@@ -740,7 +761,21 @@ const Home = () => {
                 <BlueInfoCard heading="Select a bench player to become FLEX" />
 
                 <LineHeading title="Bench Players" />
-
+                {isOriginalFlexCanComeback() && <GradientCard
+                  id={getOriginalFlexPlayerId()}
+                  title={getOriginalFlexPlayerName()}
+                  showKebabIcon={false}
+                  showButton={true}
+                  showNumber={false}
+                  buttonText="Re-instate"
+                  onButtonPress={() => {
+                    reinstateOriginalFlex(getOriginalFlexPlayerId() as string)
+                    setReinstateFlexModal(false)
+                  }}
+                  playingPosition={`BENCH`}
+                  originalPosition={`Original: ${getOriginalFlexPlayerOriginalPosition()}`}
+                  variant="grey"
+                />}
                 <FlatList
                   data={gameState.lineup.filter((p) => !p.starter && p.reentriesUsed < 1)}
                   keyExtractor={(item) => item.id}
@@ -762,7 +797,7 @@ const Home = () => {
                         setReinstateFlexModal(false);
                         setTimeout(() => {
                           setSelectPositionModal(true);
-                        }, 200);
+                        }, 500);
                       }}
                       playingPosition={`Playing: ${item.position}`}
                       originalPosition={`Original: ${item.originalPosition}`}
@@ -799,7 +834,7 @@ const Home = () => {
               borderBottomRightRadius: 21,
             }}
           >
-            <BlueInfoCard heading="Select a player currently fielding" />
+            <BlueInfoCard heading="Select Flex Defensive Position" />
 
             {gameState.lineup
               .filter(p => p.fielding === true)
@@ -814,7 +849,7 @@ const Home = () => {
                   showButton={true}
                   showNumber={false}
                   variant={player.type === 'DP_FIELD' ? 'blue' : 'white'}
-                  buttonText="Assign FLEX"
+                  buttonText="Select"
                   onButtonPress={() => {
                     // TODO: Implement reinstateFlex functionality
                     if (selectedBenchFlex) {
@@ -932,7 +967,6 @@ const Home = () => {
                           if (!toPlayer) return;
 
                           const isfromPlayerisDP = fromPlayer?.position === "DP";
-
                           if (!fromPlayer) return;
 
                           if (isfromPlayerisDP) {
@@ -942,7 +976,7 @@ const Home = () => {
                             else if (toPlayer?.type === "regular") {
                               dpPlaysDefenseForRegular(fromPlayer.id, toPlayer.id);
                             }
-                          } else {
+                          } else{
                             swapPositions(toPlayer?.id, fromPlayer?.id);
                           }
                           setChangePositionStep(0);
@@ -1165,16 +1199,36 @@ const Home = () => {
                             // Auto-substitute in original batting order
                             const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched && p.id !== item.id);
 
-                            console.log('currentOccupant', currentOccupant);
+                            if (!currentOccupant) {
+                              showToast({
+                                type: "warning",
+                                title: "Line Up is Already Completed",
+                                message: "Flex can't be re-entered when DP is Fielding with Original Flex Position"
+                              });
+                            }
 
-                            showToast({
-                              type: "warning",
-                              title: "Line Up is Already Completed",
-                              message: "Flex can't be re-entered when DP is Fielding with Original Flex Position"
-                            });
+                            const tapPlayer = getPlayerById(id as string);
+
+                            if (tapPlayer?.originalType === 'FLEX') {
+                              // Handle Flex re-entry case
+                              const flexPlayerId = getOriginalFlexPlayerId();
+                              if (flexPlayerId) {
+                                reinstateOriginalFlex(flexPlayerId);
+                                return;
+                              }
+                            }
 
                             if (currentOccupant) {
-                              substitute(item.id, currentOccupant.id);
+                              if (currentOccupant.originalType === 'FLEX') {
+                                if (tapPlayer) {
+                                  reinstateDp(tapPlayer.id as string)
+                                }
+                              }
+                              else {
+                                if (tapPlayer) {
+                                  substitute(item.id, currentOccupant.id);
+                                }
+                              }
                             }
                             setReentrySubmodal(false);
                           }}

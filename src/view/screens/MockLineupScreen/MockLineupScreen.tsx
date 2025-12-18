@@ -52,6 +52,12 @@ export default function MockLineUpScreen() {
 
 
     useEffect(() => {
+        return () => {
+            addingMockDataToOriginalLinesup();
+        }
+    }, [])
+
+    useEffect(() => {
 
         // Filter out bench players
         const filterStarterPlayers = players
@@ -94,7 +100,9 @@ export default function MockLineUpScreen() {
     useEffect(() => {
         if (currentLabelClicked.length == 2) {
             if (currentLabelClicked[0].position != currentLabelClicked[1].position) {
-                setConfirmationForChanging(true)
+                // setConfirmationForChanging(true)
+                swapPlayersPropertiesMock(currentLabelClicked[0].id, currentLabelClicked[1].id,);
+                setCurrentLabelClicked([])
             } else {
                 showToast({ type: "info", title: "Swap Not Allowed", message: `Players must have different positions to swap them.` })
                 setCurrentLabelClicked([])
@@ -120,10 +128,11 @@ export default function MockLineUpScreen() {
                         number={item?.type === "DP" ? `${item.battingOrder}/DP` : item?.type === "FLEX" ? `${item.battingOrder}/F` : `${item.battingOrder}`}
                         variant={isPurple ? 'purple' : item.type == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
                         showKebabIcon={true}
-                        onDelete={(id) => {
-                            setDeleteConfirmationModal(true)
-                            deleteUserRef.current = id;
-                        }}
+                        // onDelete={(id) => {
+                        //     setDeleteConfirmationModal(true)
+                        //     deleteUserRef.current = id;
+                        // }}
+                        notAllowedDelete={true} 
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -162,10 +171,10 @@ export default function MockLineUpScreen() {
                         variant={"grey"}
                         showKebabIcon={true}
                         // isTwoButtonEnabled={true}
-                        onDelete={(id) => {
-                            setDeleteConfirmationModal(true)
-                            deleteUserRef.current = id;
-                        }}
+                        // onDelete={(id) => {
+                        //     setDeleteConfirmationModal(true)
+                        //     deleteUserRef.current = id;
+                        // }}
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -190,9 +199,9 @@ export default function MockLineUpScreen() {
     );
 
 
-    useEffect(() => {
-        addingConstantData()
-    }, []);
+    // useEffect(() => {
+    //     addingConstantData()
+    // }, []);
 
 
 

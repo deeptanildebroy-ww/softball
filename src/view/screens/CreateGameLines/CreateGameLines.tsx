@@ -33,7 +33,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties } = useSoftballRulesEngine();
+    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties , assignFlexFieldingPosition } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -49,6 +49,12 @@ export default function CreateGameLines() {
     const [restBenchPlayer, setRestBenchPlayer] = useState<any>([]);
     const firstBenchIndex = restPlayer?.findIndex((p: any) => p?.position?.toLowerCase() === "bench");
 
+    const [showFlexAssignmentModal, setShowFlexAssignmentModal] = useState(false);
+    const [needsDPWarning, setNeedsDPWarning] = useState(false);
+    const [needsFlexWarning, setNeedsFlexWarning] = useState(false);
+    const [flexPlayerId, setFlexPlayerId] = useState<string | null>(null);
+
+    
 
     useEffect(() => {
         let rplayer;
@@ -191,19 +197,58 @@ export default function CreateGameLines() {
         />
     </>;
 
-    const handleSubmit = () => {
-        const res = validateFullLineup();
-        console.log('res......', res)
-        if (res.error) {
-            setErrorMessage(res.message ?? 'Something went wrong.');
-            openErrorModal();
-            // setErrorModal(true);
+    // const handleSubmit = () => {
+    //     const res = validateFullLineup();
+    //     console.log('res......', res)
+    //     if (res.error) {
+    //         setErrorMessage(res.message ?? 'Something went wrong.');
+    //         openErrorModal();
+    //         // setErrorModal(true);
 
+    //     } else {
+    //         setConfirmationModal(true);
+    //     }
+
+    // }
+
+    const handleSubmit = () => {
+        const validation = validateFullLineup();
+        console.log('Validation result:', validation);
+
+        if (validation.error) {
+            // SCENARIO 1: FLEX added but needs DP
+            if (validation.requiresAction === 'needDP') {
+                setErrorMessage(validation.message ?? 'Add DP player to continue');
+                setNeedsDPWarning(true);
+                openErrorModal();
+                return;
+            }
+
+            // SCENARIO 1 & 2: FLEX needs fielding position assignment
+            if (validation.requiresAction === 'assignFlexPosition') {
+                const flex = gameState.lineup.find(p => p.type === 'FLEX');
+                if (flex) {
+                    setFlexPlayerId(flex.id);
+                    setShowFlexAssignmentModal(true);
+                }
+                return;
+            }
+
+            // SCENARIO 2: DP added but needs FLEX
+            if (validation.requiresAction === 'needFLEX') {
+                setErrorMessage(validation.message ?? 'Add FLEX player to continue');
+                setNeedsFlexWarning(true);
+                openErrorModal();
+                return;
+            }
+
+            // Other validation errors
+            setErrorMessage(validation.message ?? 'Something went wrong.');
+            openErrorModal();
         } else {
             setConfirmationModal(true);
         }
-
-    }
+    };
 
 
     useEffect(() => {
@@ -356,7 +401,7 @@ export default function CreateGameLines() {
             </WWModal>
 
             {/* Error Modal */}
-            <CustomModal
+            {/* <CustomModal
                 ref={customModalRef}
                 position='middle'
                 onClose={() => {
@@ -392,6 +437,53 @@ export default function CreateGameLines() {
 
                 </WWView>
 
+            </CustomModal> */}
+
+            {/* Modified  Error Modal*/}
+            <CustomModal
+                ref={customModalRef}
+                position='middle'
+                onClose={() => {
+                    setNeedsDPWarning(false);
+                    setNeedsFlexWarning(false);
+                    if (shouldOpenSheet.current) {
+                        shouldOpenSheet.current = false;
+                        setTimeout(() => {
+                            sheetRef.current?.show();
+                        }, 300);
+                    }
+                }}
+            >
+                <ModalHeader title={errorMessage} />
+
+                <WWView style={{
+                    backgroundColor: "white",
+                    paddingVertical: hp(3),
+                    minHeight: hp(12),
+                    borderBottomLeftRadius: 22,
+                    borderBottomRightRadius: 22,
+                }}>
+                    <WWView style={{ flex: 1 }}>
+                        <WWButton
+                            type="themed-outline"
+                            label={needsDPWarning ? "Add DP Player" : needsFlexWarning ? "Add FLEX Player" : "Select Player"}
+                            labelStyle={{
+                                textAlign: "center",
+                                letterSpacing: 3,
+                                fontFamily: FontFamily.OSWALD.BOLD
+                            }}
+                            onPress={() => {
+                                shouldOpenSheet.current = true;
+                                closeErrorModal();
+                            }}
+                            style={{
+                                marginHorizontal: 20,
+                                borderColor: "#2B42D4",
+                                height: hp(6)
+                            }}
+                        />
+                    </WWView>
+                </WWView>
             </CustomModal>
 
 
@@ -508,7 +600,9 @@ export default function CreateGameLines() {
                                         onButtonPress={(id) => {
                                             setChangePositionModal(false);
                                             const changePlayerData = changeUserData.current;
-                                            swapPlayersProperties(changePlayerData.id, id);
+                                            if (changePlayerData?.id && id) {
+                                                swapPlayersProperties(String(changePlayerData.id), String(id));
+                                            }
                                         }}
                                     />
                                 </React.Fragment>
@@ -529,9 +623,11 @@ export default function CreateGameLines() {
                                     buttonText="Click"
                                     buttonVariant="orange"
                                     onButtonPress={(id) => {
-                                        setChangePositionModal(false);
                                         const changePlayerData = changeUserData.current;
-                                        swapPlayersProperties(changePlayerData.id, id);
+                                        if (changePlayerData && changePlayerData.id && id) {
+                                            swapPlayersProperties(String(changePlayerData.id), String(id));
+                                        }
+                                        setChangePositionModal(false);
                                     }}
                                 /></React.Fragment>
 
@@ -596,6 +692,107 @@ export default function CreateGameLines() {
 
                 </WWView>
             </WWModal>
+
+
+            {/* FLEX Position Assignment Modal */}
+            <WWModal
+                isVisible={showFlexAssignmentModal}
+                onRequestClose={() => setShowFlexAssignmentModal(false)}
+                additionalStyles={{ maxHeight: "90%" }}
+            >
+                <ModalHeader
+                    title="Assign FLEX Position"
+                    onClose={() => setShowFlexAssignmentModal(false)}
+                />
+
+                <WWView style={{
+                    backgroundColor: "white",
+                    paddingVertical: hp(2),
+                    paddingHorizontal: 16,
+                    borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                    minHeight: hp(50)
+                }}>
+                    <BlueInfoCard
+                        heading="Select which fielding player FLEX will replace"
+                        bulletPoints={[
+                            "Selected player will move to bench",
+                            "FLEX will take their fielding position",
+                            "Team completes 10-player lineup"
+                        ]}
+                    />
+
+                    <LineHeading title="Active Fielding Players" />
+
+                    <ScrollView showsVerticalScrollIndicator={false}>
+                        <FlatList
+                            data={gameState.lineup.filter(p =>
+                                p.fielding &&
+                                p.type !== 'FLEX' &&
+                                p.type !== 'DP' &&
+                                !p.isBenched
+                            )}
+                            renderItem={({ item }) => (
+                                <GradientCard
+                                    id={item.id}
+                                    title={item.player}
+                                    playingPosition={`Playing: ${item.position}`}
+                                    originalPosition={`Original: ${item.originalPosition}`}
+                                    showNumber={true}
+                                    number={item.battingOrder}
+                                    variant="white"
+                                    showKebabIcon={false}
+                                    showButton={true}
+                                    buttonText="Select"
+                                    buttonVariant="orange"
+                                    onButtonPress={(id) => {
+                                        if (flexPlayerId) {
+                                            assignFlexFieldingPosition(flexPlayerId, id);
+                                            setShowFlexAssignmentModal(false);
+                                            setFlexPlayerId(null);
+                                            showToast({
+                                                type: "success",
+                                                title: "FLEX Assigned",
+                                                message: "FLEX position assigned successfully"
+                                            });
+                                        }
+                                    }}
+                                />
+                            )}
+                            keyExtractor={(item) => item.id}
+                            scrollEnabled={false}
+                            ListEmptyComponent={
+                                <WWView style={{ padding: 20, alignItems: 'center' }}>
+                                    <WWText color={color.grey2}>No eligible players</WWText>
+                                </WWView>
+                            }
+                        />
+                    </ScrollView>
+
+                    <WWBlankSpace height={hp(2)} />
+                    <WWButton
+                        label="Cancel"
+                        type="outline"
+                        rightIcon={
+                            <LottieView
+                                style={{ height: 30, width: 40 }}
+                                source={AnimatedFile.BlueArrow}
+                                autoPlay
+                                loop
+                            />
+                        }
+                        onPress={() => {
+                            setShowFlexAssignmentModal(false);
+                            setFlexPlayerId(null);
+                        }}
+                        style={{ height: 50 }}
+                    />
+                </WWView>
+            </WWModal>
+
+
+
+
         </PageBackground>
     )
 }

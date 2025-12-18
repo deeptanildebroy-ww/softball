@@ -277,7 +277,25 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
       const updatedPlayers = currentPlayers.map(p => {
         if (p.id === idA) {
-          // Case 1: Both players are not benched - swap batting order
+          // Case 1: FLEX and regular player selected - only swap names
+          if ((playerA.type === 'FLEX' || playerB.type === 'FLEX') && 
+              (playerA.type === 'regular' || playerB.type === 'regular')) {
+            return {
+              ...p,
+              player: playerB.player,
+            };
+          }
+          
+          // Case 1.5: DP and FLEX player selected - only swap names
+          if ((playerA.type === 'DP' && playerB.type === 'FLEX') || 
+              (playerA.type === 'FLEX' && playerB.type === 'DP')) {
+            return {
+              ...p,
+              player: playerB.player,
+            };
+          }
+          
+          // Case 2: Both players are not benched - swap batting order
           if (!playerA.isBenched && !playerB.isBenched) {
             return {
               ...p,
@@ -285,7 +303,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
             };
           }
           
-          // Case 2: One or both players are benched - only swap names
+          // Case 3: One or both players are benched - only swap names
           return {
             ...p,
             player: playerB.player,
@@ -293,7 +311,25 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         }
         
         if (p.id === idB) {
-          // Case 1: Both players are not benched - swap batting order
+          // Case 1: FLEX and regular player selected - only swap names
+          if ((playerA.type === 'FLEX' || playerB.type === 'FLEX') && 
+              (playerA.type === 'regular' || playerB.type === 'regular')) {
+            return {
+              ...p,
+              player: playerA.player,
+            };
+          }
+          
+          // Case 1.5: DP and FLEX player selected - only swap names
+          if ((playerA.type === 'DP' && playerB.type === 'FLEX') || 
+              (playerA.type === 'FLEX' && playerB.type === 'DP')) {
+            return {
+              ...p,
+              player: playerA.player,
+            };
+          }
+          
+          // Case 2: Both players are not benched - swap batting order
           if (!playerA.isBenched && !playerB.isBenched) {
             return {
               ...p,
@@ -301,7 +337,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
             };
           }
           
-          // Case 2: One or both players are benched - only swap names
+          // Case 3: One or both players are benched - only swap names
           return {
             ...p,
             player: playerA.player,
@@ -468,18 +504,25 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   }, [gameState]);
 
   const addingMockDataToOriginalLinesup = useCallback(() => {
+
+  
     const mockPlayers = players;
+    console.log(`mockPlayers`,mockPlayers);
+    
 
     // Map mock players to lineup format
     const formattedPlayers = mockPlayers.map((pl: any, index: number) => ({
       ...pl,
-      id: generateUUID(),
-      starter: index < 10,
-      isBenched: index >= 10,
-      fielding: index < 10,
-      batting: true,
-      battingOrder: index + 1,
+      // id: generateUUID(),
+      // starter: index < 10,
+      // isBenched: index >= 10,
+      // fielding: index < 10,
+      // batting: true,
+      // battingOrder: index + 1,
     }));
+
+    console.log('formatted',formattedPlayers);
+    
 
     const updatedFieldPositions: any = { ...gameState.fieldPositions };
     formattedPlayers.forEach((p: any) => {
@@ -487,6 +530,9 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         updatedFieldPositions[p.position] = p.player;
       }
     });
+
+    console.log('updatedFieldPositions',updatedFieldPositions);
+    
 
     // Common save object logic
     const newGameState = {
@@ -498,6 +544,9 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         activePlayerCount: formattedPlayers.filter((p: any) => p.starter && !p.isBenched).length
       }
     };
+
+    console.log(`newGameState`,newGameState);
+    
 
     const isLinesupAlreadyCreated = gameState.lineup.length != 0
 
@@ -677,7 +726,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         }
         if (p.id === opPlayer.id) {
           // OP player becomes fielder
-          return { ...p, position: fieldPosition, fielding: true };
+          return { ...p, position: fieldPosition, fielding: true , type : 'regular'};
         }
         return p;
       });

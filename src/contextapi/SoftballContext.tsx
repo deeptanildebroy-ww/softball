@@ -26,6 +26,7 @@ export interface Player {
   type: PlayerType;
   originalType: 'regular' | 'DP' | 'FLEX';
   reentriesUsed: number;
+  pendingPositionAssignment?: boolean;
 }
 
 export interface FieldPositions {
@@ -57,7 +58,8 @@ interface SoftballContextType {
   updatePlayer: (playerId: string, updates: { name?: string; position?: string }) => void;
   deletePlayer: (playerId: string) => void;
   resetGame: () => void;
-  validateFullLineup: () => { error: boolean; message?: string };
+  validateFullLineup: () => { error: boolean; message?: string; requiresAction? : string};
+  assignFlexFieldingPosition : (flexId: string, replacedPlayerId: string) => void;
   swapPlayersProperties: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
   swapPositions: (idA: string, idB: string) => void;
@@ -128,74 +130,227 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   // 3. LOGIC FUNCTIONS
   // ==========================================
 
-  const getAvailablePositions = useCallback(() => {
-    const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
-    const lineup = gameState?.lineup ?? [];
+  // const getAvailablePositions = useCallback(() => {
+  //   const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
+  //   const lineup = gameState?.lineup ?? [];
 
-    const takenFieldPositions = lineup
-      .filter(p => p.fielding === true)
-      .map(p => p.position);
+  //   const takenFieldPositions = lineup
+  //     .filter(p => p.fielding === true)
+  //     .map(p => p.position);
 
-    const defensiveCount = takenFieldPositions.length;
-    const dpSelected = lineup.some(p => p.type === "DP");
-    const flexSelected = lineup.some(p => p.type === "FLEX");
-    const totalLineupCount = lineup.length;
+  //   const defensiveCount = takenFieldPositions.length;
+  //   const dpSelected = lineup.some(p => p.type === "DP");
+  //   const flexSelected = lineup.some(p => p.type === "FLEX");
+  //   const totalLineupCount = lineup.length;
 
-    const remainingFieldPositions = FIELD_ORDER
-      .filter(pos => !takenFieldPositions.includes(pos))
-      .map(pos => ({ label: pos, value: pos }));
+  //   const remainingFieldPositions = FIELD_ORDER
+  //     .filter(pos => !takenFieldPositions.includes(pos))
+  //     .map(pos => ({ label: pos, value: pos }));
 
-    const dropdown: { label: string; value: string }[] = [];
+  //   const dropdown: { label: string; value: string }[] = [];
 
-    // Always show remaining field positions if defensive spots < 9
-    if (remainingFieldPositions.length == 1 && !flexSelected && dpSelected) {
-      dropdown.push({ label: "FLEX", value: "FLEX" });
-      dropdown.push({ label: "BENCH", value: "BENCH" });
-      return dropdown
-    }
+  //   // Always show remaining field positions if defensive spots < 9
+  //   if (remainingFieldPositions.length == 1 && !flexSelected && dpSelected) {
+  //     dropdown.push({ label: "FLEX", value: "FLEX" });
+  //     dropdown.push({ label: "BENCH", value: "BENCH" });
+  //     return dropdown
+  //   }
 
-    if (remainingFieldPositions.length == 0 && !flexSelected && !dpSelected) {
-      dropdown.push({ label: "BENCH", value: "BENCH" });
-      return dropdown
-    }
+  //   if (remainingFieldPositions.length == 0) {
+  //     if (!dpSelected) {
+  //       dropdown.push({ label: "DP", value: "DP" });
+  //     }
+  //     if (!flexSelected) {
+  //       dropdown.push({ label: "FLEX", value: "FLEX" });
+  //     }
+  //     if( !dpSelected && !flexSelected){
+  //       dropdown.push({ label: "BENCH", value: "BENCH" });
+  //     }
+  //     return dropdown
+  //   }
 
-    if (defensiveCount <= 9) {
-      dropdown.push(...remainingFieldPositions);
-      if (!dpSelected) {
-        dropdown.push({ label: "DP", value: "DP" });
-      }
-      if (!flexSelected) {
-        dropdown.push({ label: "FLEX", value: "FLEX" });
-      }
-    }
+  //   if (defensiveCount <= 9) {
+  //     dropdown.push(...remainingFieldPositions);
+  //     if (!dpSelected) {
+  //       dropdown.push({ label: "DP", value: "DP" });
 
-    // // Show DP if not already selected and total < 10
-    // if (!dpSelected && totalLineupCount < 10) {
-    //   dropdown.push({ label: "DP", value: "DP" });
-    // }
+  //       dropdown.push({ label: "BENCH", value: "BENCH" });
+  //     }
+  //     if (!flexSelected) {
+  //       dropdown.push({ label: "FLEX", value: "FLEX" });
 
-    // // Show FLEX if not already selected and total < 10
-    // if (!flexSelected && totalLineupCount < 10) {
-    //   dropdown.push({ label: "FLEX", value: "FLEX" });
-    // }
+  //       dropdown.push({ label: "BENCH", value: "BENCH" });
 
-    // BENCH is always available
-    dropdown.push({ label: "BENCH", value: "BENCH" });
-
-    return dropdown;
-  }, [gameState]);
+  //     }
+  //   }
+  //   dropdown.push({ label: "BENCH", value: "BENCH" });
 
 
+  //   return dropdown;
+  // }, [gameState]);
 
+
+  // Modified 
+const getAvailablePositions = useCallback(() => {
+  const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  const lineup = gameState?.lineup ?? [];
+
+  const takenFieldPositions = lineup
+    .filter(p => p.fielding === true && p.type !== "FLEX")
+    .map(p => p.position);
+
+  const dpSelected = lineup.some(p => p.type === "DP" || p.originalType === "DP");
+  const flexSelected = lineup.some(p => p.type === "FLEX" || p.originalType === "FLEX");
+
+  const remainingFieldPositions = FIELD_ORDER
+    .filter(pos => !takenFieldPositions.includes(pos))
+    .map(pos => ({ label: pos, value: pos }));
+
+  const dropdown: { label: string; value: string }[] = [];
+
+  // 1. Add remaining field positions (if any)
+  dropdown.push(...remainingFieldPositions);
+
+  // 2. Always show DP option (until selected)
+  if (!dpSelected) {
+    dropdown.push({ label: "DP", value: "DP" });
+  }
+
+  // 3. Always show FLEX option (until selected)
+  if (!flexSelected) {
+    dropdown.push({ label: "FLEX", value: "FLEX" });
+  }
+
+  // 4. Always add BENCH as last option
+  dropdown.push({ label: "BENCH", value: "BENCH" });
+
+  return dropdown;
+}, [gameState]);
+
+
+
+
+  // const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
+  //   const lineup = gameState.lineup;
+
+  //   if (newPlayer.position !== "BENCH") {
+  //     const exists = lineup.some(ele =>
+  //       ele.position === newPlayer.position || ele.type === newPlayer.position
+  //     );
+  //     if (exists) {
+  //       return showToast({ type: "warning", title: "Already exists", message: "Player already exists" })
+  //     }
+  //   }
+
+  //   const getNextBattingOrder = () => {
+  //     const starterOrders = lineup
+  //       .filter(p => p.type !== "BENCH")
+  //       .map(p => p.battingOrder)
+  //       .sort((a, b) => a - b);
+
+  //     for (let i = 1; i <= starterOrders.length; i++) {
+  //       if (!starterOrders.includes(i)) return i;
+  //     }
+  //     return starterOrders.length + 1;
+  //   };
+
+  //   const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
+  //   const getRemainingPosition = () => {
+  //     const taken = lineup.map(p => p.position);
+  //     return FIELD_ORDER.find(pos => !taken.includes(pos)) ?? null;
+  //   };
+
+  //   let playerToAdd: Player;
+
+  //   if (newPlayer?.position === "FLEX") {
+  //     const remainingPos = getRemainingPosition();
+  //     if (!remainingPos) {
+  //       console.warn("No remaining fielding position available for FLEX");
+  //       return;
+  //     }
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: true,
+  //       isBenched: false,
+  //       batting: true,
+  //       fielding: true,
+  //       battingOrder: 10,
+  //       position: 'FLEX',
+  //       originalPosition: 'FLEX',
+  //       type: "FLEX",
+  //       originalType: "FLEX",
+  //       reentriesUsed: 0,
+  //     };
+  //   } else if (newPlayer?.position === "DP") {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: true,
+  //       isBenched: false,
+  //       batting: true,
+  //       fielding: false,
+  //       battingOrder: getNextBattingOrder(),
+  //       position: "DP",
+  //       originalPosition: "DP",
+  //       type: "DP",
+  //       originalType: "DP",
+  //       reentriesUsed: 0,
+  //     };
+  //   } else {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: newPlayer.position !== "BENCH",
+  //       isBenched: newPlayer.position === "BENCH",
+  //       batting: true,
+  //       fielding: newPlayer.position !== "BENCH",
+  //       battingOrder: getNextBattingOrder(),
+  //       position: newPlayer.position,
+  //       originalPosition: newPlayer.position,
+  //       type: newPlayer.position === "BENCH" ? "BENCH" : "regular",
+  //       originalType: "regular",
+  //       reentriesUsed: 0,
+  //     };
+  //   }
+
+  //   const updatedLineup = [...lineup, playerToAdd];
+  //   let updatedFieldPositions = { ...gameState.fieldPositions };
+
+  //   if (playerToAdd.fielding && playerToAdd.position) {
+  //     updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
+  //   }
+
+  //   saveGame({
+  //     ...gameState,
+  //     lineup: updatedLineup,
+  //     fieldPositions: updatedFieldPositions,
+  //     name: lineupname,
+  //     status: {
+  //       ...gameState.status,
+  //       activePlayerCount: updatedLineup.filter(p => p.type !== "BENCH").length,
+  //     }
+  //   });
+
+  //   showToast({ type: "success", title: "Player added", message: `${playerToAdd.player} has been added.` })
+  // }, [gameState, saveGame, toastError]);
+
+
+  // Modified
   const addPlayer = useCallback((newPlayer: Player, lineupname: string) => {
     const lineup = gameState.lineup;
 
+    // Check if position already exists (except BENCH)
     if (newPlayer.position !== "BENCH") {
       const exists = lineup.some(ele =>
         ele.position === newPlayer.position || ele.type === newPlayer.position
       );
-      if (exists) {
-        return showToast({ type: "warning", title: "Already exists", message: "Player already exists" })
+      if (exists && newPlayer.position !== "FLEX" && newPlayer.position !== "DP") {
+        return showToast({
+          type: "warning",
+          title: "Already exists",
+          message: "This position is already filled"
+        });
       }
     }
 
@@ -211,35 +366,28 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return starterOrders.length + 1;
     };
 
-    const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
-    const getRemainingPosition = () => {
-      const taken = lineup.map(p => p.position);
-      return FIELD_ORDER.find(pos => !taken.includes(pos)) ?? null;
-    };
-
     let playerToAdd: Player;
 
+    // SCENARIO 1: Adding FLEX (temporary state - no fielding position yet)
     if (newPlayer?.position === "FLEX") {
-      const remainingPos = getRemainingPosition();
-      if (!remainingPos) {
-        console.warn("No remaining fielding position available for FLEX");
-        return;
-      }
       playerToAdd = {
         ...newPlayer,
         id: generateUUID(),
         starter: true,
         isBenched: false,
-        batting: true,
-        fielding: true,
+        batting: false,
+        fielding: false, // Temporarily not fielding
         battingOrder: 10,
-        position: remainingPos,
-        originalPosition: remainingPos,
+        position: 'FLEX',
+        originalPosition: 'FLEX',
         type: "FLEX",
         originalType: "FLEX",
         reentriesUsed: 0,
+        pendingPositionAssignment: true // Flag for incomplete setup
       };
-    } else if (newPlayer?.position === "DP") {
+    }
+    // SCENARIO 2: Adding DP (batting only)
+    else if (newPlayer?.position === "DP") {
       playerToAdd = {
         ...newPlayer,
         id: generateUUID(),
@@ -254,7 +402,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         originalType: "DP",
         reentriesUsed: 0,
       };
-    } else {
+    }
+    else {
       playerToAdd = {
         ...newPlayer,
         id: generateUUID(),
@@ -274,7 +423,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const updatedLineup = [...lineup, playerToAdd];
     let updatedFieldPositions = { ...gameState.fieldPositions };
 
-    if (playerToAdd.fielding && playerToAdd.position) {
+    if (playerToAdd.fielding && playerToAdd.position && playerToAdd.position !== "FLEX") {
       updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
     }
 
@@ -285,12 +434,17 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       name: lineupname,
       status: {
         ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => p.type !== "BENCH").length,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
       }
     });
 
-    showToast({ type: "success", title: "Player added", message: `${playerToAdd.player} has been added.` })
-  }, [gameState, saveGame, toastError]);
+    showToast({
+      type: "success",
+      title: "Player added",
+      message: `${playerToAdd.player} has been added.`
+    });
+  }, [gameState, saveGame]);
+
 
   const updatePlayer = useCallback((
     playerId: string,
@@ -341,83 +495,213 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     showToast({ type: "success", title: "Player removed", message: `${playerToDelete.player} has been removed.` })
   }, [gameState, saveGame, toastError]);
 
-  const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
-    const activePlayers = gameState.lineup;
+  // const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
+  //   const activePlayers = gameState.lineup;
+  //   const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  //   const positions = activePlayers.map(p => p.position);
+  //   const types = activePlayers.map(p => p.type);
+
+
+  //   const fieldingPlayerCount = activePlayers.filter(p => p.fielding).length;
+
+  //   const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT") || types.includes("OP");
+  //   const hasFlex = types.includes("FLEX");
+
+
+  //   const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
+  //   const starterCount = activePlayers.filter(p => p.starter).length;
+
+  //   const requiredCount = hasFlex && hasDP ? 10 : 9;
+
+  //   console.table({
+  //     hasDP,
+  //     hasFlex,
+  //     positions,
+  //     types,
+  //     corePositions,
+  //     coreFilledPositions,
+  //     starterCount,
+  //     requiredCount,
+  //     fieldingPlayerCount
+  //   })
+
+  //   if (starterCount < requiredCount) {
+  //     const missing = requiredCount - starterCount;
+  //     const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
+  //     if (missing === 1 && missingCorePositions.length === 1 && hasDP && hasFlex) {
+  //       return { error: true, message: `You need a ${missingCorePositions[0]} player to continue.` };
+  //     }
+  //     if (missing === 1 && missingCorePositions.length === 1 && hasDP) {
+  //       return { error: true, message: `You need a Flex player to continue.` };
+  //     }
+
+  //     if (!hasDP && hasFlex) {
+  //       return { error: true, message: `You need a DP player to continue.` };
+  //     }
+
+  //     if (missing === 1 && missingCorePositions.length === 1) {
+  //       return { error: true, message: `You need 1 more player: ${missingCorePositions[0]}` };
+  //     }
+  //     if (missing === 2 && missingCorePositions.length === 2) {
+  //       return { error: true, message: `You need 2 more players: ${missingCorePositions.join(", ")}` };
+  //     }
+  //     return { error: true, message: `You need ${missing} more player${missing > 1 ? "s" : ""} to continue.` };
+  //   }
+
+  //   const missingCore = corePositions.filter(pos => !coreFilledPositions.includes(pos));
+  //   if (missingCore.length > 0) {
+  //     return { error: true, message: `Missing required positions: ${missingCore.join(", ")}` };
+  //   }
+
+  //   const duplicateCore = coreFilledPositions.filter(
+  //     (pos, idx) => coreFilledPositions.indexOf(pos) !== idx
+  //   );
+  //   if (duplicateCore.length > 0) {
+  //     return { error: true, message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}` };
+  //   }
+
+  //   if (hasFlex && !hasDP) {
+  //     return { error: true, message: `FLEX can be selected only when DP is selected.` };
+  //   }
+
+  //   // saveGameLog({
+  //   //   id: generateUUID(),
+  //   //   log: "Line Up has been validated successfully.",
+  //   //   type: 'target',
+  //   //   timestamp: new Date().toISOString()
+  //   // })
+  //   return { error: false };
+  // }, [gameState]);
+
+  // Modified
+
+  const validateFullLineup = useCallback((): {
+    error: boolean;
+    message?: string;
+    requiresAction?: 'needDP' | 'needFLEX' | 'assignFlexPosition' | 'assignFlexAfterDP';
+  } => {
+    const lineup = gameState.lineup;
     const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
-    const positions = activePlayers.map(p => p.position);
-    const types = activePlayers.map(p => p.type);
 
+    const hasDP = lineup.some(p => p.type === "DP" || p.originalType === "DP");
+    const hasFlex = lineup.some(p => p.type === "FLEX" || p.originalType === "FLEX");
+    const flexPlayer = lineup.find(p => p.type === "FLEX");
 
-    const fieldingPlayerCount = activePlayers.filter(p => p.fielding).length;
+    const fieldingPlayers = lineup.filter(p => p.fielding && p.type !== "FLEX");
+    const coreFilledPositions = lineup
+      .filter(p => p.fielding)
+      .map(p => p.position)
+      .filter(pos => corePositions.includes(pos));
 
-    const hasDP = positions.includes("DP") || types.includes("DP_FIELD") || types.includes("FLEX_BAT") || types.includes("OP");
-    const hasFlex = types.includes("FLEX");
-
-
-    const coreFilledPositions = positions.filter(pos => corePositions.includes(pos));
-    const starterCount = activePlayers.filter(p => p.starter).length;
-
-    const requiredCount = hasFlex && hasDP ? 10 : 9;
-
-    console.table({
-      hasDP,
-      hasFlex,
-      positions,
-      types,
-      corePositions,
-      coreFilledPositions,
-      starterCount,
-      requiredCount,
-      fieldingPlayerCount
-    })
-
-    if (starterCount < requiredCount) {
-      const missing = requiredCount - starterCount;
-      const missingCorePositions = corePositions.filter(pos => !coreFilledPositions.includes(pos));
-      if (missing === 1 && missingCorePositions.length === 1 && hasDP && hasFlex) {
-        return { error: true, message: `You need a ${missingCorePositions[0]} player to continue.` };
-      }
-      if (missing === 1 && missingCorePositions.length === 1 && hasDP) {
-        return { error: true, message: `You need a Flex player to continue.` };
-      }
-
-      if (!hasDP && hasFlex) {
-        return { error: true, message: `You need a DP player to continue.` };
-      }
-
-      if (missing === 1 && missingCorePositions.length === 1) {
-        return { error: true, message: `You need 1 more player: ${missingCorePositions[0]}` };
-      }
-      if (missing === 2 && missingCorePositions.length === 2) {
-        return { error: true, message: `You need 2 more players: ${missingCorePositions.join(", ")}` };
-      }
-      return { error: true, message: `You need ${missing} more player${missing > 1 ? "s" : ""} to continue.` };
+    // SCENARIO 1: FLEX added but no DP
+    if (hasFlex && !hasDP) {
+      return {
+        error: true,
+        message: "FLEX requires a DP. Please add a DP player.",
+        requiresAction: 'needDP'
+      };
     }
 
+    // SCENARIO 1 continued: FLEX and DP both added, but FLEX has no fielding position
+    if (hasFlex && hasDP && flexPlayer?.pendingPositionAssignment) {
+      return {
+        error: true,
+        message: "Select a fielding player to replace with FLEX.",
+        requiresAction: 'assignFlexPosition'
+      };
+    }
+
+    // SCENARIO 2: DP added but no FLEX (when all 9 positions filled)
+    if (hasDP && !hasFlex && fieldingPlayers.length === 9) {
+      return {
+        error: true,
+        message: "Add a FLEX player to complete 10-player lineup.",
+        requiresAction: 'needFLEX'
+      };
+    }
+
+    // Check all 9 core positions filled
     const missingCore = corePositions.filter(pos => !coreFilledPositions.includes(pos));
     if (missingCore.length > 0) {
-      return { error: true, message: `Missing required positions: ${missingCore.join(", ")}` };
+      return {
+        error: true,
+        message: `Missing positions: ${missingCore.join(", ")}`
+      };
     }
 
-    const duplicateCore = coreFilledPositions.filter(
+    // Check duplicates
+    const duplicates = coreFilledPositions.filter(
       (pos, idx) => coreFilledPositions.indexOf(pos) !== idx
     );
-    if (duplicateCore.length > 0) {
-      return { error: true, message: `Multiple players assigned to: ${[...new Set(duplicateCore)].join(", ")}` };
+    if (duplicates.length > 0) {
+      return {
+        error: true,
+        message: `Duplicate positions: ${[...new Set(duplicates)].join(", ")}`
+      };
     }
 
-    if (hasFlex && !hasDP) {
-      return { error: true, message: `FLEX can be selected only when DP is selected.` };
-    }
-
-    // saveGameLog({
-    //   id: generateUUID(),
-    //   log: "Line Up has been validated successfully.",
-    //   type: 'target',
-    //   timestamp: new Date().toISOString()
-    // })
+    // Success
     return { error: false };
   }, [gameState]);
+
+
+  // AssignFLEX position for incomplete Setup
+  const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
+    const flexPlayer = gameState.lineup.find(p => p.id === flexId);
+    const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
+
+    if (!flexPlayer || !replacedPlayer) {
+      return showToast({
+        type: "warning",
+        title: "Player not found",
+        message: "Unable to complete FLEX assignment"
+      });
+    }
+
+    const updatedLineup = gameState.lineup.map(p => {
+      // FLEX takes the replaced player's fielding position
+      if (p.id === flexId) {
+        return {
+          ...p,
+          fielding: true,
+          position: replacedPlayer.position,
+          originalPosition: replacedPlayer.position,
+          pendingPositionAssignment: false
+        };
+      }
+      // Replaced player goes to bench
+      if (p.id === replacedPlayerId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: 'BENCH',
+          originalPosition : 'BENCH',
+          type : 'BENCH',
+          originalType : 'BENCH',
+          battingOrder : null,
+        };
+      }
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+      }
+    });
+
+    showToast({
+      type: "success",
+      title: "FLEX Position Assigned",
+      message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
+    });
+  }, [gameState, saveGame]);
+
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
@@ -1350,6 +1634,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     deletePlayer,
     resetGame,
     validateFullLineup,
+    assignFlexFieldingPosition,
     swapPlayersProperties,
     substitute,
     swapPositions,

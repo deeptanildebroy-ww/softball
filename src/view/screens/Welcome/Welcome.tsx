@@ -52,17 +52,17 @@ const Welcome = () => {
     {
       imageSource: ImageName.tutorialBanner1,
       title: "Tutorial",
-      description: "Set your batting order by selecting a player and updating their position. You can also move players to the bench."
+      description: "Set your batting order by clicking on the number button next to the player's name.  Set their fielding position by clicking the button to the right of their name."
     },
     {
       imageSource: ImageName.tutorialBanner2,
       title: "Tutorial",
-      description: "Once your line-up is ready, click Submit. This action in a real game is the umpire telling you that all line-ups are now official at the pre-game home plate meeting. Once submitted, you can only make changes that follow the official substitution rules from the rulebook."
+      description: "Once your line-up is ready, click Submit.  This action in a real game is the umpire telling you now that 'all line-ups are official at the pre-game home plate meeting.  Once submitted, you will only be allowed to make changes that follow the official substitution rules from the rulebook."
     },
     {
       imageSource: ImageName.tutorialBanner3,
       title: "Tutorial",
-      description: "After submitting, click here to make in-game changes."
+      description: "After submitting your line-up, click here to make in-game changes."
     }
   ];
 
