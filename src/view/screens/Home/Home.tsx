@@ -391,20 +391,6 @@ const Home = () => {
 
           const tapPlayer = getPlayerById(id as string);
 
-          if(tapPlayer?.originalType === 'FLEX') {
-
-            console.log('current tapPlayer:', tapPlayer);
-            console.log('occu:', currentOccupant);
-            // console.log('item:', item);
-            
-            
-            // Handle Flex re-entry case
-            const flexPlayerId = getOriginalFlexPlayerId();
-            if (flexPlayerId) {
-              reinstateOriginalFlex(flexPlayerId);
-              return;
-            }
-          }
 
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
@@ -418,6 +404,19 @@ const Home = () => {
               }
             }
           }
+          else {
+
+            console.log('current tapPlayer:', tapPlayer);
+            console.log('occu:', currentOccupant);
+            // console.log('item:', item);
+            // Handle Flex re-entry case
+            const flexPlayerId = getOriginalFlexPlayerId();
+            if (flexPlayerId) {
+              reinstateOriginalFlex(flexPlayerId);
+              return;
+            }
+          }
+
         }}
       />
     ) :
