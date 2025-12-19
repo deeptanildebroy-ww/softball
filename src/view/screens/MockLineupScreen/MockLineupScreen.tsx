@@ -51,11 +51,11 @@ export default function MockLineUpScreen() {
     const [confirmationForChanging, setConfirmationForChanging] = useState(false);
 
 
-    useEffect(() => {
-        return () => {
-            addingMockDataToOriginalLinesup();
-        }
-    }, [])
+    // useEffect(() => {
+    //     return () => {
+    //         addingMockDataToOriginalLinesup();
+    //     }
+    // }, [])
 
     useEffect(() => {
 
@@ -199,9 +199,9 @@ export default function MockLineUpScreen() {
     );
 
 
-    // useEffect(() => {
-    //     addingConstantData()
-    // }, []);
+    useEffect(() => {
+        addingConstantData()
+    }, []);
 
 
 

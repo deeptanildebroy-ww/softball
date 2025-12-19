@@ -268,7 +268,7 @@ export default function CreateGameLines() {
     return (
         <PageBackground>
             {
-                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} /> : <Header title={gameState?.name} isBack={true} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
+                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)}/> : <Header title={gameState?.name} isBack={true} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
             }
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >

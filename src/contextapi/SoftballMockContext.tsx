@@ -97,8 +97,8 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const addingConstantData = useCallback(() => {
-    saveMockGame(MOCK_INITIAL_STATE)
-  }, [])
+    saveMockGame(players)
+  }, [players])
 
   // --- FIXED deletePlayer function ---
   const deletePlayer = useCallback((playerId: string) => {

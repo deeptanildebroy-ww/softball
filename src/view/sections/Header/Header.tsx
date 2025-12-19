@@ -18,6 +18,7 @@ type HeaderProps = {
   onClickFilter?: () => void;
   filterBoxText?: string;
   isBack?: boolean;
+  backPress ? : () => void;
   selectedTabData?: string
   onTabPress?: (tab: string) => void;
   reOrderBoxText?: string;
@@ -30,6 +31,7 @@ const Header: React.FC<HeaderProps> = ({
   onClickFilter,
   filterBoxText = "Substitutions & line-up changes",
   isBack = false,
+  backPress,
   selectedTabData = 'activeLineUp',
   onTabPress,
   reOrderBoxText,
@@ -80,7 +82,14 @@ const Header: React.FC<HeaderProps> = ({
         <WWView style={{ flexDirection: "row", width: '100%', paddingHorizontal: 15, justifyContent: "center", alignItems: 'center' }}>
           {isBack && (
             <WWPressable
-              onPress={() => navigation.goBack()}
+              onPress={() => {
+                if (backPress) {
+                  backPress?.()
+                }
+                else {
+                  navigation.goBack()
+                }
+              }}
               style={{
                 backgroundColor: "#687bf1ff",
                 borderRadius: 100,

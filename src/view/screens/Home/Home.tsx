@@ -66,13 +66,6 @@ const Home = () => {
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
 
 
-  console.log(
-    'lineUp',gameState.lineup
-  );
-  
-
-
-
   //* Position Change Modal States
   const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
   const [incomingId, setIncomingId] = useState<string | undefined>("");
