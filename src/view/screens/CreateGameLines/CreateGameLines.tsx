@@ -112,7 +112,8 @@ export default function CreateGameLines() {
     useEffect(() => {
         if (currentLabelClicked.length == 2) {
             if (currentLabelClicked[0].position != currentLabelClicked[1].position) {
-                setConfirmationForChanging(true)
+                swapPlayersProperties(currentLabelClicked[0].id, currentLabelClicked[1].id,);
+                setCurrentLabelClicked([]);
             } else {
                 showToast({ type: "info", title: "Swap Not Allowed", message: `Players must have different positions to swap them.` })
                 setCurrentLabelClicked([])
@@ -705,90 +706,103 @@ export default function CreateGameLines() {
                     onClose={() => setShowFlexAssignmentModal(false)}
                 />
 
-                <WWView style={{
-                    backgroundColor: "white",
-                    paddingVertical: hp(2),
-                    paddingHorizontal: 16,
-                    borderBottomLeftRadius: 16,
-                    borderBottomRightRadius: 16,
-                    minHeight: hp(50),
-                }}>
-                    <BlueInfoCard
-                        heading="Select which fielding player FLEX will replace"
-                        bulletPoints={[
-                            "Selected player will move to bench",
-                            "FLEX will take their fielding position",
-                            "Team completes 10-player lineup"
-                        ]}
-                    />
+                <WWView
+                    style={{
+                        backgroundColor: "white",
+                        borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16,
+                        maxHeight: hp(70), // Add max height
+                    }}
+                >
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{
+                            paddingVertical: hp(2),
+                            paddingHorizontal: 16,
+                            paddingBottom: hp(2)
+                        }}
+                    >
+                        <BlueInfoCard
+                            heading="Select which fielding player FLEX will replace"
+                            bulletPoints={[
+                                "Selected player will move to bench",
+                                "FLEX will take their fielding position",
+                                "Team completes 10-player lineup"
+                            ]}
+                        />
 
-                    <LineHeading title="Active Fielding Players" />
+                        <LineHeading title="Active Fielding Players" />
 
-                    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 , paddingBottom : 40} }>
-                        <FlatList
-                            data={gameState.lineup.filter(p =>
-                                p.fielding &&
-                                p.type !== 'FLEX' &&
-                                p.type !== 'DP' &&
-                                !p.isBenched
-                            )}
-                            renderItem={({ item }) => (
-                                <GradientCard
-                                    id={item.id}
-                                    title={item.player}
-                                    playingPosition={`Playing: ${item.position}`}
-                                    originalPosition={`Original: ${item.originalPosition}`}
-                                    showNumber={true}
-                                    number={item.battingOrder}
-                                    variant="white"
-                                    showKebabIcon={false}
-                                    showButton={true}
-                                    buttonText="Select"
-                                    buttonVariant="orange"
-                                    onButtonPress={(id) => {
-                                        if (flexPlayerId) {
-                                            assignFlexFieldingPosition(flexPlayerId, id);
-                                            setShowFlexAssignmentModal(false);
-                                            setFlexPlayerId(null);
-                                            showToast({
-                                                type: "success",
-                                                title: "FLEX Assigned",
-                                                message: "FLEX position assigned successfully"
-                                            });
-                                        }
-                                    }}
+                        {gameState.lineup.filter(p =>
+                            p.fielding &&
+                            p.type !== 'FLEX' &&
+                            p.type !== 'DP' &&
+                            !p.isBenched
+                        ).length > 0 ? (
+                            gameState.lineup
+                                .filter(p =>
+                                    p.fielding &&
+                                    p.type !== 'FLEX' &&
+                                    p.type !== 'DP' &&
+                                    !p.isBenched
+                                )
+                                .map((item) => (
+                                    <GradientCard
+                                        key={item.id}
+                                        id={item.id}
+                                        title={item.player}
+                                        playingPosition={`Playing: ${item.position}`}
+                                        originalPosition={`Original: ${item.originalPosition}`}
+                                        showNumber={true}
+                                        number={item.battingOrder}
+                                        variant="white"
+                                        showKebabIcon={false}
+                                        showButton={true}
+                                        buttonText="Select"
+                                        buttonVariant="orange"
+                                        onButtonPress={(id) => {
+                                            if (flexPlayerId) {
+                                                assignFlexFieldingPosition(flexPlayerId, id);
+                                                setShowFlexAssignmentModal(false);
+                                                setFlexPlayerId(null);
+                                                showToast({
+                                                    type: "success",
+                                                    title: "FLEX Assigned",
+                                                    message: "FLEX position assigned successfully"
+                                                });
+                                            }
+                                        }}
+                                    />
+                                ))
+                        ) : (
+                            <WWView style={{ padding: 20, alignItems: 'center' }}>
+                                <WWText color={color.grey2}>No eligible players</WWText>
+                            </WWView>
+                        )}
+
+                        <WWBlankSpace height={hp(2)} />
+
+                        <WWButton
+                            label="Cancel"
+                            type="outline"
+                            rightIcon={
+                                <LottieView
+                                    style={{ height: 30, width: 40 }}
+                                    source={AnimatedFile.BlueArrow}
+                                    autoPlay
+                                    loop
                                 />
-                            )}
-                            keyExtractor={(item) => item.id}
-                            scrollEnabled={false}
-                            ListEmptyComponent={
-                                <WWView style={{ padding: 20, alignItems: 'center' }}>
-                                    <WWText color={color.grey2}>No eligible players</WWText>
-                                </WWView>
                             }
+                            onPress={() => {
+                                setShowFlexAssignmentModal(false);
+                                setFlexPlayerId(null);
+                            }}
+                            style={{ height: 50 }}
                         />
                     </ScrollView>
-
-                    <WWBlankSpace height={hp(2)} />
-                    <WWButton
-                        label="Cancel"
-                        type="outline"
-                        rightIcon={
-                            <LottieView
-                                style={{ height: 30, width: 40 }}
-                                source={AnimatedFile.BlueArrow}
-                                autoPlay
-                                loop
-                            />
-                        }
-                        onPress={() => {
-                            setShowFlexAssignmentModal(false);
-                            setFlexPlayerId(null);
-                        }}
-                        style={{ height: 50 }}
-                    />
                 </WWView>
             </WWModal>
+
 
 
 

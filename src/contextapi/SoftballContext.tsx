@@ -354,19 +354,6 @@ const getAvailablePositions = useCallback(() => {
       }
     }
 
-    const getNextBattingOrder = () => {
-      const starterOrders = lineup
-        .filter(p => p.type !== "BENCH")
-        .map(p => p.battingOrder)
-        .sort((a, b) => a - b);
-      
-
-      for (let i = 1; i <= starterOrders.length; i++) {
-        if (!starterOrders.includes(i)) return i;
-      }
-      return starterOrders.length + 1;
-    };
-
     let playerToAdd: Player;
 
     // SCENARIO 1: Adding FLEX (temporary state - no fielding position yet)
@@ -429,7 +416,7 @@ const getAvailablePositions = useCallback(() => {
         isBenched: false,
         batting: true,
         fielding: true,
-        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
+        battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
         position: newPlayer.position,
         originalPosition: newPlayer.position,
         type: "regular",
@@ -483,35 +470,35 @@ const getAvailablePositions = useCallback(() => {
     showToast({ type: "success", title: "Player updated", message: `${updates.name} has been updated.` })
   }, [gameState, saveGame, toastError]);
 
-  const deletePlayer = useCallback((playerId: string) => {
-    const playerToDelete = gameState.lineup.find(p => p.id === playerId);
-    if (!playerToDelete) {
-      showToast({ type: "warning", title: "Player not found", message: "Player not found" })
-      return;
-    }
+  // const deletePlayer = useCallback((playerId: string) => {
+  //   const playerToDelete = gameState.lineup.find(p => p.id === playerId);
+  //   if (!playerToDelete) {
+  //     showToast({ type: "warning", title: "Player not found", message: "Player not found" })
+  //     return;
+  //   }
 
-    let updatedFieldPositions = { ...gameState.fieldPositions };
-    if (playerToDelete.position) {
-      const posKey = playerToDelete.position as keyof FieldPositions;
-      if (updatedFieldPositions[posKey] === playerToDelete.player) {
-        delete updatedFieldPositions[posKey];
-      }
-    }
+  //   let updatedFieldPositions = { ...gameState.fieldPositions };
+  //   if (playerToDelete.position) {
+  //     const posKey = playerToDelete.position as keyof FieldPositions;
+  //     if (updatedFieldPositions[posKey] === playerToDelete.player) {
+  //       delete updatedFieldPositions[posKey];
+  //     }
+  //   }
 
-    const updatedLineup = gameState.lineup.filter(p => p.id !== playerId);
+  //   const updatedLineup = gameState.lineup.filter(p => p.id !== playerId);
 
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      fieldPositions: updatedFieldPositions,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
-      }
-    });
+  //   saveGame({
+  //     ...gameState,
+  //     lineup: updatedLineup,
+  //     fieldPositions: updatedFieldPositions,
+  //     status: {
+  //       ...gameState.status,
+  //       activePlayerCount: updatedLineup.filter(p => p.starter && !p.isBenched).length
+  //     }
+  //   });
 
-    showToast({ type: "success", title: "Player removed", message: `${playerToDelete.player} has been removed.` })
-  }, [gameState, saveGame, toastError]);
+  //   showToast({ type: "success", title: "Player removed", message: `${playerToDelete.player} has been removed.` })
+  // }, [gameState, saveGame, toastError]);
 
   // const validateFullLineup = useCallback((): { error: boolean; message?: string } => {
   //   const activePlayers = gameState.lineup;
@@ -592,6 +579,63 @@ const getAvailablePositions = useCallback(() => {
   // }, [gameState]);
 
   // Modified
+
+
+  const deletePlayer = useCallback((playerId: string) => {
+    const playerToDelete = gameState.lineup.find(p => p.id === playerId);
+    if (!playerToDelete) {
+      showToast({ type: "warning", title: "Player not found", message: "Player not found" });
+      return;
+    }
+
+    // Store deleted player's batting order before removal
+    const deletedBattingOrder = playerToDelete.battingOrder;
+
+    let updatedFieldPositions = { ...gameState.fieldPositions };
+    if (playerToDelete.position) {
+      const posKey = playerToDelete.position as keyof FieldPositions;
+      if (updatedFieldPositions[posKey] === playerToDelete.player) {
+        delete updatedFieldPositions[posKey];
+      }
+    }
+
+    // Remove the player from lineup
+    const updatedLineup = gameState.lineup.filter(p => p.id !== playerId);
+
+    // Update batting orders: shift down all players after the deleted player
+    const reorderedLineup = updatedLineup.map((p) => {
+      // Skip benched players and FLEX (or players without batting order)
+      if (p.isBenched || p.type === 'FLEX' || !p.battingOrder) {
+        return p;
+      }
+
+      // If player's batting order is greater than deleted player's order, decrement by 1
+      if (deletedBattingOrder && p.battingOrder > deletedBattingOrder) {
+        return {
+          ...p,
+          battingOrder: p.battingOrder - 1
+        };
+      }
+
+      return p;
+    });
+
+    saveGame({
+      ...gameState,
+      lineup: reorderedLineup,
+      fieldPositions: updatedFieldPositions,
+      status: {
+        ...gameState.status,
+        activePlayerCount: reorderedLineup.filter(p => p.starter && !p.isBenched).length
+      }
+    });
+
+    showToast({
+      type: "success",
+      title: "Player removed",
+      message: `${playerToDelete.player} has been removed.`
+    });
+  }, [gameState, saveGame]);
 
   const validateFullLineup = useCallback((): {
     error: boolean;
