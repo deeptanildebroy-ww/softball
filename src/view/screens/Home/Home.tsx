@@ -1275,7 +1275,7 @@ const Home = () => {
                   contentContainerStyle={{
                     paddingBottom: 20
                   }}
-                  data={getPlayingPlayerList()}
+                  data={gameState.lineup.filter(p => !p.isBenched).sort((a, b) => a.battingOrder - b.battingOrder)}
                   renderItem={({ item, index }) =>
                     <>
                       <GradientCard

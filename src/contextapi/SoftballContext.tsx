@@ -797,116 +797,6 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
-  // const swapPlayersProperties = useCallback((idA: string, idB: string) => {
-  //   const playerA = gameState.lineup.find(p => p.id === idA);
-  //   const playerB = gameState.lineup.find(p => p.id === idB);
-
-
-  //   if (!playerA || !playerB) {
-  //     showToast({
-  //       type: "warning",
-  //       title: "Player not found",
-  //       message: "One or both players not found."
-  //     });
-  //     return gameState.lineup; // Return unchanged
-  //   }
-
-  //   const updatedPlayers = [...gameState.lineup];
-  //   const flexUpdatedPlayers: Player[] = [];
-  //   const nonFlexUpdatedPlayers: Player[] = [];
-
-  //   if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
-  //     flexUpdatedPlayers.push(...gameState.lineup.map(p => {
-  //       if (p.id === idA) return {
-  //         ...p,
-  //         batting: playerB.batting,
-  //         fielding: playerB.fielding,
-  //         player: playerB.player,
-  //       };
-  //       if (p.id === idB) return {
-  //         ...p,
-  //         batting: playerA.batting,
-  //         fielding: playerA.fielding,
-  //         player: playerA.player,
-  //       };
-  //       return p;
-  //     }));
-
-  //     StorageController.SET_DATA(
-  //       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-  //       JSON.stringify(flexUpdatedPlayers)
-  //     );
-
-  //     showToast({
-  //       type: "success",
-  //       title: "Position Swap",
-  //       message: `${playerA.player} and ${playerB.player} swapped positions.`
-  //     });
-  //   }
-  //   else {
-  //     nonFlexUpdatedPlayers.push(...gameState.lineup.map(p => {
-  //       if (p.id === idA) return {
-  //         ...p,
-  //         batting: playerB.batting,
-  //         fielding: playerB.fielding,
-  //         battingOrder: playerB.isBenched ? playerA.battingOrder : playerB.battingOrder,
-  //         player: playerB.player,
-  //         // type: playerB.type,
-  //         // originalType: playerB.originalType,
-  //         // position: playerB.position,
-  //         // originalPosition: playerB.originalPosition
-  //       };
-  //       if (p.id === idB) return {
-  //         ...p,
-  //         batting: playerA.batting,
-  //         fielding: playerA.fielding,
-  //         battingOrder: playerA.isBenched ? playerB.battingOrder : playerA.battingOrder,
-  //         player: playerA.player,
-  //         // type: playerA.type,
-  //         // originalType: playerA.originalType,
-  //         // position: playerA.position,
-  //         // originalPosition: playerA.originalPosition
-  //       };
-  //       return p;
-  //     }));
-
-
-  //     // Sync with MMKV storage
-  //     StorageController.SET_DATA(
-  //       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-  //       JSON.stringify(nonFlexUpdatedPlayers)
-  //     );
-
-  //     showToast({
-  //       type: "success",
-  //       title: "Position Swap",
-  //       message: `${playerA.player} and ${playerB.player} swapped positions.`
-  //     });
-  //   }
-
-
-  //   const newState = {
-  //     ...gameState,
-  //     lineup: playerA.type === 'FLEX' || playerB.type === 'FLEX' ? flexUpdatedPlayers : nonFlexUpdatedPlayers,
-  //     status: {
-  //       ...gameState.status,
-  //       activePlayerCount: (playerA.type === 'FLEX' || playerB.type === 'FLEX' ? flexUpdatedPlayers : nonFlexUpdatedPlayers).filter(p => !p.isBenched).length
-  //     }
-  //   };
-
-  //   saveGame(newState);
-  //   saveGameLog({
-  //     id: generateUUID(),
-  //     log: `${playerA?.player} and ${playerB?.player} swapped properties.`,
-  //     type: 'info',
-  //     timestamp: new Date().toISOString()
-  //   });
-
-  //   showToast({ type: "success", title: "Position Swap", message: `${playerA?.player} and ${playerB?.player} swapped positions.` })
-
-  // }, [gameState, saveGame, saveGameLog, toastError]);
-
-
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
     const playerA = gameState.lineup.find(p => p.id === idA);
     const playerB = gameState.lineup.find(p => p.id === idB);
@@ -916,6 +806,16 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
         type: "warning",
         title: "Player not found",
         message: "One or both players not found."
+      });
+      return;
+    }
+
+    // Block swap if either player is FLEX
+    if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+      showToast({
+        type: "error",
+        title: "Cannot Swap",
+        message: "FLEX players cannot be swapped."
       });
       return;
     }
@@ -930,12 +830,12 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
           };
         }
 
-        // Case 2: One or both benched → swap only player name
+        // Case 2: One or both benched → swap player properties
         return {
           ...p,
           player: playerB.player,
-          starter : playerB.starter,
-          isBenched : playerB.isBenched,
+          starter: playerB.starter,
+          isBenched: playerB.isBenched,
         };
       }
 
@@ -948,12 +848,12 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
           };
         }
 
-        // Case 2: One or both benched → swap only player name
+        // Case 2: One or both benched → swap player properties
         return {
           ...p,
           player: playerA.player,
-          starter : playerA.starter,
-          isBenched : playerA.isBenched,
+          starter: playerA.starter,
+          isBenched: playerA.isBenched,
         };
       }
 
@@ -962,7 +862,7 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
 
     // Sync with MMKV
     StorageController.SET_DATA(
-      PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+      PersistanceStorageKey.CURRENT_LINEUP_STATE,
       JSON.stringify(updatedLineup)
     );
 
@@ -990,6 +890,7 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
       message: `${playerA.player} and ${playerB.player} swapped positions.`,
     });
   }, [gameState, saveGame, saveGameLog]);
+
 
   const swapPlayersInCreateLine = useCallback((idA: string, idB: string) => {
     setGameState(prevState => {

@@ -272,91 +272,62 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       console.log("Player A:", playerA);
       console.log("Player B:", playerB);
 
-
       if (!playerA || !playerB) {
         showToast({
           type: "warning",
           title: "Player not found",
           message: "One or both players not found."
         });
-        return currentPlayers; // Return unchanged
+        return currentPlayers;
+      }
+
+      // Block swap if either player is FLEX
+      if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+        showToast({
+          type: "error",
+          title: "Cannot Swap",
+          message: "FLEX players cannot be swapped."
+        });
+        return currentPlayers;
       }
 
       const updatedPlayers = currentPlayers.map(p => {
         if (p.id === idA) {
-          // Case 1: FLEX and regular player selected - only swap names
-          if ((playerA.type === 'FLEX' || playerB.type === 'FLEX') && 
-              (playerA.type === 'regular' || playerB.type === 'regular')) {
-            return {
-              ...p,
-              player: playerB.player,
-            };
-          }
-          
-          // Case 1.5: DP and FLEX player selected - only swap names
-          if ((playerA.type === 'DP' && playerB.type === 'FLEX') || 
-              (playerA.type === 'FLEX' && playerB.type === 'DP')) {
-            return {
-              ...p,
-              player: playerB.player,
-            };
-          }
-          
-          // Case 2: Both players are not benched - swap batting order
+          // Case 1: Both players are not benched - swap batting order
           if (!playerA.isBenched && !playerB.isBenched) {
             return {
               ...p,
               battingOrder: playerB.battingOrder,
             };
           }
-          
-          // Case 3: One or both players are benched - only swap names
+
+          // Case 2: One or both players are benched - only swap names
           return {
             ...p,
             player: playerB.player,
           };
         }
-        
+
         if (p.id === idB) {
-          // Case 1: FLEX and regular player selected - only swap names
-          if ((playerA.type === 'FLEX' || playerB.type === 'FLEX') && 
-              (playerA.type === 'regular' || playerB.type === 'regular')) {
-            return {
-              ...p,
-              player: playerA.player,
-            };
-          }
-          
-          // Case 1.5: DP and FLEX player selected - only swap names
-          if ((playerA.type === 'DP' && playerB.type === 'FLEX') || 
-              (playerA.type === 'FLEX' && playerB.type === 'DP')) {
-            return {
-              ...p,
-              player: playerA.player,
-            };
-          }
-          
-          // Case 2: Both players are not benched - swap batting order
+          // Case 1: Both players are not benched - swap batting order
           if (!playerA.isBenched && !playerB.isBenched) {
             return {
               ...p,
               battingOrder: playerA.battingOrder,
             };
           }
-          
-          // Case 3: One or both players are benched - only swap names
+
+          // Case 2: One or both players are benched - only swap names
           return {
             ...p,
             player: playerA.player,
           };
         }
-        
+
         return p;
       });
 
       console.log('updated players after single position change:', updatedPlayers);
-      
-
 
       // Sync with MMKV storage
       StorageController.SET_DATA(
@@ -373,6 +344,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       return updatedPlayers;
     });
   }, []);
+
 
   const getAvailablePositions = useCallback(() => {
     const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
