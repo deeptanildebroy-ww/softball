@@ -33,7 +33,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties , assignFlexFieldingPosition } = useSoftballRulesEngine();
+    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties , assignFlexFieldingPosition , } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -261,6 +261,9 @@ export default function CreateGameLines() {
         }
     }, [gameState.lineup])
 
+    console.log('>>>>>>availposition',getAvailablePositions());
+    
+
 
 
 
@@ -268,7 +271,7 @@ export default function CreateGameLines() {
     return (
         <PageBackground>
             {
-                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)}/> : <Header title={gameState?.name} isBack={true} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
+                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)}/> : <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
             }
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
@@ -391,6 +394,7 @@ export default function CreateGameLines() {
                                     width: 40
                                 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                 onPress={() => {
+                                    setisSubmitted(true);
                                     navigation.replace(Screens.TabScreen)
                                 }}
                                 style={{ height: 50 }}

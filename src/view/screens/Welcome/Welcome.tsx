@@ -45,7 +45,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, validateFullLineup, resetGame } = useSoftballRulesEngine();
+  const { gameState, validateFullLineup, resetGame ,isSubmitted} = useSoftballRulesEngine();
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
   const tutorialSteps: TutorialStep[] = [
@@ -174,12 +174,11 @@ const Welcome = () => {
                 if (gameState.lineup.length == 0) {
                   navigation.navigate(Screens.CreateLineUp);
                   ToastMessage.TOAST_LONG_CENTER("No lineup has been added yet!")
-                } else if (validateFullLineup().error) {
+                } else if (validateFullLineup().error && !isSubmitted) {
                   navigation.navigate(Screens.CreateGameLinesUp);
                 } else {
                   navigation.navigate(Screens.TabScreen)
                 }
-
               }}
             />
             <WWBlankSpace height={hp(2)} />

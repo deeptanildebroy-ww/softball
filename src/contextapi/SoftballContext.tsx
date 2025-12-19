@@ -52,6 +52,8 @@ export interface SoftballLineup {
 // --- CONTEXT INTERFACE ---
 interface SoftballContextType {
   gameState: SoftballLineup;
+  isSubmitted : boolean;
+  setisSubmitted : (val : boolean) => void;
   saveGame: (newState: SoftballLineup) => void;
   getAvailablePositions: () => { label: string; value: string }[];
   addPlayer: (newPlayer: Player, lineupname: string) => void;
@@ -107,6 +109,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     }
     return INITIAL_STATE;
   });
+
+  const [isSubmitted,setisSubmitted] = useState<boolean>(false)
 
   // --- PERSISTENCE HELPER ---
   const saveGame = useCallback((newState: SoftballLineup) => {
@@ -196,7 +200,7 @@ const getAvailablePositions = useCallback(() => {
   const lineup = gameState?.lineup ?? [];
 
   const takenFieldPositions = lineup
-    .filter(p => p.fielding === true && p.type !== "FLEX")
+    .filter(p => p.fielding === true)
     .map(p => p.position);
 
   const dpSelected = lineup.some(p => p.type === "DP" || p.originalType === "DP");
@@ -383,7 +387,7 @@ const getAvailablePositions = useCallback(() => {
         isBenched: false,
         batting: true,
         fielding: false,
-        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
+        battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
         position: "DP",
         originalPosition: "DP",
         type: "DP",
@@ -391,6 +395,7 @@ const getAvailablePositions = useCallback(() => {
         reentriesUsed: 0,
       };
     }
+    // Scenario 3 : Adding Bench 
     else if (newPlayer?.position === "BENCH"){
       playerToAdd = {
         ...newPlayer,
@@ -1718,6 +1723,8 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
   // --- EXPOSE VALUE ---
   const value = {
     gameState,
+    isSubmitted,
+    setisSubmitted,
     saveGame,
     getAvailablePositions,
     addPlayer,

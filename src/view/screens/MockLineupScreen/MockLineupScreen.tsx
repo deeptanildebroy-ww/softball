@@ -28,6 +28,8 @@ export default function MockLineUpScreen() {
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
     const {bottom} = useSafeAreaInsets()
+    
+    
 
     const styles = useStylesheet(MockUpLinesUpDragScreenStyle);
     const [editUserData, setEditUserData] = useState()

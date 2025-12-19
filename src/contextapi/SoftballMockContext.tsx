@@ -97,7 +97,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const addingConstantData = useCallback(() => {
-    saveMockGame(players)
+    const savedData = StorageController.GET_STRING(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
+    if (savedData) {
+      try {
+        saveMockGame(JSON.parse(savedData));
+      } catch (e) {
+         saveMockGame(MOCK_INITIAL_STATE);
+      }
+    }
   }, [players])
 
   // --- FIXED deletePlayer function ---
@@ -374,6 +381,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     const takenFieldPositions = lineup
       .filter(p => p.fielding === true)
       .map(p => p.position);
+    
 
     const defensiveCount = takenFieldPositions.length;
     const dpSelected = lineup.some(p => p.type === "DP");
