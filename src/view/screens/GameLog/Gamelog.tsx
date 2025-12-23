@@ -18,7 +18,7 @@ const Gamelog = () => {
   const color = useColor();
   const insets = useSafeAreaInsets();
   const { gameLogState } = useGameLogEngine();
-
+  
   return (
     <PageBackground>
       <Header

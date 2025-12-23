@@ -45,7 +45,7 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, validateFullLineup, resetGame ,isSubmitted} = useSoftballRulesEngine();
+  const { gameState, validateFullLineup, resetGame ,isSubmitted ,lineupList} = useSoftballRulesEngine();
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
   const tutorialSteps: TutorialStep[] = [
@@ -87,6 +87,7 @@ const Welcome = () => {
       PersistanceStorageKey.MOCKUP_LINEUP_STATE,
       JSON.stringify(newPlayers)
     );
+
   }, []);
 
   // Variant helper
@@ -146,13 +147,7 @@ const Welcome = () => {
               label="CREATE YOUR LINE-UP"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.BlueArrow} autoPlay loop />}
               onPress={() => {
-                if (gameState.lineup.length == 0) {
-                  navigation.navigate(Screens.CreateLineUp);
-                } else if (validateFullLineup().error) {
-                  navigation.navigate(Screens.CreateGameLinesUp);
-                } else {
-                  setConfirmationModal(true)
-                }
+                navigation.navigate(Screens.CreateLineUp)
               }}
             />
             <WWBlankSpace height={hp(2)} />
@@ -167,18 +162,10 @@ const Welcome = () => {
             />
             <WWBlankSpace height={hp(2)} />
             <WWButton
-              label="LOAD A PREVIOUS SAVE LINE-UP"
+              label="LOAD PREVIOUS LINE-UPS"
               rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
               onPress={() => {
-
-                if (gameState.lineup.length == 0) {
-                  navigation.navigate(Screens.CreateLineUp);
-                  ToastMessage.TOAST_LONG_CENTER("No lineup has been added yet!")
-                } else if (validateFullLineup().error && !isSubmitted) {
-                  navigation.navigate(Screens.CreateGameLinesUp);
-                } else {
-                  navigation.navigate(Screens.TabScreen)
-                }
+                navigation.navigate(Screens.MyLineUps)
               }}
             />
             <WWBlankSpace height={hp(2)} />

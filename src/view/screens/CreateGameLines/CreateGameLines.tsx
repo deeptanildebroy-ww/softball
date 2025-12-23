@@ -53,6 +53,7 @@ export default function CreateGameLines() {
     const [needsDPWarning, setNeedsDPWarning] = useState(false);
     const [needsFlexWarning, setNeedsFlexWarning] = useState(false);
     const [flexPlayerId, setFlexPlayerId] = useState<string | null>(null);
+    
 
     
 
@@ -260,8 +261,6 @@ export default function CreateGameLines() {
             setIsReadyToSubmit(true)
         }
     }, [gameState.lineup])
-
-    console.log('>>>>>>availposition',getAvailablePositions());
     
 
 

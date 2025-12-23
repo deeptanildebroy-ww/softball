@@ -48,23 +48,26 @@ const Home = () => {
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
 
-  const [players, setPlayers] = useState<any>([
-    { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
-    { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
-    { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
-    { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
-    { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
-    { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
-    { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
-    { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
-    { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
-    { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
-  ]);
+  // const [players, setPlayers] = useState<any>([
+  //   { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
+  //   { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
+  //   { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
+  //   { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
+  //   { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
+  //   { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
+  //   { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
+  //   { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
+  //   { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
+  //   { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
+  // ]);
 
   const { gameState, resetGame } = useSoftballRulesEngine();
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
 
+
+  console.log('gameStateLineUp', gameState.lineup);
+  
 
   //* Position Change Modal States
   const [fromPositionId, setFromPositionId] = useState<string | number | undefined>("");
@@ -212,7 +215,6 @@ const Home = () => {
     const playingPlayers = gameState.lineup.filter(p => (p.fielding || p.position === 'OP') && !p.isBenched).sort((a, b) => {
       return a.battingOrder - b.battingOrder;
     });
-    console.log("getPlayingPlayerList called", playingPlayers.length, "players", playingPlayers.map(p => ({ name: p.player, position: p.position, battingOrder: p.battingOrder })));
     return playingPlayers;
   },
     [gameState]);
@@ -286,8 +288,6 @@ const Home = () => {
     }
     return false;
   }, [gameState]);
-
-  console.log('isFlexBenched', isFlexBenched());
 
   const isDPisFielding = useCallback(() => {
     const dpPlayer = gameState.lineup.find(p => p.type === 'DP_FIELD')
@@ -373,12 +373,11 @@ const Home = () => {
         onButtonPress={(id) => {
           // Auto-substitute in original batting order
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
-          console.log('currentOccupant:', currentOccupant);
-          console.log('item:', item);
-          console.log('gameState lineup:', gameState.lineup);
           const tapPlayer = getPlayerById(id as string);
 
-
+          console.log('currentOccupant',currentOccupant);
+          console.log('tapPlayer',tapPlayer);
+          
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
               if (tapPlayer) {
@@ -392,9 +391,6 @@ const Home = () => {
             }
           }
           else {
-            console.log('current tapPlayer:', tapPlayer);
-            console.log('occu:', currentOccupant);
-            console.log('item:', item);
             const flexPlayerId = getOriginalFlexPlayerId();
             if (flexPlayerId) {
               reinstateOriginalFlex(flexPlayerId);
@@ -455,27 +451,27 @@ const Home = () => {
 
 
 
-  const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
-    return (
-      <ScaleDecorator>
-        <GradientCard
-          title={item.title}
-          playingPosition={`Pos ${item.position}`}
-          originalPosition={`Pos ${item.position}`}
-          number={item.position}
-          variant={item.variant}
-          showKebabIcon={true}
-          showButton={false}
-          showAvatar={true}
-          onEdit={() => { }}
-          onDelete={() => { }}
-          // Add long press to the entire card for dragging
-          onLongPress={drag}
-          isActive={isActive}
-        />
-      </ScaleDecorator>
-    );
-  };
+  // const renderItem = ({ item, drag, isActive }: RenderItemParams<any>) => {
+  //   return (
+  //     <ScaleDecorator>
+  //       <GradientCard
+  //         title={item.title}
+  //         playingPosition={`Pos ${item.position}`}
+  //         originalPosition={`Pos ${item.position}`}
+  //         number={item.position}
+  //         variant={item.variant}
+  //         showKebabIcon={true}
+  //         showButton={false}
+  //         showAvatar={true}
+  //         onEdit={() => { }}
+  //         onDelete={() => { }}
+  //         // Add long press to the entire card for dragging
+  //         onLongPress={drag}
+  //         isActive={isActive}
+  //       />
+  //     </ScaleDecorator>
+  //   );
+  // };
 
 
   return (
@@ -489,7 +485,7 @@ const Home = () => {
         style={{ flex: 1 }}
       >
 
-        {/* edit modal */}
+        {/* edit modal
         <WWModal
           isVisible={openEdit}
           onRequestClose={() => setOpenEdit(false)}
@@ -536,7 +532,7 @@ const Home = () => {
               }}
             />
           </GestureHandlerRootView>
-        </WWModal>
+        </WWModal> */}
 
 
         {/* substitution modal */}
@@ -1111,12 +1107,7 @@ const Home = () => {
                         buttonText='Swap'
                         onButtonPress={(id) => {
                           const fromPlayer = getSelectedPlayer();
-
                           const toPlayer = getPlayerById(id as string);
-
-                          console.log('fromPlayer:', fromPlayer);
-                          console.log('toPlayer:', toPlayer);
-                          
 
                           if (!toPlayer) return;
 
@@ -1584,6 +1575,7 @@ const Home = () => {
         <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
           <ModalHeader
             title="Do you want to end the simulation?"
+            subHeading="This will reset the game and all substitutions and Lineups changes will be lost."
             onClose={() => setConfirmationModal(false)}
           />
 
