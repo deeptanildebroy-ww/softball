@@ -40,6 +40,7 @@ interface SoftballMockContextType {
   substituteBenchForDP: (benchPlayerId: string) => void;
   substituteBenchForFlex: (benchPlayerId: string) => void;
   opToFieldFlexToBatDpToBench: (opPlayerId: string, flexPlayerId: string, dpPlayerId: string) => void;
+  reEnterPlayer : (playerId: string) => void;
   reinstateDp: (incomingDpId: string) => void;
   reinstateFlex: (benchFlexId: string, selectedPlayerId: string) => void;
   reinstateOriginalFlex: (incomingFlexId: string) => void;
@@ -595,7 +596,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           fielding: outgoing.fielding,
           battingOrder: outgoing.battingOrder,
           position: outgoing.position,
-          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+          type: outgoing.type
         });
 
         return {
@@ -605,7 +606,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           fielding: outgoing.fielding,
           battingOrder: outgoing.battingOrder,
           position: outgoing.position,
-          type: outgoing.type === 'FLEX' ? 'FLEX' : (outgoing.type === 'DP' ? 'DP' : 'regular')
+          type: outgoing.type
         };
       }
       if (p.id === outgoingId) {
@@ -662,8 +663,16 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       const posB = pB.position;
 
       const updatedLineup = gameState.lineup.map(p => {
-        if (p.id === idA) return { ...p, position: posB };
-        if (p.id === idB) return { ...p, position: posA };
+        if (p.id === idA) return { 
+          ...p, 
+          position: posB,
+          type: pB.type
+        };
+        if (p.id === idB) return { 
+          ...p, 
+          position: posA,
+          type: pA.type
+        };
         return p;
       });
 
@@ -702,11 +711,18 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       const updatedLineup = gameState.lineup.map(p => {
         if (p.id === fieldPlayer.id) {
           // Field player becomes OP
-          return { ...p, position: 'OP', fielding: false, type: 'OP' as PlayerType };
+          return { ...p, 
+            position: 'OP', 
+            fielding: false, 
+            type: 'OP' as PlayerType };
         }
         if (p.id === opPlayer.id) {
           // OP player becomes fielder
-          return { ...p, position: fieldPosition, fielding: true , type : 'regular'};
+          return { ...p, 
+            position: fieldPosition, 
+            fielding: true , 
+            type : 'regular'
+          };
         }
         return p;
       });
@@ -743,8 +759,16 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       const posB = pB.position;
 
       const updatedLineup = gameState.lineup.map(p => {
-        if (p.id === idA) return { ...p, position: posB, type: pB.type === "DP_FIELD" ? "DP" : "regular" };
-        if (p.id === idB) return { ...p, position: posA, type: pA.type === "DP_FIELD" ? "DP" : "regular" };
+        if (p.id === idA) return { 
+          ...p, 
+          position: posB,
+          type: pB.type 
+        };
+        if (p.id === idB) return { 
+          ...p, 
+          position: posA,
+          type: pA.type
+        };
         return p;
       });
 
@@ -787,10 +811,21 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === flexId) {
-        return { ...p, batting: true, battingOrder: dp.battingOrder, type: 'FLEX_BAT' };
+        return {
+          ...p,
+          batting: true,
+          battingOrder: dp.battingOrder,
+          type: 'FLEX_BAT'
+        };
       }
       if (p.id === dpId) {
-        return { ...p, batting: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1, type: 'BENCH' };
+        return { ...p, 
+          batting: false, 
+          position: 'BENCH', 
+          isBenched: true, 
+          reentriesUsed: p.reentriesUsed + 1, 
+          type: 'BENCH'
+        };
       }
       return p;
     });
@@ -831,10 +866,19 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: flex.position, type: 'DP_FIELD' };
+        return { ...p, 
+          fielding: true, 
+          position: flex.position, 
+          type: 'DP_FIELD' 
+        };
       }
       if (p.id === flexId) {
-        return { ...p, fielding: false, position: 'BENCH', isBenched: true, reentriesUsed: p.reentriesUsed + 1 };
+        return { ...p, 
+          fielding: false, 
+          position: 'BENCH', 
+          type: 'BENCH',
+          isBenched: true, 
+          reentriesUsed: p.reentriesUsed + 1 };
       }
       return p;
     });
@@ -872,10 +916,20 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: reg!.position };
+        return {
+          ...p,
+          fielding: true,
+          position: reg!.position,
+          type: 'DP_FIELD'
+        };
       }
       if (p.id === regularId) {
-        return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };
+        return {
+          ...p,
+          fielding: false,
+          position: 'OP',
+          type: 'OP' as PlayerType
+        };
       }
       return p;
     });
@@ -1174,9 +1228,10 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       if (p.id === opPlayerId) {
         return {
           ...p,
-          position: opPlayer.originalPosition,
+          position: dpPlayer.position,
           fielding: true,
-          batting: false
+          batting: false,
+          type : 'regular'
         };
       }
 
@@ -1266,7 +1321,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === currentFlex.id) {
-        return { ...p, batting: false, battingOrder: 10, type: 'FLEX' };
+        return {
+          ...p,
+          batting: false,
+          battingOrder: 10,
+          type: 'FLEX'
+        };
       }
       if (p.id === incomingDpId) {
         return {
@@ -1479,6 +1539,67 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
 
   return true;
 }, [gameState, getPlayer, saveGame, saveGameLog, generateUUID]);
+
+
+
+const reEnterPlayer = useCallback((playerId: string) => {
+  const player = getPlayer(playerId, gameState.lineup);
+  const currentOccupant = gameState.lineup.find(p => p.battingOrder === player?.battingOrder && !p.isBenched);
+
+  if(player?.originalType === 'DP'){
+    // Check Current Occupant
+    if(currentOccupant?.type === 'FLEX_BAT'){
+
+    }
+    // Check Current Occupant
+    if(currentOccupant?.type === 'DP_FIELD'){
+      
+    }
+  }
+  if(player?.originalType === 'FLEX'){
+
+  }
+  if(player?.originalType === 'regular'){
+    
+  }
+
+  const updatedLineup = gameState.lineup.map(p => {
+    if (p.id === playerId) {
+      return {
+        ...p,
+        isBenched: false,
+        reentriesUsed: p.reentriesUsed + 1
+      };
+    }
+
+    return p;
+  });
+
+  saveGame({
+    ...gameState,
+    lineup: updatedLineup,
+    status: {
+      ...gameState.status,
+      activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+    }
+  });
+
+  showToast({
+    type: "success",
+    title: "Player Reinstated",
+    message: `${player.player} re-entered the lineup.`
+  });
+
+  saveGameLog({
+    id: generateUUID(),
+    log: `${player.player} re-entered the lineup.`,
+    type: 'success',
+    timestamp: new Date().toISOString()
+  });
+
+  return true;
+}, [gameState, getPlayer, saveGame, saveGameLog, generateUUID]);
+
   // --- VALUE ---
   const value = {
     players,
@@ -1499,6 +1620,7 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
     reinstateDp,
     reinstateFlex,
     reinstateOriginalFlex,
+    reEnterPlayer,
     getPlayer,
     addPlayer,
     getAvailablePositions,

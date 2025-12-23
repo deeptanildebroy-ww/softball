@@ -1191,10 +1191,20 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
 
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === dpId) {
-        return { ...p, fielding: true, position: reg!.position, type: 'DP_FIELD' as PlayerType };
+        return {
+          ...p,
+          fielding: true,
+          position: reg!.position,
+          type: 'DP_FIELD' as PlayerType
+        };
       }
       if (p.id === regularId) {
-        return { ...p, fielding: false, position: 'OP', type: 'OP' as PlayerType };
+        return {
+          ...p,
+          fielding: false,
+          position: 'OP',
+          type: 'OP' as PlayerType
+        };
       }
       return p;
     });

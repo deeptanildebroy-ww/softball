@@ -216,12 +216,7 @@ const Home = () => {
     return playingPlayers;
   },
     [gameState]);
-
-
-    console.log('Bench',BenchedPlayers);
     
-
-
   const fieldingPlayers = useMemo(() => {
     const players = getPlayingPlayerList()
       .filter((p) => p.position !== 'DP')
@@ -281,27 +276,32 @@ const Home = () => {
   },
     [gameState]);
 
-
-  const isDPisFielding = useCallback(() => {
-    return gameState.lineup.find(p => p.fielding && p.type === 'DP_FIELD') !== undefined;
-  }, [gameState]);
+  
     
 
   const isFlexBenched = useCallback(() => {
-    console.log('isFlexBenched check:',gameState.lineup.find(p => p.type === 'FLEX' && p.battingOrder === 10 && !p.isBenched));
-    
-    return gameState.lineup.find(p => p.type === 'FLEX' && p.battingOrder === 10 && !p.isBenched) == undefined;
+    const flexPlayer = gameState.lineup.find(p => p.originalType === 'FLEX') 
+    if(flexPlayer){
+      return flexPlayer.isBenched;
+    }
+    return false;
   }, [gameState]);
 
-  console.log('isFlexBench', isFlexBenched());
-  
+  console.log('isFlexBenched', isFlexBenched());
+
+  const isDPisFielding = useCallback(() => {
+    const dpPlayer = gameState.lineup.find(p => p.type === 'DP_FIELD')
+    return dpPlayer?.fielding;
+  }, [gameState]);
 
   const isFlexisBatting = useCallback(() => {
-    return gameState.lineup.find(p => p.batting && p.type === 'FLEX_BAT') !== undefined;
+    const flexPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT')
+    return flexPlayer?.batting;
   }, [gameState]);
 
   const isDPisBatting = useCallback(() => {
-    return gameState.lineup.find(p => p.batting && p.type === 'DP') !== undefined;
+    const dpPlayer = gameState.lineup.find(p => p.position === 'DP')
+    return dpPlayer?.batting;
   }, [gameState]);
 
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
@@ -324,9 +324,9 @@ const Home = () => {
   }, [gameState]);
 
   const isInitialDPSame = useCallback(() => {
-    // if getOriginalDPPlayerId() is not null
-    if (getOriginalDPPlayerId()) {
-      return getOriginalDPPlayerId() === getDpPlayerId();
+    const originalDPPlayer = getOrignalDPPlayer();
+    if (originalDPPlayer) {
+      return originalDPPlayer.id === getDpPlayerId();
     }
     return false;
   }, [gameState]);
@@ -372,16 +372,10 @@ const Home = () => {
         buttonVariant='orange'
         onButtonPress={(id) => {
           // Auto-substitute in original batting order
-          const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched && p.id !== item.id);
-
-          if (!currentOccupant) {
-            showToast({
-              type: "warning",
-              title: "Line Up is Already Completed",
-              message: "Flex can't be re-entered when DP is Fielding with Original Flex Position"
-            });
-          }
-
+          const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
+          console.log('currentOccupant:', currentOccupant);
+          console.log('item:', item);
+          console.log('gameState lineup:', gameState.lineup);
           const tapPlayer = getPlayerById(id as string);
 
 
@@ -398,11 +392,9 @@ const Home = () => {
             }
           }
           else {
-
             console.log('current tapPlayer:', tapPlayer);
             console.log('occu:', currentOccupant);
-            // console.log('item:', item);
-            // Handle Flex re-entry case
+            console.log('item:', item);
             const flexPlayerId = getOriginalFlexPlayerId();
             if (flexPlayerId) {
               reinstateOriginalFlex(flexPlayerId);
@@ -569,7 +561,7 @@ const Home = () => {
                   ]
                   : getOpPlayerId()
                     ? [`This will move the OP to the field`]
-                    : isDPisFielding() ? ["DP is already fielding"] : isDPFlexExists ? ["Flex is already batting"] : ["Must start the game with flex to use during the game, cannot add once game starts."]
+                    :  isDPisFielding() ? ["DP is already fielding"] : isDPFlexExists ? ["Flex is already batting"] : ["Must start the game with flex to use during the game, cannot add once game starts."]
               }
             />
 
@@ -630,186 +622,6 @@ const Home = () => {
           </WWView>
 
         </WWModal>
-
-
-        {/* reinstate flex modal */}
-        {/* <WWModal
-          isVisible={reinstateFlexModal}
-          onRequestClose={() => setReinstateFlexModal(false)}
-          additionalStyles={{ maxHeight: "90%" }}
-        >
-          (<ModalHeader
-            centerText={false}
-            title={`Re-instate ${isFlexBenched() ? 'Flex' : 'DP'}\n(return to 10 players)`}
-            onClose={() => setReinstateFlexModal(false)}
-          />
-          {!isFlexBenched() && isDPFlexExists ?
-            (
-              <ScrollView
-                style={{
-                  padding: 20, backgroundColor: "white",
-                  borderBottomLeftRadius: 21,
-                  borderBottomRightRadius: 21,
-                }}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 40 }}
-              >
-                {!getOpPlayerId() ?
-                  <>
-                    {getOriginalDPPlayerId() && (
-                      <>
-                        <BlueInfoCard
-                          heading={`Option 1: ${getOriginalDPPlayerName()} (Original DP) Re-enters`}
-                        />
-                        <GradientCard
-                          id={getOriginalDPPlayerId() as string}
-                          title={getOriginalDPPlayerName()}
-                          playingPosition={`Playing: ${getOrignalDPPlayer()?.position}`}
-                          originalPosition={`Original: ${getOrignalDPPlayer()?.originalPosition}`}
-                          variant="grey"
-                          showKebabIcon={false}
-                          showButton={true}
-                          showNumber={false}
-                          buttonText="Click for DP"
-                          onButtonPress={() => {
-                            const dpPlayerId = getOriginalDPPlayerId()
-                            reinstateDp(dpPlayerId as string)
-                            setReinstateFlexModal(false)
-                            actionSheetRef?.current?.hide()
-                          }}
-                        />
-                        <WWBlankSpace height={hp(1)} />
-                      </>)
-                    }
-                    <BlueInfoCard
-                      heading={`${getOriginalDPPlayerId() ? "Option 2: " : "Option 1: "}Bench Player Becomes New DP`}
-                    />
-
-                    <LineHeading title='Select Bench Players' />
-
-                    <FlatList
-                      ListEmptyComponent={() => (
-                        <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                          <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
-                            No bench players available
-                          </WWText>
-                        </WWView>
-                      )}
-                      data={getBenchedPlayerList().filter((p) => !p.starter)}
-                      renderItem={({ item }) => {
-                        return <GradientCard
-                          key={item.id}
-                          id={item.id}
-                          title={item.player}
-                          playingPosition={`Playing: ${item.position}`}
-                          originalPosition={`Original: ${item.originalPosition}`}
-                          variant="grey"
-                          showKebabIcon={false}
-                          showButton={true}
-                          showNumber={false}
-                          buttonText="Click for DP"
-                          onButtonPress={(id) => {
-                            substituteBenchForDP(id as string);
-                            setReinstateFlexModal(false);
-                            setTimeout(() => {
-                              actionSheetRef?.current?.hide()
-                            }, 200);
-                          }}
-                        />
-                      }}
-                      keyExtractor={(_, index) => index.toString()}
-                    />
-
-                  </> :
-                  <>
-                    <BlueInfoCard
-                      heading={`You can't Re-instate as DP is already playing with a position`}
-                    />
-                  </>}
-                <WWBlankSpace height={hp(1)} />
-                <WWButton
-                  label="Cancel"
-                  type="filled"
-                  backgroundColor={"#F5523C"}
-                  rightIcon={<LottieView style={{
-                    height: 30,
-                    width: 40
-                  }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                  onPress={() => { setReinstateFlexModal(false) }}
-                />
-              </ScrollView>
-            ) :
-            (
-              <ScrollView
-                style={{
-                  padding: 20,
-                  backgroundColor: "white",
-                  borderBottomLeftRadius: 21,
-                  borderBottomRightRadius: 21,
-                }}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 40 }}
-              >
-                <BlueInfoCard heading="Select a bench player to become FLEX" />
-
-                <LineHeading title="Bench Players" />
-                {isOriginalFlexCanComeback() && <GradientCard
-                  id={getOriginalFlexPlayerId()}
-                  title={getOriginalFlexPlayerName()}
-                  showKebabIcon={false}
-                  showButton={true}
-                  showNumber={false}
-                  buttonText="Re-instate"
-                  onButtonPress={() => {
-                    reinstateOriginalFlex(getOriginalFlexPlayerId() as string)
-                    setReinstateFlexModal(false)
-                  }}
-                  playingPosition={`BENCH`}
-                  originalPosition={`Original: ${getOriginalFlexPlayerOriginalPosition()}`}
-                  variant="grey"
-                />}
-                <FlatList
-                  data={gameState.lineup.filter((p) => !p.starter && p.reentriesUsed < 1)}
-                  keyExtractor={(item) => item.id}
-                  ListEmptyComponent={() => (
-                    <WWView style={{ alignItems: "center" }}>
-                      <WWText color={colors.grey2}>No bench players available</WWText>
-                    </WWView>
-                  )}
-                  renderItem={({ item }) => (
-                    <GradientCard
-                      id={item.id}
-                      title={item.player}
-                      showKebabIcon={false}
-                      showButton={true}
-                      showNumber={false}
-                      buttonText="Click for FLEX"
-                      onButtonPress={() => {
-                        setSelectedBenchFlex(item); // state
-                        setReinstateFlexModal(false);
-                        setTimeout(() => {
-                          setSelectPositionModal(true);
-                        }, 500);
-                      }}
-                      playingPosition={`Playing: ${item.position}`}
-                      originalPosition={`Original: ${item.originalPosition}`}
-                      variant="grey"
-                    />
-                  )}
-                />
-
-                <WWBlankSpace height={hp(1)} />
-
-                <WWButton
-                  label="Cancel"
-                  type="filled"
-                  backgroundColor="#F5523C"
-                  onPress={() => setReinstateFlexModal(false)}
-                />
-              </ScrollView>
-            )
-          })
-        </WWModal> */}
 
         {/* reinstate flex modal */}
         <WWModal
@@ -1137,6 +949,7 @@ const Home = () => {
 
                           {gameState.lineup
                             .filter(p => p.fielding === true && p.type !== 'FLEX')
+                            .sort((a, b) => a.battingOrder - b.battingOrder)
                             .map(player => (
                               <GradientCard
                                 key={player.id}
@@ -1202,53 +1015,6 @@ const Home = () => {
               )}
             </>
           )}
-        </WWModal>
-
-
-
-
-        {/* select flex position modal */}
-        <WWModal isVisible={selectPositionModal} onRequestClose={() => setSelectPositionModal(false)}>
-          <ModalHeader
-            title="Select Position for FLEX"
-            onClose={() => setSelectPositionModal(false)}
-          />
-
-          <ScrollView
-            style={{
-              padding: 20,
-              backgroundColor: "white",
-              borderBottomLeftRadius: 21,
-              borderBottomRightRadius: 21,
-            }}
-          >
-            <BlueInfoCard heading="Select Flex Defensive Position" />
-
-            {gameState.lineup
-              .filter(p => p.fielding === true)
-              .map(player => (
-                <GradientCard
-                  key={player.id}
-                  id={player.id}
-                  title={player.player}
-                  playingPosition={`Playing: ${player.position}`}
-                  originalPosition={`Original: ${player.originalPosition}`}
-                  showKebabIcon={false}
-                  showButton={true}
-                  showNumber={false}
-                  variant={player.type === 'DP_FIELD' ? 'blue' : 'white'}
-                  buttonText="Select"
-                  onButtonPress={() => {
-                    // TODO: Implement reinstateFlex functionality
-                    if (selectedBenchFlex) {
-                      reinstateFlex(selectedBenchFlex.id, player.id);
-                    }
-                    setSelectPositionModal(false);
-                    setReinstateFlexModal(false);
-                  }}
-                />
-              ))}
-          </ScrollView>
         </WWModal>
 
         {/* change position modal (consolidated) */}
@@ -1671,7 +1437,7 @@ const Home = () => {
                   contentContainerStyle={{
                     paddingBottom: 100,
                   }}
-                  data={gameState.lineup.filter((p: any) => !p.isBenched)}
+                  data={gameState.lineup.filter((p: any) => !p.isBenched).sort((a, b) => a.battingOrder - b.battingOrder)}
                   ListEmptyComponent={() => (
                     <WWView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
                       <WWText color={colors.grey2} size={FontSize.Size.small_1x} >
@@ -1989,7 +1755,7 @@ const Home = () => {
                     }, 200);
                   }}
                 />}
-                {!isFlexBenched() && <WWButton
+                {!isFlexisBatting() && !isDPisFielding() && <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Drop to 9 / Remove Flex`}
                   type="filled"
