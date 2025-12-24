@@ -499,14 +499,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    const getPreviousMockLineupCount = lineupList.filter((l: any) => l.isMock).length;
+    const getRandomIndex = Math.floor(Math.random() * 1000);
 
-    console.log(`getPreviousMockLineupCount`,getPreviousMockLineupCount);
+    console.log(`getRandomIndex`, getRandomIndex);
 
     // Common save object logic
     const newGameState = {
       id: generateUUID(),             // New Game ID
-      name: `Mock Line Up ${getPreviousMockLineupCount + 1}`,// Default Name
+      name: `Mock LineUp ${getRandomIndex}`,// Default Name
       lineup: formattedPlayers,
       fieldPositions: updatedFieldPositions,
       isMock: true,
@@ -945,10 +945,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
   const substituteBenchForDP = useCallback((benchPlayerId: string) => {
     // Find required players
     const benchPlayer = getPlayer(benchPlayerId, gameState.lineup);
-
-    console.log('gameState.lineup', gameState.lineup);
-
-    const currentDp = gameState.lineup.find(p => p.type === 'DP');
+    const originalDp = gameState.lineup.find(p => p.originalType === 'DP');
     const currentFlex = gameState.lineup.find(p => p.type === 'FLEX_BAT');
 
     // Validation
@@ -956,7 +953,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       showToast({ type: "warning", title: "Player not found", message: "Bench player not found." })
       return false;
     }
-    if (!currentDp) {
+    if (!originalDp) {
       showToast({
         type: "warning", title: "DP Not Found",
         message: "No current DP found in lineup."
@@ -997,14 +994,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           isBenched: false,
           batting: true,
           fielding: false,
-          battingOrder: currentDp.battingOrder,
+          battingOrder: originalDp.battingOrder,
           position: 'DP',
           type: 'DP' as PlayerType
         };
       }
 
       // 2. Original DP goes to bench
-      if (p.id === currentDp.id) {
+      if (p.id === originalDp.id) {
         return {
           ...p,
           isBenched: true,
@@ -1042,12 +1039,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     showToast({
       type: "success",
       title: "DP/FLEX Update",
-      message: `${benchPlayer.player} now batting as DP for ${currentDp.player}.`
+      message: `${benchPlayer.player} now batting as DP for ${originalDp.player}.`
     });
 
     saveGameLog({
       id: generateUUID(),
-      log: `${benchPlayer.player} substituted as new DP for ${currentDp.player}. Team back to 10 players.`,
+      log: `${benchPlayer.player} substituted as new DP for ${originalDp.player}. Team back to 10 players.`,
       type: 'success',
       timestamp: new Date().toISOString()
     });

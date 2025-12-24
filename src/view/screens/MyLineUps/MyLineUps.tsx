@@ -27,8 +27,9 @@ import { ScreenParamList, Screens } from '../../../types';
 import { ColorName, useColor } from '../../../model';
 import { FontFamily } from '../../../assets/fonts';
 import { FontSize } from '../../../constants';
-import { IconComponent, ImageName } from '../../../assets';
+import { AnimatedFile, IconComponent, ImageName } from '../../../assets';
 import { showToast } from '../../../utils/showToast';
+import LottieView from 'lottie-react-native';
 
 // --- INTERNAL COMPONENT: GAME CARD ---
 const GameCard: React.FC<{
@@ -224,6 +225,13 @@ const MyLineUps: React.FC = () => {
                 label="Keep It"
                 type="outline"
                 onPress={() => setDeleteModalVisible(false)}
+                rightIcon={
+                  <LottieView
+                    style={{ height: 30, width: 40 }}
+                    source={AnimatedFile.BlueArrow}
+                    autoPlay
+                    loop
+                  />}
               />
             </WWView>
             <WWView style={{ flex: 1 }}>
@@ -232,6 +240,14 @@ const MyLineUps: React.FC = () => {
                 type="filled"
                 backgroundColor="#F5523C"
                 onPress={confirmDelete}
+                rightIcon={
+                  <LottieView
+                    style={{ height: 30, width: 40 }}
+                    source={AnimatedFile.WhiteArrow}
+                    autoPlay
+                    loop
+                  />
+                }
               />
             </WWView>
           </WWView>
