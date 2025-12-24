@@ -71,11 +71,11 @@ const GameCard: React.FC<{
 
       <WWView style={localStyles.cardFooter}>
         <WWText color={color[ColorName.grey2]} size={12}>
-          {item.lineup?.length || 0} Players
+          Players : {item.lineup?.length || 0}
         </WWText>
 
         <TouchableOpacity onPress={onDelete} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <IconComponent.DeleteIcon width={24} height={24} fill={color?.[ColorName.black]} />
+            <IconComponent.DeleteIcon width={24} height={24} fill="#ff0000ff" />
         </TouchableOpacity>
       </WWView>
     </TouchableOpacity>

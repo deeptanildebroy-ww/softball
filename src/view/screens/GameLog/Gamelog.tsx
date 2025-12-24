@@ -19,6 +19,8 @@ const Gamelog = () => {
   const insets = useSafeAreaInsets();
   const { gameLogState } = useGameLogEngine();
   
+  console.log('Game logs:', gameLogState);
+  
   return (
     <PageBackground>
       <Header

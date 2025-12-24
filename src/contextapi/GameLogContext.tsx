@@ -167,6 +167,9 @@ export const GameLogProvider = ({ children }: { children: ReactNode }) => {
     // --- DERIVED STATE: CURRENT LOGS ---
     const gameLogState = useMemo(() => {
         if (!activeLineupId) return [];
+        console.log('Current activeLineupId:', activeLineupId);
+        console.log('All logs:', allLogs);
+        
         return allLogs[activeLineupId] || [];
     }, [allLogs, activeLineupId]);
 
@@ -199,6 +202,9 @@ export const GameLogProvider = ({ children }: { children: ReactNode }) => {
             StorageController.SET_DATA(PersistanceStorageKey.GAMELOG_STATE, updatedAllLogs);
             return updatedAllLogs;
         });
+
+        console.log(allLogs,'asdfghj');
+        
     }, [activeLineupId]);
 
     /**
