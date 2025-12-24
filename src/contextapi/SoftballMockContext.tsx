@@ -1314,7 +1314,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
           batting: true,
           fielding: false,
           type: 'DP',
-          battingOrder: currentFlex.battingOrder,
+          battingOrder: incoming.battingOrder,
           position: 'DP',
         };
       }

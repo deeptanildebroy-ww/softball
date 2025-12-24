@@ -152,7 +152,7 @@ export const MOCK_INITIAL_STATE: any = [
     position: 'BENCH',
     originalPosition: 'BENCH',
     type: 'BENCH',
-    originalType: 'regular',
+    originalType: 'BENCH',
     reentriesUsed: 0
   },
   {
@@ -166,7 +166,7 @@ export const MOCK_INITIAL_STATE: any = [
     position: 'BENCH',
     originalPosition: 'BENCH',
     type: 'BENCH',
-    originalType: 'regular',
+    originalType: 'BENCH',
     reentriesUsed: 0
   },
   {
@@ -180,7 +180,7 @@ export const MOCK_INITIAL_STATE: any = [
     position: 'BENCH',
     originalPosition: 'BENCH',
     type: 'BENCH',
-    originalType: 'regular',
+    originalType: 'BENCH',
     reentriesUsed: 0
   },
   {
@@ -194,7 +194,7 @@ export const MOCK_INITIAL_STATE: any = [
     position: 'BENCH',
     originalPosition: 'BENCH',
     type: 'BENCH',
-    originalType: 'regular',
+    originalType: 'BENCH',
     reentriesUsed: 0
   }
 ];
