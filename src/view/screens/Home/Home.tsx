@@ -78,7 +78,7 @@ const Home = () => {
   const [selectedBenchFlex, setSelectedBenchFlex] = useState<any>(null);
   const [selectPositionModal, setSelectPositionModal] = useState(false);
 
-  const { flexBatsForDP, reinstateDp, reinstateFlex, reinstateOriginalFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, reinstateFlex, reinstateOriginalFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench , convertDpFieldToRegularDp} = useSoftballMockRulesEngine();
   const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -384,6 +384,16 @@ const Home = () => {
           
           console.log('currentOccupant',currentOccupant);
           console.log('tapPlayer',tapPlayer);
+
+
+          if(tapPlayer?.originalType === 'FLEX' && !currentOccupant){
+            // make the Flex Player takes the DP player field if there is anyone DP_FIELD is there 
+            const dpFieldPlayer = gameState.lineup.find(p => p.type === 'DP_FIELD');
+            if (dpFieldPlayer) {
+              // DP_FIELD turns into DP and FLEX player get the current DP_FIELD Player fielding position 
+              convertDpFieldToRegularDp(dpFieldPlayer.id as string, tapPlayer.id as string);
+            }
+          }
           
           if (currentOccupant) {
             if (currentOccupant.originalType === 'FLEX') {
@@ -482,7 +492,7 @@ const Home = () => {
 
           <WWView style={{ padding: 20, backgroundColor: "white", borderBottomLeftRadius: 21, borderBottomRightRadius: 21 }}>
             <BlueInfoCard
-              heading='Flex Bats for DP'
+              heading='Flex Enters for DP'
               bulletPoints={
                 getDpPlayerId()
                   ? [
@@ -1709,7 +1719,7 @@ const Home = () => {
               <WWView style={{ flex: 1, gap: 12, }}>
                 <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
-                  label="Flex bats for dp"
+                  label="Flex Enters for DP"
                   type="outline"
                   onPress={() => {
                     actionSheetRef?.current?.hide()

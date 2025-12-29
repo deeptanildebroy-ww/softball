@@ -20,6 +20,7 @@ import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomMo
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
+import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 
 
 
@@ -33,7 +34,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersInCreateLine, swapPlayersProperties , assignFlexFieldingPosition , } = useSoftballRulesEngine();
+    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup , swapPlayersProperties , swapFieldingPositions ,assignFlexFieldingPosition , moveToBenchAndAddDP} = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -53,6 +54,9 @@ export default function CreateGameLines() {
     const [needsDPWarning, setNeedsDPWarning] = useState(false);
     const [needsFlexWarning, setNeedsFlexWarning] = useState(false);
     const [flexPlayerId, setFlexPlayerId] = useState<string | null>(null);
+
+    const [showBenchPlayerModal, setShowBenchPlayerModal] = useState(false);
+    const [pendingDPPlayer, setPendingDPPlayer] = useState<any>(null);
     
 
     
@@ -65,7 +69,7 @@ export default function CreateGameLines() {
         } else {
             bPlayer = gameState.lineup.filter((ele: any) => ele.id != changeUserData.current?.id && ele.position.toLowerCase() != "bench");
         }
-        setRestPlayer(rplayer);
+        setRestPlayer(rplayer?.sort((a, b) => a.battingOrder - b.battingOrder));
         setRestBenchPlayer(bPlayer);
     }, [changeUserData.current]);
 
@@ -109,6 +113,27 @@ export default function CreateGameLines() {
         console.log('Button pressed for player:', playerId);
         // Handle button actions
     };
+
+
+    const handleAddPlayer = (playerData: any) => {
+        const activePlayers = gameState.lineup.filter(p => !p.isBenched);
+
+        console.log(activePlayers,'asdfgh');
+        
+        const fieldingCount = activePlayers.filter(p => p.fielding).length;
+
+        
+
+        // TRIGGER: User adding DP when 9 fielders exist
+        if (playerData.position === 'DP' && fieldingCount === 9) {
+            setPendingDPPlayer(playerData);
+            setShowBenchPlayerModal(true);
+            sheetRef.current?.hide(); // Close the add player sheet
+            return; // Don't add yet
+        }
+
+        addPlayer(playerData, gameState.name)
+    }
 
     useEffect(() => {
         if (currentLabelClicked.length == 2) {
@@ -199,19 +224,6 @@ export default function CreateGameLines() {
         />
     </>;
 
-    // const handleSubmit = () => {
-    //     const res = validateFullLineup();
-    //     console.log('res......', res)
-    //     if (res.error) {
-    //         setErrorMessage(res.message ?? 'Something went wrong.');
-    //         openErrorModal();
-    //         // setErrorModal(true);
-
-    //     } else {
-    //         setConfirmationModal(true);
-    //     }
-
-    // }
 
     const handleSubmit = () => {
         const validation = validateFullLineup();
@@ -331,7 +343,9 @@ export default function CreateGameLines() {
             <AddPlayerSheet
                 ref={sheetRef}
                 dropdownItems={getAvailablePositions()}
-                onSubmit={(playerData) => { addPlayer(playerData, gameState.name) }}
+                onSubmit={(playerData) => { 
+                    handleAddPlayer(playerData)
+                }}
             />
 
             <AddPlayerSheet
@@ -403,45 +417,6 @@ export default function CreateGameLines() {
 
                 </WWView>
             </WWModal>
-
-            {/* Error Modal */}
-            {/* <CustomModal
-                ref={customModalRef}
-                position='middle'
-                onClose={() => {
-                    if (shouldOpenSheet.current) {
-                        shouldOpenSheet.current = false;
-                        setTimeout(() => {
-                            sheetRef.current?.show();
-                        }, 300);
-                    }
-                }}
-            >
-                <ModalHeader
-                    title={errorMessage}
-                />
-                <WWView style={{
-                    backgroundColor: "white", paddingVertical: hp(3), minHeight: hp(12), borderBottomLeftRadius: 22,
-                    borderBottomRightRadius: 22,
-                }}>
-
-                    <WWView style={{ flex: 1 }}>
-
-                        <WWButton
-                            type="themed-outline"
-                            label="Select Player"
-                            labelStyle={{ textAlign: "center", letterSpacing: 3, fontFamily: FontFamily.OSWALD.BOLD }}
-                            onPress={() => {
-                                shouldOpenSheet.current = true;
-                                closeErrorModal();
-                            }}
-                            style={{ marginHorizontal: 20, borderColor: "#2B42D4", height: hp(6) }}
-                        />
-                    </WWView>
-
-                </WWView>
-
-            </CustomModal> */}
 
             {/* Modified  Error Modal*/}
             <CustomModal
@@ -567,11 +542,10 @@ export default function CreateGameLines() {
                 </WWView>
             </WWModal>
 
-
             {/* Change Position Modal */}
             <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
                 <ModalHeader
-                    title="Change Positions"
+                    title="Change Fielding Positions"
                     onClose={() => setChangePositionModal(false)}
                 />
 
@@ -580,120 +554,53 @@ export default function CreateGameLines() {
                     borderBottomRightRadius: 16, paddingBottom: 0
                 }}>
                     <BlueInfoCard
-                        heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
+                        heading={`${changeUserData.current?.player} currently fields at ${changeUserData.current?.position}. Swap with:`}
                     />
                     <WWView style={{ height: "85%" }}>
                         <ScrollView showsVerticalScrollIndicator={false}>
-                            {restPlayer?.map((item, index) => {
-                                const showBenchHeading = index === firstBenchIndex;
-                                return <React.Fragment key={index}>
-                                    {showBenchHeading && <LineHeading title="Available Bench" />}
-                                    {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
-                                    <GradientCard
-                                        id={item.id}
-                                        title={item.player}
-                                        playingPosition={`Playing: ${item.position}`}
-                                        originalPosition={`Original: ${item.originalPosition}`}
-                                        showNumber={true}
-                                        number={item.player?.charAt(0).toUpperCase()}
-                                        variant={"grey"}
-                                        showKebabIcon={false}
-                                        showButton={true}
-                                        buttonText="Click"
-                                        buttonVariant="orange"
-                                        onButtonPress={(id) => {
-                                            setChangePositionModal(false);
-                                            const changePlayerData = changeUserData.current;
-                                            if (changePlayerData?.id && id) {
-                                                swapPlayersProperties(String(changePlayerData.id), String(id));
-                                            }
-                                        }}
-                                    />
-                                </React.Fragment>
-                            })}
+                            {/* Filter: Only show active fielders */}
+                            {restPlayer
+                                ?.filter((p: any) => p.fielding === true && !p.isBenched)
+                                .map((item: any, index: number) => {
 
-                            {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
-                                {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
-                                <GradientCard
-                                    id={item.id}
-                                    title={item.player}
-                                    playingPosition={`Playing: ${item.position}`}
-                                    originalPosition={`Original: ${item.originalPosition}`}
-                                    showNumber={true}
-                                    number={item.player?.charAt(0).toUpperCase()}
-                                    variant={"grey"}
-                                    showKebabIcon={false}
-                                    showButton={true}
-                                    buttonText="Click"
-                                    buttonVariant="orange"
-                                    onButtonPress={(id) => {
-                                        const changePlayerData = changeUserData.current;
-                                        if (changePlayerData && changePlayerData.id && id) {
-                                            swapPlayersProperties(String(changePlayerData.id), String(id));
-                                        }
-                                        setChangePositionModal(false);
-                                    }}
-                                /></React.Fragment>
+                                    return (
+                                        <React.Fragment key={index}>
+                                            {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
+                                            <GradientCard
+                                                id={item.id}
+                                                title={item.player}
+                                                playingPosition={`Playing: ${item.position}`}
+                                                originalPosition={`Original: ${item.originalPosition}`}
+                                                showNumber={true}
+                                                number={item?.battingOrder}
+                                                variant={"grey"}
+                                                showKebabIcon={false}
+                                                showButton={true}
+                                                buttonText="Swap"
+                                                buttonVariant="orange"
+                                                onButtonPress={(id) => {
+                                                    setChangePositionModal(false);
+                                                    const changePlayerData = changeUserData.current;
+                                                    if (changePlayerData?.id && id) {
+                                                        swapFieldingPositions(String(changePlayerData.id), String(id));
+                                                    }
+                                                }}
+                                            />
+                                        </React.Fragment>
+                                    )
+                                })}
 
+                            {/* No need to map 'restBenchPlayer' if we only want active fielders to swap POSITIONS with */}
+
+                            {/* Empty State if no fielders found (Edge case) */}
+                            {restPlayer?.filter((p: any) => p.fielding === true).length === 0 && (
+                                <WWView style={{ padding: 20, alignItems: 'center' }}>
+                                    <WWText>No other fielders available to swap.</WWText>
+                                </WWView>
                             )}
-
 
                         </ScrollView>
                     </WWView>
-                </WWView>
-            </WWModal>
-
-            {/* Confirmation Modal after click on label */}
-            <WWModal isVisible={confirmationForChanging} onRequestClose={() => setConfirmationForChanging(false)} >
-                <ModalHeader
-                    title={`Confirm swap: ${currentLabelClicked[0]?.player} (${currentLabelClicked[0]?.position}) and ${currentLabelClicked[1]?.player} (${currentLabelClicked[1]?.position})?`}
-                // showCloseButton={false}
-
-                />
-
-                <WWView style={{
-                    backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
-                    borderBottomRightRadius: 16,
-                }}>
-                    <WWView style={{ flexDirection: "row", gap: 10 }}>
-
-                        <WWView style={{ flex: 1 }}>
-                            <WWButton
-                                label="Cancel"
-                                type="outline"
-                                rightIcon={<LottieView style={{
-                                    height: 30,
-                                    width: 40
-                                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                                onPress={() => {
-                                    setConfirmationForChanging(false);
-                                    setCurrentLabelClicked([])
-                                }}
-                                style={{ height: 50 }}
-                            />
-                        </WWView>
-
-                        <WWView style={{ flex: 1 }}>
-                            <WWButton
-                                label="Swap"
-                                type="filled"
-                                rightIcon={<LottieView style={{
-                                    height: 30,
-                                    width: 40
-                                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                                onPress={() => {
-                                    swapPlayersInCreateLine(currentLabelClicked[0].id, currentLabelClicked[1].id,);
-                                    setConfirmationForChanging(false);
-                                    setCurrentLabelClicked([]);
-                                }}
-                                style={{ height: 50 }}
-                            />
-                        </WWView>
-
-                    </WWView>
-
-
-
                 </WWView>
             </WWModal>
 
@@ -807,7 +714,108 @@ export default function CreateGameLines() {
             </WWModal>
 
 
+            {/* Bench Player Selection Modal (Triggered when adding DP with 9 fielders) */}
+            <WWModal
+                isVisible={showBenchPlayerModal}
+                onRequestClose={() => setShowBenchPlayerModal(false)}
+                additionalStyles={{ maxHeight: "90%" }}
+            >
+                <ModalHeader
+                    title="Move a Fielder to Bench"
+                    onClose={() => {
+                        setShowBenchPlayerModal(false);
+                        setPendingDPPlayer(null);
+                    }}
+                />
 
+                <WWView style={{
+                    backgroundColor: "white",
+                    borderBottomLeftRadius: 16,
+                    borderBottomRightRadius: 16,
+                    maxHeight: hp(70),
+                }}>
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{
+                            paddingVertical: hp(2),
+                            paddingHorizontal: 16,
+                            paddingBottom: hp(2)
+                        }}
+                    >
+                        <BlueInfoCard
+                            heading="To add DP + FLEX (10-player lineup):"
+                            bulletPoints={[
+                                "Select which fielder should move to the bench",
+                                "The DP will be added (batting only)",
+                                "Then you can add FLEX to fill the vacant field position"
+                            ]}
+                        />
+
+                        <LineHeading title="Current Fielders" />
+
+                        {startPlayers
+                            .filter(p => p.fielding && p.position !== 'DP')
+                            .map((player) => (
+                                <GradientCard
+                                    key={player.id}
+                                    id={player.id}
+                                    title={player.player}
+                                    playingPosition={`Playing: ${player.position}`}
+                                    originalPosition={`Original: ${player.originalPosition}`}
+                                    showNumber={true}
+                                    number={player.battingOrder}
+                                    variant="white"
+                                    showKebabIcon={false}
+                                    showButton={true}
+                                    buttonText="Move to Bench"
+                                    buttonVariant="orange"
+                                    onButtonPress={(id) => {
+
+                                       // 2. Bench the selected player
+                                        moveToBenchAndAddDP(id, pendingDPPlayer)
+
+                                        
+                                                                                // 1. Add the DP
+                                        // if (pendingDPPlayer) {
+                                        //     addPlayer(pendingDPPlayer, gameState.name);
+                                        // }
+
+                                        // 3. Close modal
+                                        setShowBenchPlayerModal(false);
+                                        setPendingDPPlayer(null);
+
+                                        // 4. Show next instruction
+                                        showToast({
+                                            type: "info",
+                                            title: "Next Step",
+                                            message: "Now add a FLEX player to complete the 10-player lineup."
+                                        });
+                                    }}
+                                />
+                            ))}
+
+                        <WWBlankSpace height={hp(2)} />
+
+                        <WWButton
+                            label="Cancel"
+                            type="outline"
+                            rightIcon={
+                                <LottieView
+                                    style={{ height: 30, width: 40 }}
+                                    source={AnimatedFile.BlueArrow}
+                                    autoPlay
+                                    loop
+                                />
+                            }
+                            onPress={() => {
+                                setShowBenchPlayerModal(false);
+                                setPendingDPPlayer(null);
+                            }}
+                            style={{ height: 50 }}
+                        />
+                    </ScrollView>
+                </WWView>
+            </WWModal>
 
 
         </PageBackground>

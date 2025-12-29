@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { hp, useStylesheet, wp } from '../../../controller';
-import { WWActionSheetRef, WWBlankSpace, WWButton, WWImage, WWModal, WWView } from '../../components';
+import { WWActionSheetRef, WWBlankSpace, WWButton, WWImage, WWModal, WWText, WWView } from '../../components';
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -24,7 +24,7 @@ import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
 
 export default function MockLineUpScreen() {
-    const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock } = useSoftballMockRulesEngine();
+    const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock , swapFieldingPositionsMock } = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
     const {bottom} = useSafeAreaInsets()
@@ -369,7 +369,7 @@ export default function MockLineUpScreen() {
                 </WWModal>
 
 
-                <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
+                {/* <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
                     <ModalHeader
                         title="Change Positions"
                         onClose={() => setChangePositionModal(false)}
@@ -437,7 +437,75 @@ export default function MockLineUpScreen() {
                             </ScrollView>
                         </WWView>
                     </WWView>
+                </WWModal> */}
+
+                            {/* MOCK: Change Fielding Position Modal */}
+                <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
+                    <ModalHeader
+                        title="Change Fielding Positions (Mock)"
+                        onClose={() => setChangePositionModal(false)}
+                    />
+
+                    <WWView style={{
+                        backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
+                        borderBottomRightRadius: 16, paddingBottom: 0
+                    }}>
+                        <BlueInfoCard
+                            heading={`${changeUserData.current?.player} fields at ${changeUserData.current?.position}. Swap with:`}
+                        />
+                        <WWView style={{ height: "85%" }}>
+                            <ScrollView showsVerticalScrollIndicator={false}>
+
+                                {/* Filter: Only show active fielders */}
+                                {restPlayer
+                                    ?.filter((p: any) => p.fielding === true && !p.isBenched)
+                                    .map((item: any, index: number) => {
+
+                                        return (
+                                            <React.Fragment key={index}>
+                                                {/* Mock players often just have type 'FLEX' */}
+                                                {(item.type === 'FLEX' || item.type === 'FLEX_BAT') && <LineHeading title="Flex Player" />}
+
+                                                <GradientCard
+                                                    id={item.id}
+                                                    title={item.player}
+                                                    playingPosition={`Playing: ${item.position}`}
+                                                    originalPosition={`Original: ${item.originalPosition}`}
+                                                    showNumber={true}
+                                                    // Mock might not have battingOrder set perfectly for everyone, fallback to Initial
+                                                    number={item.battingOrder || item.player?.charAt(0).toUpperCase()}
+                                                    variant={"grey"}
+                                                    showKebabIcon={false}
+                                                    showButton={true}
+                                                    buttonText="Swap"
+                                                    buttonVariant="orange"
+                                                    onButtonPress={(id) => {
+                                                        setChangePositionModal(false);
+                                                        const changePlayerData = changeUserData.current;
+
+                                                        if (changePlayerData?.id && id) {
+                                                            swapFieldingPositionsMock(String(changePlayerData.id), String(id));
+                                                        }
+                                                    }}
+                                                />
+                                            </React.Fragment>
+                                        )
+                                    })}
+
+                                {/* NOTE: restBenchPlayer map removed because you cannot swap fielding positions with a bench player. 
+                                That would be a substitution, not a swap. */}
+
+                                {restPlayer?.filter((p: any) => p.fielding === true).length === 0 && (
+                                    <WWView style={{ padding: 20, alignItems: 'center' }}>
+                                        <WWText>No other fielders available to swap.</WWText>
+                                    </WWView>
+                                )}
+
+                            </ScrollView>
+                        </WWView>
+                    </WWView>
                 </WWModal>
+
 
                 {/* Delete Confirmation Modal */}
                 <WWModal isVisible={deleteConfirmationModal} onRequestClose={() => setDeleteConfirmationModal(false)} >

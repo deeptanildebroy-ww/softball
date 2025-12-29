@@ -47,6 +47,8 @@ export interface SoftballLineup {
   name: string;
   lineup: Player[];
   fieldPositions: Partial<FieldPositions>;
+  isMockup?: boolean;
+  vacantPosition?: string | null;
   status: GameStatus;
 }
 
@@ -72,7 +74,9 @@ interface SoftballContextType {
   resetGame: () => void;
   validateFullLineup: () => { error: boolean; message?: string; requiresAction? : string};
   assignFlexFieldingPosition : (flexId: string, replacedPlayerId: string) => void;
+  moveToBenchAndAddDP : (playerId: string, dpPlayerData: Player) => void;
   swapPlayersProperties: (idA: string, idB: string) => void;
+  swapFieldingPositions: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
   swapPositions: (idA: string, idB: string) => void;
   flexBatsForDP: (flexId: string, dpId: string) => void;
@@ -308,14 +312,14 @@ const getAvailablePositions = useCallback(() => {
         starter: true,
         isBenched: false,
         batting: false,
-        fielding: false, // Temporarily not fielding
+        fielding: gameState.vacantPosition ? true : false, // Temporarily not fielding
         battingOrder: 10,
-        position: 'FLEX',
-        originalPosition: 'FLEX',
+        position: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
+        originalPosition: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
         type: "FLEX",
         originalType: "FLEX",
         reentriesUsed: 0,
-        pendingPositionAssignment: true // Flag for incomplete setup
+        pendingPositionAssignment: gameState.vacantPosition ? false : true
       };
     }
     // SCENARIO 2: Adding DP (batting only)
@@ -625,6 +629,115 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
 }, [gameState, saveGame]);
 
 
+  const moveToBenchAndAddDP = useCallback((playerId: string, dpPlayerData: Player) => {
+    const player = gameState.lineup.find(p => p.id === playerId);
+
+    if (!player) {
+      showToast({ type: "warning", title: "Player not found", message: "Unable to move player to bench" });
+      return;
+    }
+
+    if (player.isBenched) {
+      showToast({ type: "info", title: "Already Benched", message: `${player.player} is already on the bench.` });
+      return;
+    }
+
+    const vacantPosition = player.position; // Store for FLEX later
+    const benchedBattingOrder = player.battingOrder; // Store to reorder others
+
+    // 1. Update the lineup - bench the player
+    let updatedLineup = gameState.lineup.map(p => {
+      if (p.id === playerId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: 'BENCH',
+          originalPosition: 'BENCH',
+          battingOrder: null, // Remove from batting order
+          type: 'BENCH' as PlayerType,
+          originalType: p.originalType || p.type // Preserve original for re-entry
+        };
+      }
+      return p;
+    });
+
+    // 2. Shift batting orders for players AFTER the benched player
+    const reorderedLineup = updatedLineup.map(p => {
+      // Skip benched players, FLEX, and players without batting order
+      if (p.isBenched || p.type === 'FLEX' || !p.battingOrder) {
+        return p;
+      }
+
+      // If player batted AFTER the benched player, move them up one spot
+      if (benchedBattingOrder && p.battingOrder > benchedBattingOrder) {
+        return {
+          ...p,
+          battingOrder: p.battingOrder - 1
+        };
+      }
+
+      return p;
+    });
+
+    // 3. Create the DP player object
+    const dpPlayer: Player = {
+      ...dpPlayerData,
+      id: generateUUID(),
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: false,
+      battingOrder: player.battingOrder,
+      position: "DP",
+      originalPosition: "DP",
+      type: "DP",
+      originalType: "DP",
+      reentriesUsed: 0,
+    };
+
+    // 4. Add DP to lineup
+    const finalLineup = [...reorderedLineup, dpPlayer];
+
+    // 5. Update fieldPositions map (remove benched player from field)
+    const updatedFieldPositions = { ...gameState.fieldPositions };
+    if (vacantPosition && vacantPosition !== 'BENCH' && vacantPosition !== 'DP') {
+      delete updatedFieldPositions[vacantPosition as keyof FieldPositions];
+    }
+
+    // 6. Save the updated state
+    saveGame({
+      ...gameState,
+      lineup: finalLineup,
+      fieldPositions: updatedFieldPositions,
+      vacantPosition: vacantPosition, // Store for FLEX auto-assignment
+      status: {
+        ...gameState.status,
+        activePlayerCount: finalLineup.filter(p => !p.isBenched).length
+      }
+    });
+
+    // 7. Log the action
+    saveGameLog({
+      id: generateUUID(),
+      log: `${player.player} moved to bench (Position ${vacantPosition} vacant). ${dpPlayer.player} added as DP.`,
+      type: 'substitution',
+      timestamp: new Date().toISOString()
+    });
+
+    // 8. User feedback
+    showToast({
+      type: "success",
+      title: "DP Added",
+      message: `${player.player} benched. ${dpPlayer.player} added as DP. Now add FLEX to fill ${vacantPosition}.`
+    });
+
+  }, [gameState, saveGame, saveGameLog]);
+
+
+
+
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
   const swapPlayersProperties = useCallback((idA: string, idB: string) => {
@@ -714,11 +827,87 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
       timestamp: new Date().toISOString(),
     });
 
-    showToast({
-      type: "success",
-      title: "Position Swap",
-      message: `${playerA.player} and ${playerB.player} swapped positions.`,
+    // showToast({
+    //   type: "success",
+    //   title: "Position Swap",
+    //   message: `${playerA.player} and ${playerB.player} swapped positions.`,
+    // });
+  }, [gameState, saveGame, saveGameLog]);
+
+    /**
+   * Swaps fielding positions between two active fielders.
+   * Does NOT affect batting order.
+   */
+  const swapFieldingPositions = useCallback((idA: string, idB: string) => {
+    const playerA = gameState.lineup.find(p => p.id === idA);
+    const playerB = gameState.lineup.find(p => p.id === idB);
+
+    // 1. Validation
+    if (!playerA || !playerB) {
+      showToast({ type: "warning", title: "Error", message: "Player not found." });
+      return;
+    }
+
+    // Ensure they are eligible fielders (Not Bench, Not DP-Batting-Only)
+    if (!playerA.fielding || !playerB.fielding) {
+      showToast({
+        type: "warning",
+        title: "Invalid Swap",
+        message: "Both players must be active fielders to swap positions."
+      });
+      return;
+    }
+
+    // Capture current positions
+    const posA = playerA.position;
+    const originalPosA = playerA.originalPosition;
+
+    const posB = playerB.position;
+    const originalPosB = playerB.originalPosition;
+
+    // 2. Perform Swap
+    const updatedLineup = gameState.lineup.map(p => {
+      if (p.id === idA) {
+        return {
+          ...p,
+          position: posB,                // A takes B's current position
+          originalPosition: originalPosB // A takes B's original designation
+        };
+      }
+      if (p.id === idB) {
+        return {
+          ...p,
+          position: posA,                // B takes A's current position
+          originalPosition: originalPosA // B takes A's original designation
+        };
+      }
+      return p;
     });
+
+    // 3. Update Visual Field Map (Optional but recommended if you use fieldPositions object)
+    const updatedFieldPositions = { ...gameState.fieldPositions };
+    updatedFieldPositions[posA as keyof typeof gameState.fieldPositions] = playerB.player;
+    updatedFieldPositions[posB as keyof typeof gameState.fieldPositions] = playerA.player;
+
+    // 4. Save State
+    saveGame({
+      ...gameState,
+      lineup: updatedLineup,
+      fieldPositions: updatedFieldPositions
+    });
+
+    // 5. Log & Feedback
+    const msg = `${playerA.player} (${posA}) swapped field positions with ${playerB.player} (${posB}).`;
+
+    showToast({ type: "success", title: "Field Swap", message: msg });
+
+    saveGameLog({
+      id: generateUUID(),
+      log: msg,
+      type: 'swap',
+      timestamp: new Date().toISOString()
+    });
+
   }, [gameState, saveGame, saveGameLog]);
 
 
@@ -1537,7 +1726,9 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
     resetGame,
     validateFullLineup,
     assignFlexFieldingPosition,
+    moveToBenchAndAddDP,
     swapPlayersProperties,
+    swapFieldingPositions,
     substitute,
     swapPositions,
     flexBatsForDP,
