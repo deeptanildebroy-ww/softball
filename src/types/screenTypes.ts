@@ -5,6 +5,7 @@ export enum Screens {
   Welcome = 'Welcome',
   CreateLineUp = 'CreateLineUp',
   MyLineUps = 'MyLineUps',
+  VideoTutorials = 'VideoTutorials',
   TestScreen = 'TestScreen',
   Rules = 'Rules',
   Home = 'Home',
@@ -24,6 +25,7 @@ export type ScreenParamList = {
   [Screens.TestScreen]: undefined;
   [Screens.CreateLineUp]: undefined;
   [Screens.MyLineUps]: undefined;
+  [Screens.VideoTutorials]: undefined;
   [Screens.Rules]: undefined;
   [Screens.Gamelog]: undefined;
   [Screens.Settings]: undefined;

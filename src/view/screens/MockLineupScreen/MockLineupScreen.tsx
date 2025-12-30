@@ -24,7 +24,7 @@ import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
 
 export default function MockLineUpScreen() {
-    const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock , swapFieldingPositionsMock } = useSoftballMockRulesEngine();
+    const { players, addingConstantData, addPlayer, getAvailablePositions, validateFullLineup, deletePlayer, updatePlayerName, addingMockDataToOriginalLinesup, checkLineupStatus, swapPlayersPropertiesMock , swapFieldingPositionsMock , resetMockGame} = useSoftballMockRulesEngine();
     const navigation = useNavigation<any>();
     const [ConfirmationModal, setConfirmationModal] = useState(false);
     const {bottom} = useSafeAreaInsets()
@@ -261,16 +261,29 @@ export default function MockLineUpScreen() {
 
                 <WWView style={styles.bottomButtomConatainer}>
 
-                    <WWView style={{ flex: 1 }}>
+                    <WWView style={{ flex: 1 ,flexDirection : 'row' , gap : 16}}>
+                        <WWView flex={1}>
                         <WWButton
                             type='secondary'
-                            label="Submit"
+                            label="Reset"
                             rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                             onPress={() => {
-                                setConfirmationModal(true)
+                                resetMockGame()
                             }}
                             style={{ height: 50 }}
                         />
+                        </WWView>
+                        <WWView flex={1}>
+                            <WWButton
+                                type='filled'
+                                label="Submit"
+                                rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                                onPress={() => {
+                                    setConfirmationModal(true)
+                                }}
+                                style={{ height: 50 }}
+                            />
+                        </WWView>
                     </WWView>
                 </WWView>
 
@@ -372,77 +385,7 @@ export default function MockLineUpScreen() {
                 </WWModal>
 
 
-                {/* <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
-                    <ModalHeader
-                        title="Change Positions"
-                        onClose={() => setChangePositionModal(false)}
-                    />
-
-                    <WWView style={{
-                        backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
-                        borderBottomRightRadius: 16, paddingBottom: 0
-                    }}>
-                        <BlueInfoCard
-                            heading={`${changeUserData.current?.player} currently plays ${changeUserData.current?.position}. Change positions with:`}
-                        />
-                        <WWView style={{ height: "85%" }}>
-                            <ScrollView showsVerticalScrollIndicator={false}>
-                                {restPlayer?.map((item, index) => {
-                                    const showBenchHeading = index === firstBenchIndex;
-                                    return <React.Fragment key={index}>
-                                        {showBenchHeading && <LineHeading title="Available Bench" />}
-                                        {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
-                                        <GradientCard
-                                            id={item.id}
-                                            title={item.player}
-                                            playingPosition={`Playing: ${item.position}`}
-                                            originalPosition={`Original: ${item.originalPosition}`}
-                                            showNumber={true}
-                                            number={item.player?.charAt(0).toUpperCase()}
-                                            variant={"grey"}
-                                            showKebabIcon={false}
-                                            showButton={true}
-                                            buttonText="Click"
-                                            buttonVariant="orange"
-                                            onButtonPress={(id) => {
-                                                setChangePositionModal(false);
-                                                const changePlayerData = changeUserData.current;
-                                                swapPlayersPropertiesMock(changePlayerData.id, id);
-                                            }}
-                                        />
-                                    </React.Fragment>
-                                })}
-
-                                {restBenchPlayer?.map((item, index) => <React.Fragment key={index.toString()}>
-                                    {item.type.toLowerCase() == 'flex' && <LineHeading title="Flex Player" />}
-                                    <GradientCard
-                                        id={item.id}
-                                        title={item.player}
-                                        playingPosition={`Playing: ${item.position}`}
-                                        originalPosition={`Original: ${item.originalPosition}`}
-                                        showNumber={true}
-                                        number={item.player?.charAt(0).toUpperCase()}
-                                        variant={"grey"}
-                                        showKebabIcon={false}
-                                        showButton={true}
-                                        buttonText="Click"
-                                        buttonVariant="orange"
-                                        onButtonPress={(id) => {
-                                            setChangePositionModal(false);
-                                            const changePlayerData = changeUserData.current;
-                                            swapPlayersPropertiesMock(changePlayerData.id, id);
-                                        }}
-                                    /></React.Fragment>
-
-                                )}
-
-
-                            </ScrollView>
-                        </WWView>
-                    </WWView>
-                </WWModal> */}
-
-                            {/* MOCK: Change Fielding Position Modal */}
+                {/* MOCK: Change Fielding Position Modal */}
                 <WWModal isVisible={changePositionModal} onRequestClose={() => setChangePositionModal(false)} >
                     <ModalHeader
                         title="Change Fielding Positions (Mock)"

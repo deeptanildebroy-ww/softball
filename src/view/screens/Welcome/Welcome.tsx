@@ -173,7 +173,9 @@ const Welcome = () => {
               VIEW TUTORIAL
             </WWText>
             <WWBlankSpace height={hp(2)} />
-            <WWText style={styles.bottomText}>VIEW STRATEGY VIDEOS</WWText>
+            <WWText style={styles.bottomText}
+            onPress={() => navigation.navigate(Screens.VideoTutorials)}
+            >VIEW STRATEGY VIDEOS</WWText>
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => navigation.navigate(Screens.Rules)}>
               VIEW DP/FLEX RULES

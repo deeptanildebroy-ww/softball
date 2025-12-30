@@ -8,6 +8,7 @@ import LinesUpDragScreen from '../view/screens/LinesUpDragScreen/LinesUpDragScre
 import { MockUpLinesUpDragScreenStyle } from '../view/screens/MockLineupScreen/Style';
 import MockLineUpScreen from '../view/screens/MockLineupScreen/MockLineupScreen';
 import MyLineUps from '../view/screens/MyLineUps/MyLineUps';
+import VideoTutorialScreen from '../view/screens/VideoTutorials/VideoTutorialScreen';
 
 const Stack = createNativeStackNavigator<ScreenParamList>();
 
@@ -20,6 +21,7 @@ export const StackNavigation = (): React.JSX.Element => {
       <Stack.Screen name={Screens.Welcome} component={Welcome} />
       <Stack.Screen name={Screens.CreateLineUp} component={CreateLineUp} />
       <Stack.Screen name={Screens.MyLineUps} component={MyLineUps} />
+      <Stack.Screen name={Screens.VideoTutorials} component={VideoTutorialScreen} />
       <Stack.Screen name={Screens.Rules} component={Rules} />
       <Stack.Screen name={Screens.Home} component={Home} />
       <Stack.Screen name={Screens.Settings} component={Settings} />

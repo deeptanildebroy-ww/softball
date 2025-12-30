@@ -13,3 +13,4 @@ export * from './WWProgressBar';
 export * from './WWCalender';
 export * from './WWDateTimePicker';
 export * from './WWEditButton';
+export * from './WWVideoPlayer';
