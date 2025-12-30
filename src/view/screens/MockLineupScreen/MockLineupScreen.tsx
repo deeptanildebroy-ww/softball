@@ -162,6 +162,9 @@ export default function MockLineUpScreen() {
     const renderBenchItem = useCallback(
         ({ item }: any) => {
 
+            const isPurple = currentLabelClicked.includes(item);
+
+            
             return (
                 <WWView>
                     <GradientCard
@@ -170,7 +173,7 @@ export default function MockLineUpScreen() {
                         playingPosition={`Playing: ${item.position}`}
                         originalPosition={`Original: ${item.originalPosition}`}
                         number={item.player?.charAt(0).toUpperCase()}
-                        variant={"grey"}
+                        variant={isPurple ? "purple" : "grey"}
                         showKebabIcon={true}
                         // isTwoButtonEnabled={true}
                         // onDelete={(id) => {
@@ -197,7 +200,7 @@ export default function MockLineUpScreen() {
                 </WWView>
             );
         },
-        [players] // dependencies
+        [players, currentLabelClicked] // dependencies
     );
 
 

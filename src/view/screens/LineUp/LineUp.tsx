@@ -46,7 +46,7 @@ const CreateLineUp = () => {
     onSubmit : (values) => {
       console.log(values)
       startNewLineup(values.lineupName);
-      navigation.navigate(Screens.CreateGameLinesUp)
+      navigation.replace(Screens.CreateGameLinesUp)
     }
   });
 

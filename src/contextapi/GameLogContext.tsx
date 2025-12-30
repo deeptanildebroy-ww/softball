@@ -128,7 +128,7 @@ interface GameLogContextType {
     allLogs: AllGameLogs;
     activeLineupId: string | null;
     gameLogState: GameLogState[]; // Logs for the CURRENT ACTIVE game
-    saveGameLog: (newState: GameLogState) => void;
+    saveGameLog: (newLog: GameLogState, forcedId?: string) => void;
     resetGameLog: () => void;
     setActiveLogId: (id: string | null) => void; // New: Switch context
 }

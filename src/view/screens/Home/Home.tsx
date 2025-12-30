@@ -345,7 +345,8 @@ const Home = () => {
       <GradientCard
         id={item.id}
         title={item.player}
-        playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP / ${item.position}` : item.type === 'FLEX_BAT' ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
+        // playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP / ${item.position}` : item.type === 'FLEX_BAT' ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
+        playingPosition={item.type === "DP" ? `Playing: DP` : item.type === "DP_FIELD" || item.type === "FLEX_BAT" ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
         number={item.type === "DP" ? `${item.battingOrder}/DP` : item.type === "FLEX" ? `${item.battingOrder}/F` : item.type === "FLEX_BAT" ? `${item.battingOrder}/DP` : item.type === "DP_FIELD" ? `${item.battingOrder}/DP` : `${item.battingOrder}`}
@@ -370,7 +371,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={item.type === 'FLEX' ? `Can re-enter as Flex` :`Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
+        originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` :`Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -378,12 +379,9 @@ const Home = () => {
         buttonText="Re-Enter"
         buttonVariant='orange'
         onButtonPress={(id) => {
-          // Auto-substitute in original batting order
+          // // Auto-substitute in original batting order
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
           const tapPlayer = getPlayerById(id as string);
-          
-          console.log('currentOccupant',currentOccupant);
-          console.log('tapPlayer',tapPlayer);
 
 
           if(tapPlayer?.originalType === 'FLEX' && !currentOccupant){
@@ -415,6 +413,79 @@ const Home = () => {
             }
           }
 
+
+          // const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
+          // const tapPlayer = getPlayerById(id as string);
+
+//           // === CASE 1: FLEX re-entering when slot is EMPTY ===
+//           if (!currentOccupant && tapPlayer?.originalType === 'FLEX') {
+//             // Check if DP_FIELD exists (DP who is currently fielding)
+//             const dpFieldPlayer = gameState.lineup.find(p => p.type === 'DP' && p.fielding);
+
+//             if (dpFieldPlayer) {
+//               // DP_FIELD → DP conversion: FLEX takes their field position
+//               convertDpFieldToRegularDp(dpFieldPlayer.id as string, tapPlayer.id as string);
+
+//               showToast({
+//                 type: "success",
+//                 title: "FLEX Re-entered",
+//                 message: `${tapPlayer.player} (FLEX) now fields at ${dpFieldPlayer.position}. ${dpFieldPlayer.player} is now DP (batting only).`
+//               });
+//               return; // Exit early - conversion handled everything
+//             } else {
+//               // No DP_FIELD exists - FLEX cannot re-enter without a field position
+//               showToast({
+//                 type: "error",
+//                 title: "Cannot Re-enter",
+//                 message: "FLEX requires a fielding position. No DP_FIELD available to replace."
+//               });
+//               return;
+//             }
+//           }
+
+//           // === CASE 2: Someone is occupying the slot ===
+//           if (currentOccupant) {
+//             // CASE 2A: Current occupant IS the original FLEX
+//             if (currentOccupant.originalType === 'FLEX') {
+//               if (tapPlayer) {
+//                 reinstateDp(tapPlayer.id as string); // Reinstate DP who was benched
+//               }
+//             }
+//             // CASE 2B: Current occupant is a regular player
+//             else {
+//               if (tapPlayer) {
+//                 substitute(item.id, currentOccupant.id); // Standard substitution
+//               }
+//             }
+//           }
+//           // === CASE 3: Slot is empty, trying to bring back original FLEX ===
+//           else {
+//             const flexPlayerId = getOriginalFlexPlayerId();
+
+//             if (flexPlayerId) {
+//               // Check if this IS the original FLEX trying to re-enter
+//               if (tapPlayer?.id === flexPlayerId) {
+//                 // Same as CASE 1 logic - check for DP_FIELD
+//                 const dpFieldPlayer = gameState.lineup.find(p => p.type === 'DP' && p.fielding);
+
+//                 if (dpFieldPlayer) {
+//                   convertDpFieldToRegularDp(dpFieldPlayer.id as string, flexPlayerId);
+//                   return;
+//                 } else {
+//                   showToast({
+//                     type: "error",
+//                     title: "Cannot Re-enter",
+//                     message: "FLEX requires a fielding position. No DP_FIELD available."
+//                   });
+//                   return;
+//                 }
+//               }
+
+//               // Different player trying to enter - call standard reinstate
+//               reinstateOriginalFlex(flexPlayerId);
+//               return;
+//   }
+// }
 
 
         }}

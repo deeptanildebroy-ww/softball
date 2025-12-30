@@ -165,7 +165,8 @@ const MyLineUps: React.FC = () => {
     <PageBackground>
       <Header
         title="Saved LineUps"
-        isBack={false}
+        isBack={true}
+        backPress={() => navigation.goBack()}
       />
 
       <WWView safeArea={{ bottom: true }} style={styles.container}>

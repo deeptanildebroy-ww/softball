@@ -29,6 +29,7 @@ interface SoftballMockContextType {
   updatePlayerName: (playerId: string, newName: string) => void;
   checkLineupStatus: () => { error: boolean; message: string; type?: boolean };
   addingMockDataToOriginalLinesup: () => void;
+  resetMockGame: () => void;
   swapPlayersPropertiesMock: (idA: string, idB: string) => void;
   swapFieldingPositionsMock: (idA: string, idB: string) => void;
 
@@ -41,7 +42,7 @@ interface SoftballMockContextType {
   substituteBenchForDP: (benchPlayerId: string) => void;
   substituteBenchForFlex: (benchPlayerId: string) => void;
   opToFieldFlexToBatDpToBench: (opPlayerId: string, flexPlayerId: string, dpPlayerId: string) => void;
-  reEnterPlayer : (playerId: string) => void;
+  // reEnterPlayer : (playerId: string) => void;
   convertDpFieldToRegularDp : (dpFieldId: string, flexId: string) => void;
   reinstateDp: (incomingDpId: string) => void;
   reinstateFlex: (benchFlexId: string, selectedPlayerId: string) => void;
@@ -109,6 +110,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
     }
   }, [players])
+
+  const resetMockGame = useCallback(() => {
+    setPlayers(MOCK_INITIAL_STATE);
+    StorageController.SET_DATA(
+      PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+      JSON.stringify(MOCK_INITIAL_STATE)
+    );
+  }, []);
 
   // --- FIXED deletePlayer function ---
   const deletePlayer = useCallback((playerId: string) => {
@@ -338,11 +347,11 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         JSON.stringify(updatedPlayers)
       );
 
-      showToast({
-        type: "success",
-        title: "Position Swap",
-        message: `${playerA.player} and ${playerB.player} swapped positions.`
-      });
+      // showToast({
+      //   type: "success",
+      //   title: "Position Swap",
+      //   message: `${playerA.player} and ${playerB.player} swapped positions.`
+      // });
 
       return updatedPlayers;
     });
@@ -837,7 +846,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       // Save State
       saveGame({
         ...gameState,
-        lineup: updatedLineup,
+        lineup: updatedLineup as Player[],
         status: {
           ...gameState.status,
           activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
@@ -1644,9 +1653,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
  */
 const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
   const incomingFlex = getPlayer(incomingFlexId, gameState.lineup);
-  const currentDP = gameState.lineup.find(p => 
-    (p.type === 'DP' || p.type === 'DP_FIELD' || p.type === 'FLEX_BAT') && p.fielding
-  );
+  const currentDP = gameState.lineup.find(p => p.type === 'DP_FIELD' && p.fielding);
 
   // Validation
   if (!incomingFlex) {
@@ -1703,7 +1710,7 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
         isBenched: false,
         fielding: true,
         batting: false,
-        position: incomingFlex.originalPosition,
+        position: currentDP.position,
         type: 'FLEX' as PlayerType,
         battingOrder: 10
       };
@@ -1734,77 +1741,18 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
   showToast({
     type: "success",
     title: "FLEX Reinstated",
-    message: `${incomingFlex.player} returns to ${incomingFlex.originalPosition}. DP now batting only.`
+    message: `${incomingFlex.player} returns to ${currentDP.position}. DP now batting only.`
   });
 
   saveGameLog({
     id: generateUUID(),
-    log: `${incomingFlex.player} reinstated as FLEX at ${incomingFlex.originalPosition}. DP returns to batting only.`,
+    log: `${incomingFlex.player} reinstated as FLEX at ${currentDP.position}. DP returns to batting only.`,
     type: 'success',
     timestamp: new Date().toISOString()
   });
 
   return true;
 }, [gameState, getPlayer, saveGame, saveGameLog, generateUUID]);
-
-
-// const reEnterPlayer = useCallback((playerId: string) => {
-//   const player = getPlayer(playerId, gameState.lineup);
-//   const currentOccupant = gameState.lineup.find(p => p.battingOrder === player?.battingOrder && !p.isBenched);
-
-//   if(player?.originalType === 'DP'){
-//     // Check Current Occupant
-//     if(currentOccupant?.type === 'FLEX_BAT'){
-
-//     }
-//     // Check Current Occupant
-//     if(currentOccupant?.type === 'DP_FIELD'){
-
-//     }
-//   }
-//   if(player?.originalType === 'FLEX'){
-
-//   }
-//   if(player?.originalType === 'regular'){
-    
-//   }
-
-//   const updatedLineup = gameState.lineup.map(p => {
-//     if (p.id === playerId) {
-//       return {
-//         ...p,
-//         isBenched: false,
-//         reentriesUsed: p.reentriesUsed + 1
-//       };
-//     }
-
-//     return p;
-//   });
-
-//   saveGame({
-//     ...gameState,
-//     lineup: updatedLineup,
-//     status: {
-//       ...gameState.status,
-//       activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
-//     }
-//   });
-
-//   showToast({
-//     type: "success",
-//     title: "Player Reinstated",
-//     message: `${player.player} re-entered the lineup.`
-//   });
-
-//   saveGameLog({
-//     id: generateUUID(),
-//     log: `${player.player} re-entered the lineup.`,
-//     type: 'success',
-//     timestamp: new Date().toISOString()
-//   });
-
-//   return true;
-// }, [gameState, getPlayer, saveGame, saveGameLog, generateUUID]);
 
   // --- VALUE ---
   const value = {
@@ -1834,7 +1782,8 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
     getAvailablePositions,
     validateFullLineup,
     deletePlayer,
-    addingConstantData
+    addingConstantData,
+    resetMockGame
   };
 
   return (
