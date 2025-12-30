@@ -768,12 +768,12 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         if (p.id === idA) return { 
           ...p, 
           position: posB,
-          type: pB.type 
+          // type: pB.type 
         };
         if (p.id === idB) return { 
           ...p, 
           position: posA,
-          type: pA.type
+          // type: pA.type
         };
         return p;
       });

@@ -21,7 +21,7 @@ const settingsData = [
   {
     id: '3',
     text: 'View Strategy Videos',
-    screen: ''
+    screen: Screens.VideoTutorials,
     // screen: Screens.TestScreen  // This is for testing purpose
   },
   {
