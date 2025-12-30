@@ -13,28 +13,29 @@ import { useNavigation } from '@react-navigation/native';
 const VideoTutorialScreen: React.FC = () => {
   const color = useColor();
   const navigation = useNavigation();
+  const [playingVideoId, setPlayingVideoId] = React.useState<string | null>(null);
 
   return (
     <PageBackground>
       <Header title="Strategy Videos" isBack={true} backPress={() => navigation.goBack()} />
-      
+
       <WWView safeArea={{ bottom: true }} style={{ flex: 1 }}>
-        <ScrollView 
+        <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 30 }}
         >
           {/* Introduction */}
           <WWView style={{ paddingHorizontal: 16, paddingTop: 20 }}>
-            <WWText 
-              color={color[ColorName.primaryIndigo100]} 
+            <WWText
+              color={color[ColorName.primaryIndigo100]}
               size={FontSize.Size.large_1x}
               family={FontFamily.INTER.BOLD}
             >
               Learn Softball Rules
             </WWText>
             <WWBlankSpace height={hp(1)} />
-            <WWText 
-              color={color[ColorName.grey1]} 
+            <WWText
+              color={color[ColorName.grey1]}
               size={FontSize.Size.small_2x}
             >
               Watch these tutorials to understand the game better and master the lineup management.
@@ -46,8 +47,8 @@ const VideoTutorialScreen: React.FC = () => {
           {/* Video 1 */}
           <WWView style={styles.videoSection}>
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-              <WWText 
-                color={color[ColorName.black]} 
+              <WWText
+                color={color[ColorName.black]}
                 size={FontSize.Size.medium_2x}
                 family={FontFamily.INTER.BOLD}
               >
@@ -59,6 +60,9 @@ const VideoTutorialScreen: React.FC = () => {
               <WWVideoPlayer
                 source={VideoFile.Video1}
                 title="Click play to start"
+                videoId="video1"
+                currentPlayingId={playingVideoId}
+                onPlay={(id) => setPlayingVideoId(id)}
               />
             </WWView>
 
@@ -74,20 +78,23 @@ const VideoTutorialScreen: React.FC = () => {
           {/* Video 2 */}
           <WWView style={styles.videoSection}>
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-              <WWText 
-                color={color[ColorName.black]} 
+              <WWText
+                color={color[ColorName.black]}
                 size={FontSize.Size.medium_2x}
                 family={FontFamily.INTER.BOLD}
               >
                 Tutorial 2: How & Why to Create a OP
               </WWText>
             </WWView>
-            
-            <WWVideoPlayer 
+
+            <WWVideoPlayer
               source={VideoFile.Video2}
               title="Click play to start"
+              videoId="video2"
+              currentPlayingId={playingVideoId}
+              onPlay={(id) => setPlayingVideoId(id)}
             />
-            
+
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
               <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
                 Learn how to create an OP using flex/DP substitution rules.

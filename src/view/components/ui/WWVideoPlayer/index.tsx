@@ -7,9 +7,12 @@ interface WWVideoPlayerProps {
     source: ReactVideoSource;
     style?: any;
     title?: string;
+    videoId?: string;
+    currentPlayingId?: string | null;
+    onPlay?: (videoId: string) => void;
 }
 
-const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style }) => {
+const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style, videoId, currentPlayingId, onPlay }) => {
     // 1. Get dimensions
     const { width: windowWidth } = useWindowDimensions();
     const videoRef = useRef<VideoRef>(null);
@@ -21,13 +24,20 @@ const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style }) => {
         const backAction = () => {
             if (isFullscreen) {
                 toggleFullscreen();
-                return true; 
+                return true;
             }
             return false;
         };
         const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
         return () => backHandler.remove();
     }, [isFullscreen]);
+
+    // Handle pausing when another video starts playing
+    useEffect(() => {
+        if (videoId && currentPlayingId && currentPlayingId !== videoId) {
+            setPaused(true);
+        }
+    }, [currentPlayingId, videoId]);
 
     const handleEnd = () => {
         setPaused(true);
@@ -64,7 +74,13 @@ const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style }) => {
             repeat={false}
             // Note: Native controls handle play/pause/seek internally
             // but we sync 'paused' state for programmatic control if needed
-            onPlaybackRateChange={(data) => setPaused(data.playbackRate === 0)}
+            onPlaybackRateChange={(data) => {
+                const isPaused = data.playbackRate === 0;
+                setPaused(isPaused);
+                if (!isPaused && onPlay && videoId) {
+                    onPlay(videoId);
+                }
+            }}
             onError={(error) => console.error('Video Error:', error)}
         />
     );
@@ -80,7 +96,7 @@ const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style }) => {
             >
                 <View style={styles.fullscreenContainer}>
                     {renderVideo()}
-                    
+
                     {/* Optional: Custom Close Button for iOS/Android if native controls hide it */}
                     {/* <TouchableOpacity style={styles.closeButton} onPress={toggleFullscreen}>
                         <Text style={styles.closeText}>✕</Text>
@@ -94,11 +110,11 @@ const WWVideoPlayer: React.FC<WWVideoPlayerProps> = ({ source, style }) => {
     return (
         <View style={[styles.container, { width: '100%', height: defaultHeight }, style]}>
             {renderVideo()}
-            
+
             {/* Custom Fullscreen Trigger Overlay */}
             {/* Native controls often don't have a fullscreen button, so we add a transparent overlay or specific button */}
             {/* Since you wanted ONLY native controls, we typically assume the user rotates the device or we provide a separate button below */}
-             {/* <TouchableOpacity style={styles.fsButtonOverlay} onPress={toggleFullscreen}>
+            {/* <TouchableOpacity style={styles.fsButtonOverlay} onPress={toggleFullscreen}>
                 <Text style={styles.fsIcon}>⤢</Text>
             </TouchableOpacity> */}
         </View>
@@ -109,7 +125,7 @@ const styles = StyleSheet.create({
     container: {
         backgroundColor: 'black',
         // 'overflow: hidden' ensures video doesn't bleed out if calculations are slightly off
-        overflow: 'hidden', 
+        overflow: 'hidden',
         borderRadius: 8, // Optional: nice aesthetic for inline video
     },
     fullscreenContainer: {
@@ -119,7 +135,7 @@ const styles = StyleSheet.create({
     },
     video: {
         // Crucial: Video fills its parent (container or modal)
-        width: '100%', 
+        width: '100%',
         height: '100%',
     },
     // Floating Fullscreen Button (optional if native controls lack it)
