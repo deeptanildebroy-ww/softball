@@ -34,7 +34,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup , swapPlayersProperties , swapFieldingPositions ,assignFlexFieldingPosition , moveToBenchAndAddDP} = useSoftballRulesEngine();
+    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexFieldingPosition, moveToBenchAndAddDP } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -57,9 +57,9 @@ export default function CreateGameLines() {
 
     const [showBenchPlayerModal, setShowBenchPlayerModal] = useState(false);
     const [pendingDPPlayer, setPendingDPPlayer] = useState<any>(null);
-    
 
-    
+
+
 
     useEffect(() => {
         let rplayer;
@@ -118,17 +118,21 @@ export default function CreateGameLines() {
     const handleAddPlayer = (playerData: any) => {
         const activePlayers = gameState.lineup.filter(p => !p.isBenched);
 
-        console.log(activePlayers,'asdfgh');
-        
+        console.log(activePlayers, 'asdfgh');
+
         const fieldingCount = activePlayers.filter(p => p.fielding).length;
 
-        
+
 
         // TRIGGER: User adding DP when 9 fielders exist
         if (playerData.position === 'DP' && fieldingCount === 9) {
             setPendingDPPlayer(playerData);
-            setShowBenchPlayerModal(true);
+            // editSheetRef.current?.hide()
             sheetRef.current?.hide(); // Close the add player sheet
+
+            setTimeout(() => {
+                setShowBenchPlayerModal(true);
+            }, 200);
             return; // Don't add yet
         }
 
@@ -158,7 +162,7 @@ export default function CreateGameLines() {
                 <GradientCard
                     id={item.id}
                     title={item.player}
-                    titleStyle={isPurple ? {color : '#fff'} : {}}
+                    titleStyle={isPurple ? { color: '#fff' } : {}}
                     playingPosition={`Playing: ${item.position}`}
                     originalPosition={`Original: ${item.originalPosition}`}
                     showNumber={true}
@@ -196,7 +200,7 @@ export default function CreateGameLines() {
         <GradientCard
             id={item.id}
             title={item.player}
-            titleStyle={currentLabelClicked.some(clickedItem => clickedItem.id === item.id) ? {color: '#fff'} : {}}
+            titleStyle={currentLabelClicked.some(clickedItem => clickedItem.id === item.id) ? { color: '#fff' } : {}}
             playingPosition={`Playing: ${item.position}`}
             originalPosition={`Original: ${item.originalPosition}`}
             showNumber={true}
@@ -273,7 +277,7 @@ export default function CreateGameLines() {
             setIsReadyToSubmit(true)
         }
     }, [gameState.lineup])
-    
+
 
 
 
@@ -282,7 +286,7 @@ export default function CreateGameLines() {
     return (
         <PageBackground>
             {
-                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)}/> : <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
+                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} /> : <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
             }
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
@@ -343,7 +347,7 @@ export default function CreateGameLines() {
             <AddPlayerSheet
                 ref={sheetRef}
                 dropdownItems={getAvailablePositions()}
-                onSubmit={(playerData) => { 
+                onSubmit={(playerData) => {
                     handleAddPlayer(playerData)
                 }}
             />
@@ -771,11 +775,11 @@ export default function CreateGameLines() {
                                     buttonVariant="orange"
                                     onButtonPress={(id) => {
 
-                                       // 2. Bench the selected player
+                                        // 2. Bench the selected player
                                         moveToBenchAndAddDP(id, pendingDPPlayer)
 
-                                        
-                                                                                // 1. Add the DP
+
+                                        // 1. Add the DP
                                         // if (pendingDPPlayer) {
                                         //     addPlayer(pendingDPPlayer, gameState.name);
                                         // }

@@ -55,13 +55,13 @@ export interface SoftballLineup {
 // --- CONTEXT INTERFACE ---
 interface SoftballContextType {
   gameState: SoftballLineup;
-  isSubmitted : boolean;
-  setisSubmitted : (val : boolean) => void;
+  isSubmitted: boolean;
+  setisSubmitted: (val: boolean) => void;
   saveGame: (newState: SoftballLineup) => void;
 
   lineupList: SoftballLineup[];
-  activeId : string | null;
-  setActiveId : (id : string | null) => void;
+  activeId: string | null;
+  setActiveId: (id: string | null) => void;
   startNewLineup: (name: string) => void;
   switchLineup: (id: string) => void;
   deleteLineup: (id: string) => void;
@@ -72,9 +72,9 @@ interface SoftballContextType {
   updatePlayer: (playerId: string, updates: { name?: string; position?: string }) => void;
   deletePlayer: (playerId: string) => void;
   resetGame: () => void;
-  validateFullLineup: () => { error: boolean; message?: string; requiresAction? : string};
-  assignFlexFieldingPosition : (flexId: string, replacedPlayerId: string) => void;
-  moveToBenchAndAddDP : (playerId: string, dpPlayerData: Player) => void;
+  validateFullLineup: () => { error: boolean; message?: string; requiresAction?: string };
+  assignFlexFieldingPosition: (flexId: string, replacedPlayerId: string) => void;
+  moveToBenchAndAddDP: (playerId: string, dpPlayerData: Player) => void;
   swapPlayersProperties: (idA: string, idB: string) => void;
   swapFieldingPositions: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
@@ -111,7 +111,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   const { saveGameLog } = useGameLogEngine(); // Using your GameLog hook/context
 
 
-    // 1. LOAD ALL LINEUPS
+  // 1. LOAD ALL LINEUPS
   const [lineupList, setLineupList] = useState<SoftballLineup[]>(() => {
     const saved = StorageController.GET_STRING(PersistanceStorageKey.ALL_LINEUPS);
     return saved ? JSON.parse(saved) : [];
@@ -120,7 +120,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   // 2. TRACK ACTIVE ID
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const [isSubmitted,setisSubmitted] = useState<boolean>(false)
+  const [isSubmitted, setisSubmitted] = useState<boolean>(false)
   // --- INITIALIZE STATE ---
 
 
@@ -248,41 +248,41 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
 
   // Modified 
-const getAvailablePositions = useCallback(() => {
-  const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
-  const lineup = gameState?.lineup ?? [];
+  const getAvailablePositions = useCallback(() => {
+    const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+    const lineup = gameState?.lineup ?? [];
 
-  const takenFieldPositions = lineup
-    .filter(p => p.fielding === true)
-    .map(p => p.position);
+    const takenFieldPositions = lineup
+      .filter(p => p.fielding === true)
+      .map(p => p.position);
 
-  const dpSelected = lineup.some(p => p.type === "DP" || p.originalType === "DP");
-  const flexSelected = lineup.some(p => p.type === "FLEX" || p.originalType === "FLEX");
+    const dpSelected = lineup.some(p => p.type === "DP" || p.originalType === "DP");
+    const flexSelected = lineup.some(p => p.type === "FLEX" || p.originalType === "FLEX");
 
-  const remainingFieldPositions = FIELD_ORDER
-    .filter(pos => !takenFieldPositions.includes(pos))
-    .map(pos => ({ label: pos, value: pos }));
+    const remainingFieldPositions = FIELD_ORDER
+      .filter(pos => !takenFieldPositions.includes(pos))
+      .map(pos => ({ label: pos, value: pos }));
 
-  const dropdown: { label: string; value: string }[] = [];
+    const dropdown: { label: string; value: string }[] = [];
 
-  // 1. Add remaining field positions (if any)
-  dropdown.push(...remainingFieldPositions);
+    // 1. Add remaining field positions (if any)
+    dropdown.push(...remainingFieldPositions);
 
-  // 2. Always show DP option (until selected)
-  if (!dpSelected) {
-    dropdown.push({ label: "DP", value: "DP" });
-  }
+    // 2. Always show DP option (until selected)
+    if (!dpSelected) {
+      dropdown.push({ label: "DP", value: "DP" });
+    }
 
-  // 3. Always show FLEX option (until selected)
-  if (!flexSelected) {
-    dropdown.push({ label: "FLEX", value: "FLEX" });
-  }
+    // 3. Always show FLEX option (until selected)
+    if (!flexSelected) {
+      dropdown.push({ label: "FLEX", value: "FLEX" });
+    }
 
-  // 4. Always add BENCH as last option
-  dropdown.push({ label: "BENCH", value: "BENCH" });
+    // 4. Always add BENCH as last option
+    dropdown.push({ label: "BENCH", value: "BENCH" });
 
-  return dropdown;
-}, [gameState]);
+    return dropdown;
+  }, [gameState]);
 
 
   // Modified
@@ -340,7 +340,7 @@ const getAvailablePositions = useCallback(() => {
       };
     }
     // Scenario 3 : Adding Bench 
-    else if (newPlayer?.position === "BENCH"){
+    else if (newPlayer?.position === "BENCH") {
       playerToAdd = {
         ...newPlayer,
         id: generateUUID(),
@@ -439,6 +439,8 @@ const getAvailablePositions = useCallback(() => {
     // Remove the player from lineup
     const updatedLineup = gameState.lineup.filter(p => p.id !== playerId);
 
+    console.log('updatedLineup', updatedLineup);
+
     // Update batting orders: shift down all players after the deleted player
     const reorderedLineup = updatedLineup.map((p) => {
       // Skip benched players and FLEX (or players without batting order)
@@ -456,6 +458,9 @@ const getAvailablePositions = useCallback(() => {
 
       return p;
     });
+
+    console.log('reorderedLineup', reorderedLineup);
+
 
     saveGame({
       ...gameState,
@@ -481,7 +486,7 @@ const getAvailablePositions = useCallback(() => {
   } => {
     const lineup = gameState.lineup;
     console.log(gameState.lineup);
-    
+
     const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
 
     const hasDP = lineup.some(p => p.type === "DP" || p.originalType === "DP");
@@ -547,86 +552,86 @@ const getAvailablePositions = useCallback(() => {
 
 
   // AssignFLEX position for incomplete Setup
-const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
-  const flexPlayer = gameState.lineup.find(p => p.id === flexId);
-  const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
+  const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
+    const flexPlayer = gameState.lineup.find(p => p.id === flexId);
+    const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
 
-  if (!flexPlayer || !replacedPlayer) {
-    return showToast({
-      type: "warning",
-      title: "Player not found",
-      message: "Unable to complete FLEX assignment"
-    });
-  }
-
-  // Store the benched player's batting order before changes
-  const benchedBattingOrder = replacedPlayer.battingOrder;
-
-  const updatedLineup = gameState.lineup.map(p => {
-    // FLEX takes the replaced player's fielding position
-    if (p.id === flexId) {
-      return {
-        ...p,
-        fielding: true,
-        position: replacedPlayer.position,
-        originalPosition: replacedPlayer.position,
-        pendingPositionAssignment: false,
-        batting: false, // FLEX doesn't bat
-        battingOrder: 10 // FLEX is typically 10th
-      };
+    if (!flexPlayer || !replacedPlayer) {
+      return showToast({
+        type: "warning",
+        title: "Player not found",
+        message: "Unable to complete FLEX assignment"
+      });
     }
-    
-    // Replaced player goes to bench
-    if (p.id === replacedPlayerId) {
-      return {
-        ...p,
-        isBenched: true,
-        batting: false,
-        fielding: false,
-        position: 'BENCH',
-        originalPosition: 'BENCH',
-        type: 'BENCH',
-        originalType: 'BENCH',
-        battingOrder: null, // Remove batting order
-      };
-    }
-    
-    return p;
-  });
 
-  // Update batting orders: shift down all players after the benched player
-  const updatedBattingOrderLineUp = updatedLineup.map((p) => {
-    // Skip benched players and FLEX
-    if (p.isBenched || p.type === 'FLEX') {
+    // Store the benched player's batting order before changes
+    const benchedBattingOrder = replacedPlayer.battingOrder;
+
+    const updatedLineup = gameState.lineup.map(p => {
+      // FLEX takes the replaced player's fielding position
+      if (p.id === flexId) {
+        return {
+          ...p,
+          fielding: true,
+          position: replacedPlayer.position,
+          originalPosition: replacedPlayer.position,
+          pendingPositionAssignment: false,
+          batting: false, // FLEX doesn't bat
+          battingOrder: 10 // FLEX is typically 10th
+        };
+      }
+
+      // Replaced player goes to bench
+      if (p.id === replacedPlayerId) {
+        return {
+          ...p,
+          isBenched: true,
+          batting: false,
+          fielding: false,
+          position: 'BENCH',
+          originalPosition: 'BENCH',
+          type: 'BENCH',
+          originalType: 'BENCH',
+          battingOrder: null, // Remove batting order
+        };
+      }
+
       return p;
-    }
+    });
 
-    // If player's batting order is greater than benched player's order, decrement by 1
-    if (p.battingOrder && p.battingOrder > benchedBattingOrder) {
-      return {
-        ...p,
-        battingOrder: p.battingOrder - 1
-      };
-    }
+    // Update batting orders: shift down all players after the benched player
+    const updatedBattingOrderLineUp = updatedLineup.map((p) => {
+      // Skip benched players and FLEX
+      if (p.isBenched || p.type === 'FLEX') {
+        return p;
+      }
 
-    return p;
-  });
+      // If player's batting order is greater than benched player's order, decrement by 1
+      if (p.battingOrder && p.battingOrder > benchedBattingOrder) {
+        return {
+          ...p,
+          battingOrder: p.battingOrder - 1
+        };
+      }
 
-  saveGame({
-    ...gameState,
-    lineup: updatedBattingOrderLineUp,
-    status: {
-      ...gameState.status,
-      activePlayerCount: updatedBattingOrderLineUp.filter(p => !p.isBenched).length
-    }
-  });
+      return p;
+    });
 
-  showToast({
-    type: "success",
-    title: "FLEX Position Assigned",
-    message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
-  });
-}, [gameState, saveGame]);
+    saveGame({
+      ...gameState,
+      lineup: updatedBattingOrderLineUp,
+      status: {
+        ...gameState.status,
+        activePlayerCount: updatedBattingOrderLineUp.filter(p => !p.isBenched).length
+      }
+    });
+
+    showToast({
+      type: "success",
+      title: "FLEX Position Assigned",
+      message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
+    });
+  }, [gameState, saveGame]);
 
 
   const moveToBenchAndAddDP = useCallback((playerId: string, dpPlayerData: Player) => {
@@ -834,10 +839,10 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
     // });
   }, [gameState, saveGame, saveGameLog]);
 
-    /**
-   * Swaps fielding positions between two active fielders.
-   * Does NOT affect batting order.
-   */
+  /**
+ * Swaps fielding positions between two active fielders.
+ * Does NOT affect batting order.
+ */
   const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     const playerA = gameState.lineup.find(p => p.id === idA);
     const playerB = gameState.lineup.find(p => p.id === idB);
@@ -1648,13 +1653,13 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
   const resetGame = useCallback(() => {
     // 1. Guard clause: Can't reset if no game is selected
     if (!activeId) return;
-    
+
 
     // 2. Create the clean state preserving the ID and Name
     const cleanState: SoftballLineup = gameState?.isMock
       ? {
         ...gameState,
-        id: activeId,            
+        id: activeId,
         name: gameState.name,
         lineup: MOCK_INITIAL_STATE,
         isMock: true,
@@ -1675,21 +1680,21 @@ const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId
           subsUsed: {},
           ops: []
         }
-        }
+      }
       : {
-          ...gameState,
-          id: activeId,             
-          name: gameState.name,      
-          // Explicitly reset these:
-          lineup: [],
-          fieldPositions: {},
-          status: {
-            activePlayerCount: 0,
-            reentries: {},
-            subsUsed: {},
-            ops: []
-          }
-        };
+        ...gameState,
+        id: activeId,
+        name: gameState.name,
+        // Explicitly reset these:
+        lineup: [],
+        fieldPositions: {},
+        status: {
+          activePlayerCount: 0,
+          reentries: {},
+          subsUsed: {},
+          ops: []
+        }
+      };
 
     // 3. Update the List (which auto-updates gameState via useMemo)
     setLineupList(prevList => {
