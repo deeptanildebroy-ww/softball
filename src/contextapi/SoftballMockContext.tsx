@@ -293,15 +293,37 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return currentPlayers;
       }
 
-      // Block swap if either player is FLEX
+
+
       if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
-        showToast({
-          type: "error",
-          title: "Cannot Swap",
-          message: "FLEX players cannot be swapped."
+
+        const nameA = playerA.player;
+        const nameB = playerB.player;
+
+        const updatedPlayers = currentPlayers.map(p => {
+          if (p.id === idA) {
+            return {
+              ...p,
+              player: nameB, // A gets B's name
+            };
+          }
+          if (p.id === idB) {
+            return {
+              ...p,
+              player: nameA, // B gets A's name
+            };
+          }
+          return p;
         });
-        return currentPlayers;
+
+        // Persist and return immediately
+        StorageController.SET_DATA(
+          PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+          JSON.stringify(updatedPlayers)
+        );
+        return updatedPlayers;
       }
+
 
       const updatedPlayers = currentPlayers.map(p => {
         if (p.id === idA) {
@@ -586,6 +608,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       lineup: formattedPlayers,
       fieldPositions: updatedFieldPositions,
       isMock: true,
+      isSubmitted: true,
       status: {                       // Reset Game Status
         activePlayerCount: formattedPlayers.filter((p: any) => p.starter && !p.isBenched).length,
         reentries: {},

@@ -66,7 +66,7 @@ const CreateLineUp = () => {
                 <WWBlankSpace height={hp(5)} />
 
                 <WWView style={{ flexDirection: "row", alignItems: "center", justifyContent: 'center' }}>
-                  {/* <WWPressable
+                  <WWPressable
                     onPress={() => navigation.navigate(Screens.Welcome)}
                     style={{
                       backgroundColor: color?.[ColorName.primaryIndigo100],
@@ -79,7 +79,7 @@ const CreateLineUp = () => {
                     }}
                   >
                     <IconComponent.BackIcon />
-                  </WWPressable> */}
+                  </WWPressable>
                   <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.extraLarge_1x} style={{ flex: 1, textAlign: 'center' }}>
                     Create Line-up
                   </WWText>

@@ -34,7 +34,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, setisSubmitted, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexFieldingPosition, moveToBenchAndAddDP } = useSoftballRulesEngine();
+    const { gameState,saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexFieldingPosition, moveToBenchAndAddDP } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -173,6 +173,7 @@ export default function CreateGameLines() {
                     buttonText="Edit"
                     buttonVariant="white"
                     onButtonPress={() => handleButtonPress(item.id)}
+                    notAllowedDelete={true}
                     onDelete={(id) => {
                         setDeleteConfirmationModal(true)
                         deleteUserRef.current = id;
@@ -212,6 +213,7 @@ export default function CreateGameLines() {
             buttonText="Edit"
             buttonVariant="white"
             onButtonPress={() => handleButtonPress(item.id)}
+            notAllowedDelete={false}
             onDelete={(id) => {
                 setDeleteConfirmationModal(true)
                 deleteUserRef.current = id;
@@ -225,6 +227,7 @@ export default function CreateGameLines() {
                 return [...prev, item]
             })}
             jiggle={true}
+            IsChangeIconRequired={false}
         />
     </>;
 
@@ -285,9 +288,7 @@ export default function CreateGameLines() {
 
     return (
         <PageBackground>
-            {
-                !isReadyToSubmit ? <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} /> : <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} reOrderBoxText='Click to edit and reorder players' onReorderIconClick={() => navigation.navigate(Screens.LinesUpDragScreen)} />
-            }
+           <Header title={gameState?.name} isBack={true} backPress={() => navigation.navigate(Screens.Welcome)} />
             <WWView safeArea={{ bottom: true }} style={styles.container}>
                 <WWAnimatedView style={{ flex: 1, paddingHorizontal: 16 }} >
                     <WWText color={color?.[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x} >
@@ -411,7 +412,13 @@ export default function CreateGameLines() {
                                     width: 40
                                 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                 onPress={() => {
-                                    setisSubmitted(true);
+                                    console.log('Proceeding to home screen');
+                                    const newGameState = gameState;
+                                    newGameState.isSubmitted = true;
+
+                                    console.log(newGameState,"FDS");
+                                    
+                                    saveGame(newGameState); 
                                     navigation.replace(Screens.TabScreen)
                                 }}
                                 style={{ height: 50 }}

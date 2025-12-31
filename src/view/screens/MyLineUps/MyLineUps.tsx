@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -91,10 +91,11 @@ const MyLineUps: React.FC = () => {
   // Context Hooks
   const {
     lineupList,
-    startNewLineup,
     deleteLineup,
     switchLineup,
-    activeId
+    activeId,
+    overwriteLineup,
+    duplicateLineup
   } = useSoftballRulesEngine();
 
   const { setActiveLogId } = useGameLogEngine();
@@ -102,42 +103,78 @@ const MyLineUps: React.FC = () => {
   // Local State
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+  const [submittedModalVisible, setSubmittedModalVisible] = useState(false);
+
+  const selectedLineup = useMemo(() => {
+    if (!selectedGameId) return null;
+    return lineupList.find((lineup) => String(lineup.id) === selectedGameId) ?? null;
+  }, [selectedGameId, lineupList]);
 
   // --- HANDLERS ---
 
     const handleGameSelect = useCallback((gameId: string) => {
-        // 1. Sync Contexts
-        switchLineup(gameId);
-        setActiveLogId(gameId);
+        const selectedGame = lineupList.find(g => String(g.id) === String(gameId));
 
-        // 2. FIND THE GAME DIRECTLY from the list (Synchronous check)
-        const selectedGame = lineupList.find(g => g.id === gameId);
+        if (!selectedGame) return;
 
-        if (!selectedGame) return; // Safety check
+        const normalizedId = String(selectedGame.id);
 
-        // 3. RUN VALIDATION LOGIC MANUALLY on this specific game object
-        // (We can't use validateFullLineup because it reads the *old* gameState)
-
-        const lineup = selectedGame.lineup || [];
-        const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
-        const coreFilledPositions = lineup
-            .filter(p => p.fielding)
-            .map(p => p.position)
-            .filter(pos => corePositions.includes(pos));
-
-        const missingCore = corePositions.filter(pos => !coreFilledPositions.includes(pos));
-        const isInvalid = missingCore.length > 0; // Simplified check for redirection
-
-        // 4. DECIDE NAVIGATION
-        if (isInvalid) {
-            console.log("Game incomplete, going to Editor");
-            navigation.navigate(Screens.CreateGameLinesUp);
-        } else {
-            console.log("Game ready, going to Home");
-            navigation.navigate(Screens.TabScreen);
+        if (selectedGame.isSubmitted) {
+            setSelectedGameId(normalizedId);
+            setSubmittedModalVisible(true);
+            return;
         }
 
-    }, [switchLineup, setActiveLogId, navigation, lineupList]); 
+        switchLineup(normalizedId);
+        setActiveLogId(normalizedId);
+        navigation.navigate(Screens.CreateGameLinesUp);
+
+    }, [lineupList, navigation, setActiveLogId, switchLineup]);
+
+    const closeSubmittedModal = useCallback(() => {
+        setSubmittedModalVisible(false);
+        setSelectedGameId(null);
+    }, []);
+
+    const handleOverwriteExisting = useCallback(() => {
+        if (!selectedGameId) return;
+
+        const updatedLineup = overwriteLineup(selectedGameId);
+        if (!updatedLineup) return;
+
+        const normalizedId = String(updatedLineup.id);
+        setActiveLogId(normalizedId);
+        setSubmittedModalVisible(false);
+        setSelectedGameId(null);
+        navigation.navigate(Screens.CreateGameLinesUp);
+    }, [selectedGameId, overwriteLineup, setActiveLogId, navigation]);
+
+    const handleCreateNewLineup = useCallback(() => {
+        if (!selectedGameId) return;
+
+        const duplicatedLineup = duplicateLineup(selectedGameId);
+        if (!duplicatedLineup) return;
+
+        const normalizedId = String(duplicatedLineup.id);
+        setActiveLogId(normalizedId);
+        setSubmittedModalVisible(false);
+        setSelectedGameId(null);
+        navigation.navigate(Screens.CreateGameLinesUp);
+    }, [selectedGameId, duplicateLineup, setActiveLogId, navigation]);
+
+    const handlePlayExistingLineup = useCallback(() => {
+        if (!selectedGameId) return;
+
+        const targetLineup = lineupList.find((lineup) => String(lineup.id) === selectedGameId);
+        if (!targetLineup) return;
+
+        const normalizedId = String(targetLineup.id);
+        switchLineup(normalizedId);
+        setActiveLogId(normalizedId);
+        setSubmittedModalVisible(false);
+        setSelectedGameId(null);
+        navigation.navigate(Screens.TabScreen);
+    }, [selectedGameId, lineupList, switchLineup, setActiveLogId, navigation]);
 
     const confirmDelete = useCallback(() => {
         if (selectedGameId) {
@@ -155,7 +192,7 @@ const MyLineUps: React.FC = () => {
       isActive={item.id === activeId}
       onPress={() => handleGameSelect(item.id)}
       onDelete={() => {
-        setSelectedGameId(item.id);
+        setSelectedGameId(String(item.id));
         setDeleteModalVisible(true);
       }}
     />
@@ -254,6 +291,63 @@ const MyLineUps: React.FC = () => {
           </WWView>
         </WWView>
       </WWModal>
+
+      <WWModal
+        isVisible={submittedModalVisible}
+        onRequestClose={closeSubmittedModal}
+      >
+        <ModalHeader title="This LineUp is already submitted. Would you like to overwrite it or create a new copy?" />
+
+        <WWView style={styles.modalContent}>
+
+          <WWView style={{ flexDirection: 'row', gap: 12 }}>
+            <WWView style={{ flex: 1 }}>
+              <WWButton
+                label="Overwrite Existing"
+                type="filled"
+                onPress={handleOverwriteExisting}
+                rightIcon={<LottieView
+                  style={{ height: 30, width: 40 }}
+                  source={AnimatedFile.WhiteArrow}
+                  autoPlay
+                  loop
+                />}
+              />
+            </WWView>
+            <WWView style={{ flex: 1 }}>
+              <WWButton
+                label="Create New Lineup"
+                type="outline"
+                onPress={handleCreateNewLineup}
+                rightIcon={<LottieView
+                  style={{ height: 30, width: 40 }}
+                  source={AnimatedFile.BlueArrow}
+                  autoPlay
+                  loop
+                />}
+              />
+            </WWView>
+          </WWView>
+          <WWBlankSpace height={12} />
+          <WWView style={{ flex: 1 }}>
+            <WWButton
+              label="Go to Simulation"
+              type="outline"
+              onPress={handlePlayExistingLineup}
+              rightIcon={
+                <LottieView
+                  style={{ height: 30, width: 40 }}
+                  source={AnimatedFile.BlueArrow}
+                  autoPlay
+                  loop
+                />
+              }
+            />
+          </WWView>
+
+          {/* <WWBlankSpace height={12} /> */}
+        </WWView>
+      </WWModal>
     </PageBackground>
   );
 };
@@ -327,7 +421,8 @@ const GameListingStyles = createStyle(({ wp, hp }) => ({
   },
   modalContent: {
     backgroundColor: "white",
-    paddingVertical: hp(3),
+    paddingTop: hp(4),
+    paddingBottom: hp(6),
     paddingHorizontal: 20,
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,

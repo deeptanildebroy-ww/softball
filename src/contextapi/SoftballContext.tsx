@@ -48,6 +48,7 @@ export interface SoftballLineup {
   lineup: Player[];
   fieldPositions: Partial<FieldPositions>;
   isMockup?: boolean;
+  isSubmitted?: boolean;
   vacantPosition?: string | null;
   status: GameStatus;
 }
@@ -55,8 +56,6 @@ export interface SoftballLineup {
 // --- CONTEXT INTERFACE ---
 interface SoftballContextType {
   gameState: SoftballLineup;
-  isSubmitted: boolean;
-  setisSubmitted: (val: boolean) => void;
   saveGame: (newState: SoftballLineup) => void;
 
   lineupList: SoftballLineup[];
@@ -65,6 +64,8 @@ interface SoftballContextType {
   startNewLineup: (name: string) => void;
   switchLineup: (id: string) => void;
   deleteLineup: (id: string) => void;
+  overwriteLineup: (id: string) => SoftballLineup | null;
+  duplicateLineup: (id: string) => SoftballLineup | null;
 
 
   getAvailablePositions: () => { label: string; value: string }[];
@@ -98,7 +99,8 @@ const INITIAL_STATE: SoftballLineup = {
     reentries: {},
     subsUsed: {},
     ops: []
-  }
+  },
+  isSubmitted: false
 };
 
 const SoftballContext = createContext<SoftballContextType | undefined>(undefined);
@@ -120,7 +122,6 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   // 2. TRACK ACTIVE ID
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const [isSubmitted, setisSubmitted] = useState<boolean>(false)
   // --- INITIALIZE STATE ---
 
 
@@ -173,6 +174,97 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     });
     if (activeId === id) setActiveId(null);
   }, [activeId]);
+
+  const overwriteLineup = useCallback((id: string) => {
+    const target = lineupList.find(l => String(l.id) === String(id));
+
+    if (!target) {
+      showToast({ type: "warning", title: "Lineup not found", message: "Unable to overwrite lineup." });
+      return null;
+    }
+
+    const updated: SoftballLineup = {
+      ...target,
+      lineup: [],
+      fieldPositions: {},
+      status: {
+        activePlayerCount: 0,
+        reentries: {},
+        subsUsed: {},
+        ops: []
+      },
+      isSubmitted: false,
+      vacantPosition: null
+    };
+
+    saveGame(updated);
+    setActiveId(String(id));
+    StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, updated);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${target.name} reset to draft state for editing.`,
+      type: 'info',
+      timestamp: new Date().toISOString()
+    });
+
+    showToast({ type: "success", title: "Lineup Reset", message: `${target.name} is ready to edit.` });
+
+    return updated;
+  }, [lineupList, saveGame, setActiveId, saveGameLog]);
+
+  const duplicateLineup = useCallback((id: string) => {
+    const source = lineupList.find(l => String(l.id) === String(id));
+
+    if (!source) {
+      showToast({ type: "warning", title: "Lineup not found", message: "Unable to duplicate lineup." });
+      return null;
+    }
+
+    const baseName = source.name?.trim() || 'LineUp';
+    const existingNames = new Set(lineupList.map(l => l.name));
+
+    let copyName = `${baseName} (Copy)`;
+    let counter = 2;
+    while (existingNames.has(copyName)) {
+      copyName = `${baseName} (Copy ${counter})`;
+      counter += 1;
+    }
+
+    const clonedLineup = source.lineup.map(player => ({ ...player }));
+    const newId = generateUUID();
+
+    const duplicated: SoftballLineup = {
+      ...source,
+      id: newId,
+      name: copyName,
+      lineup: clonedLineup,
+      fieldPositions: { ...source.fieldPositions },
+      status: {
+        activePlayerCount: clonedLineup.filter(p => !p.isBenched).length,
+        reentries: { ...source.status.reentries },
+        subsUsed: { ...source.status.subsUsed },
+        ops: []
+      },
+      isSubmitted: false,
+      vacantPosition: source.vacantPosition ?? null
+    };
+
+    saveGame(duplicated);
+    setActiveId(String(newId));
+    StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, duplicated);
+
+    saveGameLog({
+      id: generateUUID(),
+      log: `${source.name} duplicated as ${copyName}.`,
+      type: 'success',
+      timestamp: new Date().toISOString()
+    });
+
+    showToast({ type: "success", title: "Lineup Copied", message: `${copyName} created.` });
+
+    return duplicated;
+  }, [lineupList, saveGame, setActiveId, saveGameLog]);
 
   // --- TOAST HELPER ---
   const toastError = useCallback((message: string) => {
@@ -694,7 +786,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       isBenched: false,
       batting: true,
       fielding: false,
-      battingOrder: player.battingOrder,
+      battingOrder: 9,
       position: "DP",
       originalPosition: "DP",
       type: "DP",
@@ -704,6 +796,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     // 4. Add DP to lineup
     const finalLineup = [...reorderedLineup, dpPlayer];
+
+    console.log("finalLineup", finalLineup);
+    
 
     // 5. Update fieldPositions map (remove benched player from field)
     const updatedFieldPositions = { ...gameState.fieldPositions };
@@ -760,12 +855,30 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     // Block swap if either player is FLEX
     if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
-      showToast({
-        type: "error",
-        title: "Cannot Swap",
-        message: "FLEX players cannot be swapped."
-      });
-      return;
+        const nameA = playerA.player;
+        const nameB = playerB.player;
+
+        const updatedPlayers = gameState.lineup.map(p => {
+          if (p.id === idA) {
+            return {
+              ...p,
+              player: nameB, // A gets B's name
+            };
+          }
+          if (p.id === idB) {
+            return {
+              ...p,
+              player: nameA, // B gets A's name
+            };
+          }
+          return p;
+        });
+        // Sync with MMKV storage
+        StorageController.SET_DATA(
+          PersistanceStorageKey.CURRENT_LINEUP_STATE,
+          JSON.stringify(updatedPlayers)
+        );
+        return updatedPlayers;
     }
 
     const updatedLineup = gameState.lineup.map(p => {
@@ -1713,8 +1826,6 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   // --- EXPOSE VALUE ---
   const value = {
     gameState,
-    isSubmitted,
-    setisSubmitted,
     saveGame,
 
     lineupList,
@@ -1723,6 +1834,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     startNewLineup,
     switchLineup,
     deleteLineup,
+    overwriteLineup,
+    duplicateLineup,
 
     getAvailablePositions,
     addPlayer,
