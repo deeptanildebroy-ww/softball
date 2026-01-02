@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { FlatList, KeyboardAvoidingView, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import dayjs from 'dayjs';
@@ -103,8 +103,7 @@ const MyLineUps: React.FC = () => {
   // Local State
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
-  const [submittedModalVisible, setSubmittedModalVisible] = useState(false);
-  const [renameModalVisible, setRenameModalVisible] = useState(false);
+  const [lineupActionStep, setLineupActionStep] = useState(0);
   const [pendingRenameId, setPendingRenameId] = useState<string | null>(null);
   const [pendingRenameValue, setPendingRenameValue] = useState('');
 
@@ -126,7 +125,7 @@ const MyLineUps: React.FC = () => {
     if (!selectedGame.isSubmitted) {
       console.log('selectedGame', selectedGame);
       setSelectedGameId(selectedGame?.id as string);
-      setSubmittedModalVisible(true);
+      setLineupActionStep(1);
       return;
     }
 
@@ -138,17 +137,21 @@ const MyLineUps: React.FC = () => {
 
   }, [lineupList, navigation, setActiveLogId, switchLineup]);
 
-  const closeSubmittedModal = useCallback(() => {
-    setSubmittedModalVisible(false);
+
+  const closeLineupActionModal = useCallback(() => {
+    setLineupActionStep(0);
     setSelectedGameId(null);
+    setPendingRenameId(null);
+    setPendingRenameValue('');
   }, []);
 
   const handleOverwriteExisting = useCallback(() => {
     console.log('selectedS', selectedGameId);
     switchLineup(selectedGameId as string);
-    setSubmittedModalVisible(false);
+    setLineupActionStep(0);
     navigation.navigate(Screens.CreateGameLinesUp);
   }, [selectedGameId, setActiveLogId, navigation]);
+
 
   const handleCreateNewLineup = useCallback(() => {
     if (!selectedGameId) return;
@@ -157,19 +160,12 @@ const MyLineUps: React.FC = () => {
     if (!duplicatedLineup) return;
 
     const normalizedId = String(duplicatedLineup.id);
+    // console.log('duplicatedLineup>>>>>', normalizedId);
     setActiveLogId(normalizedId);
-    setSubmittedModalVisible(false);
-    setSelectedGameId(null);
-    setPendingRenameId(normalizedId);
-    setPendingRenameValue(duplicatedLineup.name ?? '');
-    setRenameModalVisible(true);
+    setLineupActionStep(2);
   }, [selectedGameId, duplicateLineup, setActiveLogId]);
 
-  const closeRenameModal = useCallback(() => {
-    setRenameModalVisible(false);
-    setPendingRenameId(null);
-    setPendingRenameValue('');
-  }, []);
+
 
   const handleRenameSubmit = useCallback(() => {
     if (!pendingRenameId) return;
@@ -183,9 +179,9 @@ const MyLineUps: React.FC = () => {
     const renamed = renameLineup(pendingRenameId, trimmed);
     if (!renamed) return;
 
-    closeRenameModal();
+    closeLineupActionModal();
     navigation.navigate(Screens.CreateGameLinesUp);
-  }, [pendingRenameId, pendingRenameValue, renameLineup, closeRenameModal, navigation]);
+  }, [pendingRenameId, pendingRenameValue, renameLineup, closeLineupActionModal, navigation]);
 
 
   const confirmDelete = useCallback(() => {
@@ -302,90 +298,92 @@ const MyLineUps: React.FC = () => {
       </WWModal>
 
       <WWModal
-        isVisible={submittedModalVisible}
-        onRequestClose={closeSubmittedModal}
+        isVisible={lineupActionStep > 0}
+        onRequestClose={closeLineupActionModal}
       >
-        <ModalHeader title="Would you like to create a new lineup or overwrite the existing." />
+        {lineupActionStep === 1 ? (
+          <>
+            <ModalHeader title="Would you like to create a new lineup or overwrite the existing." />
 
-        <WWView style={styles.modalContent}>
+            <WWView style={styles.modalContent}>
 
-          <WWBlankSpace height={20} />
+              <WWBlankSpace height={20} />
 
-          <WWView style={{ flexDirection: 'row', gap: 12 }}>
-            <WWView style={{ flex: 1 }}>
-              <WWButton
-                label="Overwrite"
-                type="filled"
-                onPress={handleOverwriteExisting}
-                rightIcon={<LottieView
-                  style={{ height: 30, width: 40 }}
-                  source={AnimatedFile.WhiteArrow}
-                  autoPlay
-                  loop
-                />}
-              />
+              <WWView style={{ flexDirection: 'row', gap: 12 }}>
+                <WWView style={{ flex: 1 }}>
+                  <WWButton
+                    label="Overwrite"
+                    type="filled"
+                    onPress={handleOverwriteExisting}
+                    rightIcon={<LottieView
+                      style={{ height: 30, width: 40 }}
+                      source={AnimatedFile.WhiteArrow}
+                      autoPlay
+                      loop
+                    />}
+                  />
+                </WWView>
+                <WWView style={{ flex: 1 }}>
+                  <WWButton
+                    label="Create New Lineup"
+                    type="outline"
+                    onPress={handleCreateNewLineup}
+                    rightIcon={<LottieView
+                      style={{ height: 30, width: 40 }}
+                      source={AnimatedFile.BlueArrow}
+                      autoPlay
+                      loop
+                    />}
+                  />
+                </WWView>
+              </WWView>
             </WWView>
-            <WWView style={{ flex: 1 }}>
-              <WWButton
-                label="Create New Lineup"
-                type="outline"
-                onPress={handleCreateNewLineup}
-                rightIcon={<LottieView
-                  style={{ height: 30, width: 40 }}
-                  source={AnimatedFile.BlueArrow}
-                  autoPlay
-                  loop
-                />}
-              />
-            </WWView>
-          </WWView>
-        </WWView>
-      </WWModal>
-
-      <WWModal
-        isVisible={renameModalVisible}
-        onRequestClose={closeRenameModal}
-      >
-        <ModalHeader title="Create a New LineUp" />
-
-        <WWView style={styles.modalContent}>
-          {/* <WWText color={color[ColorName.grey1]} style={{ textAlign: 'center' }}>
+          </>
+        ) : (
+          <>
+            <ModalHeader title="Create a New LineUp" />
+            <KeyboardAvoidingView>
+              <WWView style={styles.modalContent}>
+                {/* <WWText color={color[ColorName.grey1]} style={{ textAlign: 'center' }}>
             Give a name to your duplicated lineup before continuing.
           </WWText> */}
 
-          <WWBlankSpace height={20} />
+                <WWBlankSpace height={10} />
 
-          <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 18 }}>
-            Line-up Name
-          </WWText>
-          <WWTextInput
-            placeholder="Enter lineup name"
-            value={pendingRenameValue}
-            onChangeText={setPendingRenameValue}
-            autoFocus
-          />
+                <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 8 }}>
+                  Line-up Name
+                </WWText>
+                <WWTextInput
+                  placeholder="Enter lineup name"
+                  value={pendingRenameValue}
+                  onChangeText={setPendingRenameValue}
+                  autoFocus
+                />
 
-          <WWBlankSpace height={24} />
+                <WWBlankSpace height={24} />
 
-          <WWView style={{ flexDirection: 'row', gap: 12 }}>
-            <WWView style={{ flex: 1 }}>
-              <WWButton
-                label="Cancel"
-                type="outline"
-                onPress={closeRenameModal}
-                rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-              />
-            </WWView>
-            <WWView style={{ flex: 1 }}>
-              <WWButton
-                label="Save"
-                type="filled"
-                onPress={handleRenameSubmit}
-                rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-              />
-            </WWView>
-          </WWView>
-        </WWView>
+                <WWView style={{ flexDirection: 'row', gap: 12 }}>
+                  <WWView style={{ flex: 1 }}>
+                    <WWButton
+                      label="Cancel"
+                      type="outline"
+                      onPress={closeLineupActionModal}
+                      rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
+                    />
+                  </WWView>
+                  <WWView style={{ flex: 1 }}>
+                    <WWButton
+                      label="Save"
+                      type="filled"
+                      onPress={handleRenameSubmit}
+                      rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                    />
+                  </WWView>
+                </WWView>
+              </WWView>
+            </KeyboardAvoidingView>
+          </>
+        )}
       </WWModal>
     </PageBackground>
   );
@@ -459,7 +457,7 @@ const GameListingStyles = createStyle(({ wp, hp }) => ({
     elevation: 8,
   },
   modalContent: {
-    backgroundColor: "white",
+    backgroundColor: "#fff",
     // paddingTop: hp(4),
     paddingBottom: hp(4),
     // paddingTop: hp(4),
