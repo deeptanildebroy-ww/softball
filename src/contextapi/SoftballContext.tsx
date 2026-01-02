@@ -66,6 +66,7 @@ interface SoftballContextType {
   deleteLineup: (id: string) => void;
   overwriteLineup: (id: string) => SoftballLineup | null;
   duplicateLineup: (id: string) => SoftballLineup | null;
+  renameLineup: (id: string, newName: string) => SoftballLineup | null;
 
 
   getAvailablePositions: () => { label: string; value: string }[];
@@ -75,7 +76,7 @@ interface SoftballContextType {
   resetGame: () => void;
   validateFullLineup: () => { error: boolean; message?: string; requiresAction?: string };
   assignFlexFieldingPosition: (flexId: string, replacedPlayerId: string) => void;
-  moveToBenchAndAddDP: (playerId: string, dpPlayerData: Player) => void;
+  AssignDPandMoveToFlex: (playerId: string, dpPlayerData: Player) => void;
   swapPlayersProperties: (idA: string, idB: string) => void;
   swapFieldingPositions: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
@@ -175,43 +176,43 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     if (activeId === id) setActiveId(null);
   }, [activeId]);
 
-  const overwriteLineup = useCallback((id: string) => {
-    const target = lineupList.find(l => String(l.id) === String(id));
+  // const overwriteLineup = useCallback((id: string) => {
+  //   const target = lineupList.find(l => String(l.id) === String(id));
 
-    if (!target) {
-      showToast({ type: "warning", title: "Lineup not found", message: "Unable to overwrite lineup." });
-      return null;
-    }
+  //   if (!target) {
+  //     showToast({ type: "warning", title: "Lineup not found", message: "Unable to overwrite lineup." });
+  //     return null;
+  //   }
 
-    const updated: SoftballLineup = {
-      ...target,
-      lineup: [],
-      fieldPositions: {},
-      status: {
-        activePlayerCount: 0,
-        reentries: {},
-        subsUsed: {},
-        ops: []
-      },
-      isSubmitted: false,
-      vacantPosition: null
-    };
+  //   const updated: SoftballLineup = {
+  //     ...target,
+  //     lineup: [],
+  //     fieldPositions: {},
+  //     status: {
+  //       activePlayerCount: 0,
+  //       reentries: {},
+  //       subsUsed: {},
+  //       ops: []
+  //     },
+  //     isSubmitted: false,
+  //     vacantPosition: null
+  //   };
 
-    saveGame(updated);
-    setActiveId(String(id));
-    StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, updated);
+  //   saveGame(updated);
+  //   setActiveId(String(id));
+  //   StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, updated);
 
-    saveGameLog({
-      id: generateUUID(),
-      log: `${target.name} reset to draft state for editing.`,
-      type: 'info',
-      timestamp: new Date().toISOString()
-    });
+  //   saveGameLog({
+  //     id: generateUUID(),
+  //     log: `${target.name} reset to draft state for editing.`,
+  //     type: 'info',
+  //     timestamp: new Date().toISOString()
+  //   });
 
-    showToast({ type: "success", title: "Lineup Reset", message: `${target.name} is ready to edit.` });
+  //   showToast({ type: "success", title: "Lineup Reset", message: `${target.name} is ready to edit.` });
 
-    return updated;
-  }, [lineupList, saveGame, setActiveId, saveGameLog]);
+  //   return updated;
+  // }, [lineupList, saveGame, setActiveId, saveGameLog]);
 
   const duplicateLineup = useCallback((id: string) => {
     const source = lineupList.find(l => String(l.id) === String(id));
@@ -254,17 +255,55 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     setActiveId(String(newId));
     StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, duplicated);
 
-    saveGameLog({
-      id: generateUUID(),
-      log: `${source.name} duplicated as ${copyName}.`,
-      type: 'success',
-      timestamp: new Date().toISOString()
-    });
+    // saveGameLog({
+    //   id: generateUUID(),
+    //   log: `${source.name} duplicated as ${copyName}.`,
+    //   type: 'success',
+    //   timestamp: new Date().toISOString()
+    // });
 
-    showToast({ type: "success", title: "Lineup Copied", message: `${copyName} created.` });
+    // showToast({ type: "success", title: "Lineup Copied", message: `${copyName} created.` });
 
     return duplicated;
   }, [lineupList, saveGame, setActiveId, saveGameLog]);
+
+  const renameLineup = useCallback((id: string, newName: string) => {
+    const trimmedName = newName.trim();
+
+    if (!trimmedName) {
+      showToast({ type: "warning", title: "Invalid Name", message: "Lineup name cannot be empty." });
+      return null;
+    }
+
+    const target = lineupList.find(l => String(l.id) === String(id));
+
+    if (!target) {
+      showToast({ type: "warning", title: "Lineup not found", message: "Unable to rename lineup." });
+      return null;
+    }
+
+    const renamedLineup: SoftballLineup = {
+      ...target,
+      name: trimmedName,
+    };
+
+    saveGame(renamedLineup);
+
+    if (String(activeId) === String(id)) {
+      StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, renamedLineup);
+    }
+
+    // saveGameLog({
+    //   id: generateUUID(),
+    //   log: `${target.name} renamed to ${trimmedName}.`,
+    //   type: 'info',
+    //   timestamp: new Date().toISOString()
+    // });
+
+    // showToast({ type: "success", title: "Lineup Renamed", message: `${trimmedName} saved.` });
+
+    return renamedLineup;
+  }, [lineupList, saveGame, activeId, saveGameLog]);
 
   // --- TOAST HELPER ---
   const toastError = useCallback((message: string) => {
@@ -551,13 +590,16 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return p;
     });
 
-    console.log('reorderedLineup', reorderedLineup);
+    const remainingFieldPositions = Object.keys(updatedFieldPositions);
+    
+    
 
 
     saveGame({
       ...gameState,
       lineup: reorderedLineup,
       fieldPositions: updatedFieldPositions,
+      vacantPosition: null,
       status: {
         ...gameState.status,
         activePlayerCount: reorderedLineup.filter(p => p.starter && !p.isBenched).length
@@ -613,7 +655,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     if (hasDP && !hasFlex && fieldingPlayers.length === 9) {
       return {
         error: true,
-        message: "Add a FLEX player to complete 10-player lineup.",
+        message: "You need to add a FLEX player to complete the lineup.",
         requiresAction: 'needFLEX'
       };
     }
@@ -726,7 +768,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   }, [gameState, saveGame]);
 
 
-  const moveToBenchAndAddDP = useCallback((playerId: string, dpPlayerData: Player) => {
+  const AssignDPandMoveToFlex = useCallback((playerId: string, dpPlayerData: Player) => {
     const player = gameState.lineup.find(p => p.id === playerId);
 
     if (!player) {
@@ -747,14 +789,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       if (p.id === playerId) {
         return {
           ...p,
-          isBenched: true,
-          batting: false,
-          fielding: false,
-          position: 'BENCH',
-          originalPosition: 'BENCH',
-          battingOrder: null, // Remove from batting order
-          type: 'BENCH' as PlayerType,
-          originalType: p.originalType || p.type // Preserve original for re-entry
+          battingOrder: null,
+          type: 'FLEX' as PlayerType,
+          originalType: 'FLEX'
         };
       }
       return p;
@@ -1834,8 +1871,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     startNewLineup,
     switchLineup,
     deleteLineup,
-    overwriteLineup,
+    // overwriteLineup,
     duplicateLineup,
+    renameLineup,
 
     getAvailablePositions,
     addPlayer,
@@ -1844,7 +1882,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     resetGame,
     validateFullLineup,
     assignFlexFieldingPosition,
-    moveToBenchAndAddDP,
+    AssignDPandMoveToFlex,
     swapPlayersProperties,
     swapFieldingPositions,
     substitute,

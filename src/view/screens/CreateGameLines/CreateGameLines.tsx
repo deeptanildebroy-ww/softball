@@ -34,7 +34,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState,saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexFieldingPosition, moveToBenchAndAddDP } = useSoftballRulesEngine();
+    const { gameState,saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexFieldingPosition, AssignDPandMoveToFlex } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -120,7 +120,7 @@ export default function CreateGameLines() {
 
         console.log(activePlayers, 'asdfgh');
 
-        const fieldingCount = activePlayers.filter(p => p.fielding).length;
+        const fieldingCount = activePlayers.filter(p => p.fielding && p.type !== "FLEX").length;
 
 
 
@@ -173,7 +173,7 @@ export default function CreateGameLines() {
                     buttonText="Edit"
                     buttonVariant="white"
                     onButtonPress={() => handleButtonPress(item.id)}
-                    notAllowedDelete={true}
+                    // notAllowedDelete={true}
                     onDelete={(id) => {
                         setDeleteConfirmationModal(true)
                         deleteUserRef.current = id;
@@ -732,7 +732,7 @@ export default function CreateGameLines() {
                 additionalStyles={{ maxHeight: "90%" }}
             >
                 <ModalHeader
-                    title="Move a Fielder to Bench"
+                    title="Move a Player to FLEX"
                     onClose={() => {
                         setShowBenchPlayerModal(false);
                         setPendingDPPlayer(null);
@@ -756,9 +756,9 @@ export default function CreateGameLines() {
                         <BlueInfoCard
                             heading="To add DP + FLEX (10-player lineup):"
                             bulletPoints={[
-                                "Select which fielder should move to the bench",
+                                "Select which fielder should move to the FLEX position",
                                 "The DP will be added (batting only)",
-                                "Then you can add FLEX to fill the vacant field position"
+                                "The Player will be assigned as FLEX"
                             ]}
                         />
 
@@ -778,12 +778,12 @@ export default function CreateGameLines() {
                                     variant="white"
                                     showKebabIcon={false}
                                     showButton={true}
-                                    buttonText="Move to Bench"
+                                    buttonText="Move to Flex"
                                     buttonVariant="orange"
                                     onButtonPress={(id) => {
 
                                         // 2. Bench the selected player
-                                        moveToBenchAndAddDP(id, pendingDPPlayer)
+                                        AssignDPandMoveToFlex(id, pendingDPPlayer)
 
 
                                         // 1. Add the DP
