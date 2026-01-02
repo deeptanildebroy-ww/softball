@@ -160,6 +160,7 @@ const MyLineUps: React.FC = () => {
     if (!duplicatedLineup) return;
 
     const normalizedId = String(duplicatedLineup.id);
+    setPendingRenameId(normalizedId);
     // console.log('duplicatedLineup>>>>>', normalizedId);
     setActiveLogId(normalizedId);
     setLineupActionStep(2);
