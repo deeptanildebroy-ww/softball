@@ -326,7 +326,7 @@ const MyLineUps: React.FC = () => {
                 </WWView>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Create New Lineup"
+                    label="Create New"
                     type="outline"
                     onPress={handleCreateNewLineup}
                     rightIcon={<LottieView
