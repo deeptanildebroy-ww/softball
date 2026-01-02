@@ -75,7 +75,7 @@ const GameCard: React.FC<{
         </WWText>
 
         <TouchableOpacity onPress={onDelete} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <IconComponent.DeleteIcon width={24} height={24} fill="#ff0000ff" />
+          <IconComponent.DeleteIcon width={24} height={24} fill="#ff0000ff" />
         </TouchableOpacity>
       </WWView>
     </TouchableOpacity>
@@ -115,87 +115,87 @@ const MyLineUps: React.FC = () => {
 
   // --- HANDLERS ---
 
-    const handleGameSelect = useCallback((gameId: string) => {
-        const selectedGame = lineupList.find(g => String(g.id) === String(gameId));
+  const handleGameSelect = useCallback((gameId: string) => {
+    const selectedGame = lineupList.find(g => String(g.id) === String(gameId));
 
-        if (!selectedGame) return;
+    if (!selectedGame) return;
 
-        const normalizedId = String(selectedGame.id);
-        setSelectedGameId(normalizedId);
+    const normalizedId = String(selectedGame.id);
+    setSelectedGameId(normalizedId);
 
-        if (!selectedGame.isSubmitted) {
-            console.log('selectedGame', selectedGame);
-            setSelectedGameId(selectedGame?.id as string);
-            setSubmittedModalVisible(true);
-            return;
-        }
+    if (!selectedGame.isSubmitted) {
+      console.log('selectedGame', selectedGame);
+      setSelectedGameId(selectedGame?.id as string);
+      setSubmittedModalVisible(true);
+      return;
+    }
 
-        switchLineup(normalizedId);
-        setActiveLogId(normalizedId);
-        navigation.navigate(Screens.TabScreen);
+    switchLineup(normalizedId);
+    setActiveLogId(normalizedId);
+    navigation.navigate(Screens.TabScreen);
 
-        // navigation.navigate(Screens.CreateGameLinesUp);
+    // navigation.navigate(Screens.CreateGameLinesUp);
 
-    }, [lineupList, navigation, setActiveLogId, switchLineup]);
+  }, [lineupList, navigation, setActiveLogId, switchLineup]);
 
-    const closeSubmittedModal = useCallback(() => {
-        setSubmittedModalVisible(false);
-        setSelectedGameId(null);
-    }, []);
+  const closeSubmittedModal = useCallback(() => {
+    setSubmittedModalVisible(false);
+    setSelectedGameId(null);
+  }, []);
 
-    const handleOverwriteExisting = useCallback(() => {
-        console.log('selectedS',selectedGameId);
-        switchLineup(selectedGameId as string);
-        navigation.navigate(Screens.CreateGameLinesUp);
-        setSubmittedModalVisible(false);
-    }, [selectedGameId, setActiveLogId, navigation]);
+  const handleOverwriteExisting = useCallback(() => {
+    console.log('selectedS', selectedGameId);
+    switchLineup(selectedGameId as string);
+    setSubmittedModalVisible(false);
+    navigation.navigate(Screens.CreateGameLinesUp);
+  }, [selectedGameId, setActiveLogId, navigation]);
 
-    const handleCreateNewLineup = useCallback(() => {
-        if (!selectedGameId) return;
+  const handleCreateNewLineup = useCallback(() => {
+    if (!selectedGameId) return;
 
-        const duplicatedLineup = duplicateLineup(selectedGameId);
-        if (!duplicatedLineup) return;
+    const duplicatedLineup = duplicateLineup(selectedGameId);
+    if (!duplicatedLineup) return;
 
-        const normalizedId = String(duplicatedLineup.id);
-        setActiveLogId(normalizedId);
-        setSubmittedModalVisible(false);
-        setSelectedGameId(null);
-        setPendingRenameId(normalizedId);
-        setPendingRenameValue(duplicatedLineup.name ?? '');
-        setRenameModalVisible(true);
-    }, [selectedGameId, duplicateLineup, setActiveLogId]);
+    const normalizedId = String(duplicatedLineup.id);
+    setActiveLogId(normalizedId);
+    setSubmittedModalVisible(false);
+    setSelectedGameId(null);
+    setPendingRenameId(normalizedId);
+    setPendingRenameValue(duplicatedLineup.name ?? '');
+    setRenameModalVisible(true);
+  }, [selectedGameId, duplicateLineup, setActiveLogId]);
 
-    const closeRenameModal = useCallback(() => {
-        setRenameModalVisible(false);
-        setPendingRenameId(null);
-        setPendingRenameValue('');
-    }, []);
+  const closeRenameModal = useCallback(() => {
+    setRenameModalVisible(false);
+    setPendingRenameId(null);
+    setPendingRenameValue('');
+  }, []);
 
-    const handleRenameSubmit = useCallback(() => {
-        if (!pendingRenameId) return;
+  const handleRenameSubmit = useCallback(() => {
+    if (!pendingRenameId) return;
 
-        const trimmed = pendingRenameValue.trim();
-        if (!trimmed) {
-            showToast({ type: "warning", title: "Invalid Name", message: "Please enter a lineup name." });
-            return;
-        }
+    const trimmed = pendingRenameValue.trim();
+    if (!trimmed) {
+      showToast({ type: "warning", title: "Invalid Name", message: "Please enter a lineup name." });
+      return;
+    }
 
-        const renamed = renameLineup(pendingRenameId, trimmed);
-        if (!renamed) return;
+    const renamed = renameLineup(pendingRenameId, trimmed);
+    if (!renamed) return;
 
-        closeRenameModal();
-        navigation.navigate(Screens.CreateGameLinesUp);
-    }, [pendingRenameId, pendingRenameValue, renameLineup, closeRenameModal, navigation]);
+    closeRenameModal();
+    navigation.navigate(Screens.CreateGameLinesUp);
+  }, [pendingRenameId, pendingRenameValue, renameLineup, closeRenameModal, navigation]);
 
 
-    const confirmDelete = useCallback(() => {
-        if (selectedGameId) {
-            deleteLineup(selectedGameId);
-            setDeleteModalVisible(false);
-            setSelectedGameId(null);
-            showToast({ type: "success", title: "Deleted", message: "Lineup deleted successfully." });
-        }
-    }, [selectedGameId, deleteLineup]);
+  const confirmDelete = useCallback(() => {
+    if (selectedGameId) {
+      deleteLineup(selectedGameId);
+      setDeleteModalVisible(false);
+      setSelectedGameId(null);
+      showToast({ type: "success", title: "Deleted", message: "Lineup deleted successfully." });
+    }
+  }, [selectedGameId, deleteLineup]);
 
   // --- RENDER ITEM ---
   const renderItem = useCallback(({ item }: { item: any }) => (
@@ -245,7 +245,7 @@ const MyLineUps: React.FC = () => {
                 <WWButton
                   label="Create New LineUp"
                   labelStyle={{ textAlign: 'center' }}
-                  onPress={() =>navigation.navigate(Screens.CreateLineUp)}
+                  onPress={() => navigation.navigate(Screens.CreateLineUp)}
                 />
               </WWView>
             }
