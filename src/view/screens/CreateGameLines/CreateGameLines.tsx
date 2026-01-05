@@ -133,37 +133,37 @@ export default function CreateGameLines() {
             addPlayer(playerData);
 
             // SUCCESS: Check if overlay is needed
-            const lineup = gameState.lineup;
-            const hasDP = lineup.some(p => p.type === "DP");
-            const hasFlex = lineup.some(p => p.type === "FLEX");
+            // const lineup = gameState.lineup;
+            // const hasDP = lineup.some(p => p.type === "DP");
+            // const hasFlex = lineup.some(p => p.type === "FLEX");
 
-            // Show overlay whenever DP is added but FLEX doesn't exist
-            if (playerData.position === "DP" && !hasFlex) {
-                setPromptType('needFLEX');
-                setShowDPFlexPrompt(true);
-                return;
-            }
+            // // Show overlay whenever DP is added but FLEX doesn't exist
+            // if (playerData.position === "DP" && !hasFlex) {
+            //     setPromptType('needFLEX');
+            //     setShowDPFlexPrompt(true);
+            //     return;
+            // }
 
-            // Show overlay whenever FLEX is added but DP doesn't exist
-            if (playerData.position === "FLEX" && !hasDP) {
-                setPromptType('needDP');
-                setShowDPFlexPrompt(true);
-                return;
-            }
+            // // Show overlay whenever FLEX is added but DP doesn't exist
+            // if (playerData.position === "FLEX" && !hasDP) {
+            //     setPromptType('needDP');
+            //     setShowDPFlexPrompt(true);
+            //     return;
+            // }
 
-            // NEW: Handle when lineup has FLEX but no DP (for any non-DP player addition)
-            if (hasFlex && !hasDP && playerData.position !== "DP") {
-                setPromptType('needDP');
-                setShowDPFlexPrompt(true);
-                return;
-            }
+            // // NEW: Handle when lineup has FLEX but no DP (for any non-DP player addition)
+            // if (hasFlex && !hasDP && playerData.position !== "DP") {
+            //     setPromptType('needDP');
+            //     setShowDPFlexPrompt(true);
+            //     return;
+            // }
 
-            // NEW: Handle when lineup has DP but no FLEX (for any non-FLEX player addition)
-            if (hasDP && !hasFlex && playerData.position !== "FLEX") {
-                setPromptType('needFLEX');
-                setShowDPFlexPrompt(true);
-                return;
-            }
+            // // NEW: Handle when lineup has DP but no FLEX (for any non-FLEX player addition)
+            // if (hasDP && !hasFlex && playerData.position !== "FLEX") {
+            //     setPromptType('needFLEX');
+            //     setShowDPFlexPrompt(true);
+            //     return;
+            // }
 
         } catch (error: any) {
             sheetRef.current?.hide();
@@ -228,6 +228,9 @@ export default function CreateGameLines() {
             else if (hasFlex && !hasDP) {
                 setPromptType('needDP');
                 setShowDPFlexPrompt(true);
+            }
+            else if((!hasDP && !hasFlex) || (hasDP && hasFlex)) {
+                setShowDPFlexPrompt(false);
             }
         }, [gameState.lineup]);
 
@@ -776,6 +779,7 @@ export default function CreateGameLines() {
                                     id={player.id}
                                     title={player.player}
                                     playingPosition={`Playing: ${player.position}`}
+                                    originalPosition={`Original : ${player.originalPosition}`}
                                     showButton={true}
                                     buttonText="Convert to DP"
                                     showKebabIcon={false}
