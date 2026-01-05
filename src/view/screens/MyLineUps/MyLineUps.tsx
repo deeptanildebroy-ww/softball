@@ -138,6 +138,7 @@ const MyLineUps: React.FC = () => {
   }, [lineupList, navigation, setActiveLogId, switchLineup]);
 
 
+
   const closeLineupActionModal = useCallback(() => {
     setLineupActionStep(0);
     setSelectedGameId(null);
@@ -161,7 +162,6 @@ const MyLineUps: React.FC = () => {
 
     const normalizedId = String(duplicatedLineup.id);
     setPendingRenameId(normalizedId);
-    // console.log('duplicatedLineup>>>>>', normalizedId);
     setActiveLogId(normalizedId);
     setLineupActionStep(2);
   }, [selectedGameId, duplicateLineup, setActiveLogId]);
@@ -364,14 +364,14 @@ const MyLineUps: React.FC = () => {
                 <WWBlankSpace height={24} />
 
                 <WWView style={{ flexDirection: 'row', gap: 12 }}>
-                  <WWView style={{ flex: 1 }}>
+                  {/* <WWView style={{ flex: 1 }}>
                     <WWButton
                       label="Cancel"
                       type="outline"
                       onPress={closeLineupActionModal}
                       rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                     />
-                  </WWView>
+                  </WWView> */}
                   <WWView style={{ flex: 1 }}>
                     <WWButton
                       label="Save"
