@@ -163,8 +163,9 @@ const MyLineUps: React.FC = () => {
     const normalizedId = String(duplicatedLineup.id);
     setPendingRenameId(normalizedId);
     setActiveLogId(normalizedId);
+    setPendingRenameValue(duplicatedLineup.name || '');
     setLineupActionStep(2);
-  }, [selectedGameId, duplicateLineup, setActiveLogId]);
+  }, [selectedGameId, duplicateLineup, setActiveLogId, setPendingRenameValue]);
 
 
 
