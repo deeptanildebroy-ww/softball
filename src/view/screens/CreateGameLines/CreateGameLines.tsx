@@ -35,7 +35,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions ,assignFlexToPosition , convertPlayerToDPAndAddFlex , convertPlayerToFlexAndAddDP , assignFlexFieldingPosition} = useSoftballRulesEngine();
+    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition } = useSoftballRulesEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -127,8 +127,22 @@ export default function CreateGameLines() {
         // Handle button actions
     };
 
+    // const handleSelectPlayerForFlexModal = async (type: boolean) => {
+    //     console.log('calllllllllllllllllllllllllllll', type);
+    //     setShowSelectPlayerForFlexModal(type);
+    // }
 
-    const handleAddPlayer = (playerData: any) => {
+    // const handleSelectPositionForFlexModal = async (type: boolean) => {
+    //     setShowSelectPositionForFlexModal(type);
+    // }
+
+    // const handleFlexAssignmentModal = async (type: boolean) => {
+    //     setShowFlexAssignmentModal(type);
+    // }
+
+
+
+    const handleAddPlayer = async (playerData: any) => {
         try {
             addPlayer(playerData);
 
@@ -173,26 +187,35 @@ export default function CreateGameLines() {
 
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.availablePlayers);
-                setShowSelectPlayerForDPModal(true);
+                setTimeout(() => setShowSelectPlayerForDPModal(true), 300);
             }
             else if (error?.requiresModal === 'selectPositionForFlex') {
                 console.log('Opening selectPositionForFlex modal', error);
 
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.vacantPositions);
-                setShowSelectPositionForFlexModal(true);
+                // sheetRef.current?.hide();
+                // await handleSelectPlayerForFlexModal(true);
+                setTimeout(() => setShowSelectPositionForFlexModal(true), 300);
             }
             else if (error?.requiresModal === 'selectPlayerForFlex') {
                 console.log('Opening selectPlayerForFlex modal', error);
                 setPendingDPData(error.dpPlayerData);
                 setAvailableOptions(error.availablePlayers);
-                setShowSelectPlayerForFlexModal(true);
+                console.log('log 1.............',);
+                // sheetRef.current?.hide();
+                console.log('log 2.............',);
+                setTimeout(() => setShowSelectPlayerForFlexModal(true), 300);
+                // await handleSelectPlayerForFlexModal(true);
+                console.log('log 3.............',);
+
             }
             else if (error?.requiresModal === 'assignFlexPosition') {
                 console.log('Opening assignFlexPosition modal', error);
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.availableFielders);
-                setShowFlexAssignmentModal(true);
+                // sheetRef.current?.hide();
+                setTimeout(() => setShowFlexAssignmentModal(true), 300);
             }
             else {
                 console.log('Error type:', typeof error);
@@ -216,23 +239,23 @@ export default function CreateGameLines() {
 
 
     // I want to check whether whether ther is flex and dp in the current lineUp to set the overlay for flex assignment
-        useEffect(() => {
-            // Check if current lineup has both flex and dp players
-            const hasFlex = gameState.lineup.some(player => player.type?.toLowerCase() === 'flex');
-            const hasDP = gameState.lineup.some(player => player.type?.toLowerCase() === 'dp');
+    useEffect(() => {
+        // Check if current lineup has both flex and dp players
+        const hasFlex = gameState.lineup.some(player => player.type?.toLowerCase() === 'flex');
+        const hasDP = gameState.lineup.some(player => player.type?.toLowerCase() === 'dp');
 
-            if (!hasFlex && hasDP) {
-                setPromptType('needFLEX');
-                setShowDPFlexPrompt(true);
-            }
-            else if (hasFlex && !hasDP) {
-                setPromptType('needDP');
-                setShowDPFlexPrompt(true);
-            }
-            else if((!hasDP && !hasFlex) || (hasDP && hasFlex)) {
-                setShowDPFlexPrompt(false);
-            }
-        }, [gameState.lineup]);
+        if (!hasFlex && hasDP) {
+            setPromptType('needFLEX');
+            setShowDPFlexPrompt(true);
+        }
+        else if (hasFlex && !hasDP) {
+            setPromptType('needDP');
+            setShowDPFlexPrompt(true);
+        }
+        else if ((!hasDP && !hasFlex) || (hasDP && hasFlex)) {
+            setShowDPFlexPrompt(false);
+        }
+    }, [gameState.lineup]);
 
 
 
@@ -368,8 +391,8 @@ export default function CreateGameLines() {
         } else {
             setIsReadyToSubmit(true)
         }
-        console.log(res.message,"result");
-        
+        console.log(res.message, "result");
+
     }, [gameState.lineup])
 
 
@@ -774,27 +797,27 @@ export default function CreateGameLines() {
                             {availableOptions
                                 .sort((a, b) => a.battingOrder - b.battingOrder)
                                 .map((player: any) => (
-                                <GradientCard
-                                    key={player.id}
-                                    id={player.id}
-                                    title={player.player}
-                                    playingPosition={`Playing: ${player.position}`}
-                                    originalPosition={`Original : ${player.originalPosition}`}
-                                    showButton={true}
-                                    buttonText="Convert to DP"
-                                    showKebabIcon={false}
-                                    showNumber={true}
-                                    number={player.battingOrder?.toString() || ''}
-                                    buttonVariant='white'
-                                    onButtonPress={(id) => {
-                                        if (pendingFlexData) {
-                                            convertPlayerToDPAndAddFlex(id, pendingFlexData);
-                                        }
-                                        setShowSelectPlayerForDPModal(false);
-                                        setPendingFlexData(null);
-                                    }}
-                                />
-                            ))}
+                                    <GradientCard
+                                        key={player.id}
+                                        id={player.id}
+                                        title={player.player}
+                                        playingPosition={`Playing: ${player.position}`}
+                                        originalPosition={`Original : ${player.originalPosition}`}
+                                        showButton={true}
+                                        buttonText="Convert to DP"
+                                        showKebabIcon={false}
+                                        showNumber={true}
+                                        number={player.battingOrder?.toString() || ''}
+                                        buttonVariant='white'
+                                        onButtonPress={(id) => {
+                                            if (pendingFlexData) {
+                                                convertPlayerToDPAndAddFlex(id, pendingFlexData);
+                                            }
+                                            setShowSelectPlayerForDPModal(false);
+                                            setPendingFlexData(null);
+                                        }}
+                                    />
+                                ))}
                         </ScrollView>
                     </WWView>
                 </WWModal>
@@ -808,16 +831,16 @@ export default function CreateGameLines() {
                         borderBottomLeftRadius: 16,
                         borderBottomRightRadius: 16,
                         maxHeight: hp(70), // Add max height
-                        padding : 16
+                        padding: 16
                     }}>
                         <BlueInfoCard heading="Select which position FLEX should play:" />
 
-                        <WWView style={{
+                        <ScrollView style={{
                             backgroundColor: "white",
                             borderBottomLeftRadius: 16,
                             borderBottomRightRadius: 16,
                             maxHeight: hp(70), // Add max height
-                        }}>
+                        }} showsVerticalScrollIndicator={false}>
                             {availableOptions.map((pos: string) => (
                                 <WWButton
                                     key={pos}
@@ -843,7 +866,7 @@ export default function CreateGameLines() {
                                     }
                                 />
                             ))}
-                        </WWView>
+                        </ScrollView>
                     </WWView>
                 </WWModal>
 
@@ -871,28 +894,28 @@ export default function CreateGameLines() {
                             {availableOptions
                                 .sort((a, b) => a.battingOrder - b.battingOrder)
                                 .map((player: any) => (
-                                <GradientCard
-                                    key={player.id}
-                                    id={player.id}
-                                    title={player.player}
-                                    showKebabIcon={false}
-                                    variant='white'
-                                    playingPosition={`Playing: ${player.position}`}
-                                    originalPosition={`Original: ${player.originalPosition}`}
-                                    showButton={true}
-                                    showNumber={true}
-                                    number={player.battingOrder}
-                                    buttonText="Convert to FLEX"
-                                    buttonVariant="orange"
-                                    onButtonPress={(id) => {
-                                        if (pendingDPData) {
-                                            convertPlayerToFlexAndAddDP(id, pendingDPData);
-                                        }
-                                        setShowSelectPlayerForFlexModal(false);
-                                        setPendingDPData(null);
-                                    }}
-                                />
-                            ))}
+                                    <GradientCard
+                                        key={player.id}
+                                        id={player.id}
+                                        title={player.player}
+                                        showKebabIcon={false}
+                                        variant='white'
+                                        playingPosition={`Playing: ${player.position}`}
+                                        originalPosition={`Original: ${player.originalPosition}`}
+                                        showButton={true}
+                                        showNumber={true}
+                                        number={player.battingOrder}
+                                        buttonText="Convert to FLEX"
+                                        buttonVariant="orange"
+                                        onButtonPress={(id) => {
+                                            if (pendingDPData) {
+                                                convertPlayerToFlexAndAddDP(id, pendingDPData);
+                                            }
+                                            setShowSelectPlayerForFlexModal(false);
+                                            setPendingDPData(null);
+                                        }}
+                                    />
+                                ))}
                             <WWBlankSpace height={hp(2)} />
 
                             <WWButton
@@ -934,11 +957,11 @@ export default function CreateGameLines() {
                     >
                         <ScrollView
                             showsVerticalScrollIndicator={false}
-                                contentContainerStyle={{
-                                    paddingVertical: hp(2),
-                                    paddingHorizontal: 16,
-                                    paddingBottom: hp(2)
-                                }}
+                            contentContainerStyle={{
+                                paddingVertical: hp(2),
+                                paddingHorizontal: 16,
+                                paddingBottom: hp(2)
+                            }}
                         >
                             <BlueInfoCard
                                 heading="Select which fielding player FLEX will replace"

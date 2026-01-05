@@ -43,7 +43,7 @@ export const WWModal: React.FC<WWModalProps> = ({
       hideModalContentWhileAnimating
       {...modalProps}
     >
-      <View style={[{ padding,maxHeight:'90%' }, additionalStyles]}>
+      <View style={[{ padding, maxHeight: '90%' }, additionalStyles]}>
         {children}
       </View>
     </ReactNativeModal>
