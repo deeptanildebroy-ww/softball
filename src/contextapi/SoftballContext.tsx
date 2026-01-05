@@ -47,7 +47,7 @@ export interface SoftballLineup {
   name: string;
   lineup: Player[];
   fieldPositions: Partial<FieldPositions>;
-  isMockup?: boolean;
+  isMock?: boolean;
   isSubmitted?: boolean;
   vacantPosition?: string | null;
   status: GameStatus;
@@ -64,7 +64,6 @@ interface SoftballContextType {
   startNewLineup: (name: string) => void;
   switchLineup: (id: string) => void;
   deleteLineup: (id: string) => void;
-  overwriteLineup: (id: string) => SoftballLineup | null;
   duplicateLineup: (id: string) => SoftballLineup | null;
   renameLineup: (id: string, newName: string) => SoftballLineup | null;
 
@@ -75,8 +74,10 @@ interface SoftballContextType {
   deletePlayer: (playerId: string) => void;
   resetGame: () => void;
   validateFullLineup: () => { error: boolean; message?: string; requiresAction?: string };
-  assignFlexFieldingPosition: (flexId: string, replacedPlayerId: string) => void;
-  AssignDPandMoveToFlex: (playerId: string, dpPlayerData: Player) => void;
+  convertPlayerToDPAndAddFlex : (playerId: string , flexPlayerData: Player) => void;
+  convertPlayerToFlexAndAddDP : (playerId: string , dpPlayerData: Player) => void;
+  assignFlexToPosition : (position: string, flexPlayerData : Player) => void;
+  assignFlexFieldingPosition : (flexPlayerData: Player, replacedPlayerId: string) => void;
   swapPlayersProperties: (idA: string, idB: string) => void;
   swapFieldingPositions: (idA: string, idB: string) => void;
   substitute: (incomingId: string, outgoingId: string) => void;
@@ -316,69 +317,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
   // ==========================================
   // 3. LOGIC FUNCTIONS
-  // ==========================================
+  // =========================================
 
-  // const getAvailablePositions = useCallback(() => {
-  //   const FIELD_ORDER = ["1B", "2B", "3B", "C", "P", "LF", "CF", "RF", "SS"];
-  //   const lineup = gameState?.lineup ?? [];
-
-  //   const takenFieldPositions = lineup
-  //     .filter(p => p.fielding === true)
-  //     .map(p => p.position);
-
-  //   const defensiveCount = takenFieldPositions.length;
-  //   const dpSelected = lineup.some(p => p.type === "DP");
-  //   const flexSelected = lineup.some(p => p.type === "FLEX");
-  //   const totalLineupCount = lineup.length;
-
-  //   const remainingFieldPositions = FIELD_ORDER
-  //     .filter(pos => !takenFieldPositions.includes(pos))
-  //     .map(pos => ({ label: pos, value: pos }));
-
-  //   const dropdown: { label: string; value: string }[] = [];
-
-  //   // Always show remaining field positions if defensive spots < 9
-  //   if (remainingFieldPositions.length == 1 && !flexSelected && dpSelected) {
-  //     dropdown.push({ label: "FLEX", value: "FLEX" });
-  //     dropdown.push({ label: "BENCH", value: "BENCH" });
-  //     return dropdown
-  //   }
-
-  //   if (remainingFieldPositions.length == 0) {
-  //     if (!dpSelected) {
-  //       dropdown.push({ label: "DP", value: "DP" });
-  //     }
-  //     if (!flexSelected) {
-  //       dropdown.push({ label: "FLEX", value: "FLEX" });
-  //     }
-  //     if( !dpSelected && !flexSelected){
-  //       dropdown.push({ label: "BENCH", value: "BENCH" });
-  //     }
-  //     return dropdown
-  //   }
-
-  //   if (defensiveCount <= 9) {
-  //     dropdown.push(...remainingFieldPositions);
-  //     if (!dpSelected) {
-  //       dropdown.push({ label: "DP", value: "DP" });
-
-  //       dropdown.push({ label: "BENCH", value: "BENCH" });
-  //     }
-  //     if (!flexSelected) {
-  //       dropdown.push({ label: "FLEX", value: "FLEX" });
-
-  //       dropdown.push({ label: "BENCH", value: "BENCH" });
-
-  //     }
-  //   }
-  //   dropdown.push({ label: "BENCH", value: "BENCH" });
-
-
-  //   return dropdown;
-  // }, [gameState]);
-
-
-  // Modified 
   const getAvailablePositions = useCallback(() => {
     const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
     const lineup = gameState?.lineup ?? [];
@@ -417,14 +357,125 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
 
   // Modified
+  // const addPlayer = useCallback((newPlayer: Player) => {
+  //   const lineup = gameState.lineup;
+  //   // Check if position already exists (except BENCH)
+  //   if (newPlayer.position !== "BENCH") {
+  //     const exists = lineup.some(ele =>
+  //       ele.position === newPlayer.position || ele.type === newPlayer.position
+  //     );
+  //     if (exists && newPlayer.position !== "FLEX" && newPlayer.position !== "DP") {
+  //       return showToast({
+  //         type: "warning",
+  //         title: "Already exists",
+  //         message: "This position is already filled"
+  //       });
+  //     }
+  //   }
+
+  //   let playerToAdd: Player;
+
+  //   // SCENARIO 1: Adding FLEX (temporary state - no fielding position yet)
+  //   if (newPlayer?.position === "FLEX") {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: true,
+  //       isBenched: false,
+  //       batting: false,
+  //       fielding: gameState.vacantPosition ? true : false, // Temporarily not fielding
+  //       battingOrder: 10,
+  //       // position: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
+  //       // originalPosition: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
+  //       type: "FLEX",
+  //       originalType: "FLEX",
+  //       reentriesUsed: 0,
+  //       pendingPositionAssignment: gameState.vacantPosition ? false : true
+  //     };
+  //   }
+  //   // SCENARIO 2: Adding DP (batting only)
+  //   else if (newPlayer?.position === "DP") {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: true,
+  //       isBenched: false,
+  //       batting: true,
+  //       fielding: false,
+  //       battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+  //       position: "DP",
+  //       originalPosition: "DP",
+  //       type: "DP",
+  //       originalType: "DP",
+  //       reentriesUsed: 0,
+  //     };
+  //   }
+  //   // Scenario 3 : Adding Bench 
+  //   else if (newPlayer?.position === "BENCH") {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: false,
+  //       isBenched: true,
+  //       batting: true,
+  //       fielding: false,
+  //       battingOrder: lineup.filter(p => !p.isBenched).length + 1,
+  //       position: newPlayer.position,
+  //       originalPosition: newPlayer.position,
+  //       type: "BENCH",
+  //       originalType: "BENCH",
+  //       reentriesUsed: 0,
+  //     };
+  //   }
+  //   // for regular player
+  //   else {
+  //     playerToAdd = {
+  //       ...newPlayer,
+  //       id: generateUUID(),
+  //       starter: false,
+  //       isBenched: false,
+  //       batting: true,
+  //       fielding: true,
+  //       battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+  //       position: newPlayer.position,
+  //       originalPosition: newPlayer.position,
+  //       type: "regular",
+  //       originalType: "regular",
+  //       reentriesUsed: 0,
+  //     };
+  //   }
+
+  //   const updatedLineup = [...lineup, playerToAdd];
+  //   let updatedFieldPositions = { ...gameState.fieldPositions };
+
+  //   if (playerToAdd.fielding && playerToAdd.position && playerToAdd.position !== "FLEX") {
+  //     updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
+  //   }
+
+  //   saveGame({
+  //     ...gameState,
+  //     lineup: updatedLineup,
+  //     fieldPositions: updatedFieldPositions,
+  //     status: {
+  //       ...gameState.status,
+  //       activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+  //     }
+  //   });
+
+  //   showToast({
+  //     type: "success",
+  //     title: "Player added",
+  //     message: `${playerToAdd.player} has been added.`
+  //   });
+  // }, [gameState, saveGame]);
+
   const addPlayer = useCallback((newPlayer: Player) => {
     const lineup = gameState.lineup;
-    // Check if position already exists (except BENCH)
-    if (newPlayer.position !== "BENCH") {
-      const exists = lineup.some(ele =>
-        ele.position === newPlayer.position || ele.type === newPlayer.position
-      );
-      if (exists && newPlayer.position !== "FLEX" && newPlayer.position !== "DP") {
+
+    // Basic validation: Check if position already exists (except BENCH/FLEX/DP)
+    if (newPlayer.position !== "BENCH" && newPlayer.position !== "FLEX" && newPlayer.position !== "DP") {
+      const exists = lineup.some(ele => ele.position === newPlayer.position);
+      if (exists) {
         return showToast({
           type: "warning",
           title: "Already exists",
@@ -433,29 +484,139 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
-    let playerToAdd: Player;
+    const hasDP = lineup.some(p => p.type === "DP");
+    const hasFlex = lineup.some(p => p.type === "FLEX");
+    const fieldingCount = lineup.filter(p => p.fielding && !p.isBenched).length;
 
-    // SCENARIO 1: Adding FLEX (temporary state - no fielding position yet)
-    if (newPlayer?.position === "FLEX") {
-      playerToAdd = {
-        ...newPlayer,
-        id: generateUUID(),
-        starter: true,
-        isBenched: false,
-        batting: false,
-        fielding: gameState.vacantPosition ? true : false, // Temporarily not fielding
-        battingOrder: 10,
-        position: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
-        originalPosition: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
-        type: "FLEX",
-        originalType: "FLEX",
-        reentriesUsed: 0,
-        pendingPositionAssignment: gameState.vacantPosition ? false : true
+    // ============================================
+    // SCENARIO 1: Adding FLEX (No DP exists yet)
+    // ============================================
+    if (newPlayer?.position === "FLEX" && !hasDP) {
+
+      // CASE 1A: 9 players already fielding - need to convert one to DP
+      if (fieldingCount === 9) {
+        throw {
+          requiresModal: 'selectPlayerForDP',
+          flexPlayerData: newPlayer,
+          availablePlayers: lineup.filter(p => p.fielding && !p.isBenched)
+        };
+      }
+
+      // CASE 1B: Less than 9 players - need to select vacant position for FLEX
+      else {
+        const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+        const takenPositions = lineup.filter(p => p.fielding).map(p => p.position);
+        const vacantPositions = FIELD_ORDER.filter(pos => !takenPositions.includes(pos));
+
+        if (vacantPositions.length === 0) {
+          return showToast({
+            type: "error",
+            title: "No Positions Available",
+            message: "All field positions are taken."
+          });
+        }
+
+        throw {
+          requiresModal: 'selectPositionForFlex',
+          flexPlayerData: newPlayer,
+          vacantPositions: vacantPositions
+        };
+      }
+    }
+
+    // ============================================
+    // SCENARIO 2: Adding FLEX (DP already exists)
+    // ============================================
+  if (newPlayer?.position === "FLEX" && hasDP) {
+
+    const FIELD_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+    const takenPositions = lineup.filter(p => p.fielding).map(p => p.position);
+    const vacantPositions = FIELD_ORDER.filter(pos => !takenPositions.includes(pos));
+    
+    // CASE 2A: There are vacant positions - show modal to select
+    if (vacantPositions.length > 0) {
+      throw {
+        requiresModal: 'selectPositionForFlex',
+        flexPlayerData: newPlayer,
+        vacantPositions: vacantPositions
       };
     }
-    // SCENARIO 2: Adding DP (batting only)
-    else if (newPlayer?.position === "DP") {
-      playerToAdd = {
+    
+    // CASE 2B: All 9 positions filled - need to replace someone
+    else if (fieldingCount === 9) {
+      throw {
+        requiresModal: 'assignFlexPosition',
+        flexPlayerData: newPlayer,
+        availableFielders: lineup.filter(p => p.fielding && !p.isBenched && p.type !== 'DP')
+      };
+    }
+    
+    // CASE 2C: Edge case - shouldn't happen
+    else {
+      return showToast({
+        type: "error",
+        title: "Invalid State",
+        message: "Cannot add FLEX in current lineup state."
+      });
+    }
+  }
+
+    // ============================================
+    // SCENARIO 3: Adding DP (No FLEX exists yet)
+    // ============================================
+    if (newPlayer?.position === "DP" && !hasFlex) {
+
+      // CASE 3A: 9 players fielding - need to convert one to FLEX
+      if (fieldingCount === 9) {
+        throw {
+          requiresModal: 'selectPlayerForFlex',
+          dpPlayerData: newPlayer,
+          availablePlayers: lineup.filter(p => p.fielding && !p.isBenched)
+        };
+      }
+
+      // CASE 3B: Less than 9 players - add DP normally
+      else {
+        const playerToAdd: Player = {
+          ...newPlayer,
+          id: generateUUID(),
+          starter: true,
+          isBenched: false,
+          batting: true,
+          fielding: false,
+          battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+          position: "DP",
+          originalPosition: "DP",
+          type: "DP",
+          originalType: "DP",
+          reentriesUsed: 0,
+        };
+
+        const updatedLineup = [...lineup, playerToAdd];
+
+        saveGame({
+          ...gameState,
+          lineup: updatedLineup,
+          fieldPositions: gameState.fieldPositions,
+          status: {
+            ...gameState.status,
+            activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+          }
+        });
+
+        return showToast({
+          type: "success",
+          title: "DP Added",
+          message: `${playerToAdd.player} has been added.`
+        });
+      }
+    }
+
+    // ============================================
+    // SCENARIO 4: Adding DP (FLEX already exists)
+    // ============================================
+    if (newPlayer?.position === "DP" && hasFlex) {
+      const playerToAdd: Player = {
         ...newPlayer,
         id: generateUUID(),
         starter: true,
@@ -469,10 +630,31 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         originalType: "DP",
         reentriesUsed: 0,
       };
+
+      const updatedLineup = [...lineup, playerToAdd];
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup,
+        fieldPositions: gameState.fieldPositions,
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+        }
+      });
+
+      return showToast({
+        type: "success",
+        title: "DP Added",
+        message: `${playerToAdd.player} has been added.`
+      });
     }
-    // Scenario 3 : Adding Bench 
-    else if (newPlayer?.position === "BENCH") {
-      playerToAdd = {
+
+    // ============================================
+    // BENCH PLAYER
+    // ============================================
+    if (newPlayer?.position === "BENCH") {
+      const playerToAdd: Player = {
         ...newPlayer,
         id: generateUUID(),
         starter: false,
@@ -480,37 +662,53 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         batting: true,
         fielding: false,
         battingOrder: lineup.filter(p => !p.isBenched).length + 1,
-        position: newPlayer.position,
-        originalPosition: newPlayer.position,
+        position: "BENCH",
+        originalPosition: "BENCH",
         type: "BENCH",
         originalType: "BENCH",
         reentriesUsed: 0,
       };
+
+      const updatedLineup = [...lineup, playerToAdd];
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup,
+        fieldPositions: gameState.fieldPositions,
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+        }
+      });
+
+      return showToast({
+        type: "success",
+        title: "Bench Player Added",
+        message: `${playerToAdd.player} added to bench.`
+      });
     }
-    // for regular player
-    else {
-      playerToAdd = {
-        ...newPlayer,
-        id: generateUUID(),
-        starter: false,
-        isBenched: false,
-        batting: true,
-        fielding: true,
-        battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
-        position: newPlayer.position,
-        originalPosition: newPlayer.position,
-        type: "regular",
-        originalType: "regular",
-        reentriesUsed: 0,
-      };
-    }
+
+    // ============================================
+    // REGULAR FIELDING PLAYER
+    // ============================================
+    const playerToAdd: Player = {
+      ...newPlayer,
+      id: generateUUID(),
+      starter: true,
+      isBenched: false,
+      batting: true,
+      fielding: true,
+      battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+      position: newPlayer.position,
+      originalPosition: newPlayer.position,
+      type: "regular",
+      originalType: "regular",
+      reentriesUsed: 0,
+    };
 
     const updatedLineup = [...lineup, playerToAdd];
     let updatedFieldPositions = { ...gameState.fieldPositions };
-
-    if (playerToAdd.fielding && playerToAdd.position && playerToAdd.position !== "FLEX") {
-      updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
-    }
+    updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
 
     saveGame({
       ...gameState,
@@ -527,6 +725,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       title: "Player added",
       message: `${playerToAdd.player} has been added.`
     });
+
   }, [gameState, saveGame]);
 
 
@@ -616,16 +815,13 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   const validateFullLineup = useCallback((): {
     error: boolean;
     message?: string;
-    requiresAction?: 'needDP' | 'needFLEX' | 'assignFlexPosition' | 'assignFlexAfterDP';
+    requiresAction?: 'needFLEX' | 'assignFlexPosition' | 'battingOrderGap';
   } => {
     const lineup = gameState.lineup;
-    console.log(gameState.lineup);
-
     const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
 
     const hasDP = lineup.some(p => p.type === "DP" || p.originalType === "DP");
     const hasFlex = lineup.some(p => p.type === "FLEX" || p.originalType === "FLEX");
-    const flexPlayer = lineup.find(p => p.type === "FLEX");
 
     const fieldingPlayers = lineup.filter(p => p.fielding && p.type !== "FLEX");
     const coreFilledPositions = lineup
@@ -633,29 +829,11 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       .map(p => p.position)
       .filter(pos => corePositions.includes(pos));
 
-    // SCENARIO 1: FLEX added but no DP
-    if (hasFlex && !hasDP) {
-      return {
-        error: true,
-        message: "FLEX requires a DP. Please add a DP player.",
-        requiresAction: 'needDP'
-      };
-    }
-
-    // SCENARIO 1 continued: FLEX and DP both added, but FLEX has no fielding position
-    if (hasFlex && hasDP && flexPlayer?.pendingPositionAssignment) {
-      return {
-        error: true,
-        message: "Select a fielding player to replace with FLEX.",
-        requiresAction: 'assignFlexPosition'
-      };
-    }
-
-    // SCENARIO 2: DP added but no FLEX (when all 9 positions filled)
+    // IMPORTANT: DP exists with 9 fielders but no FLEX
     if (hasDP && !hasFlex && fieldingPlayers.length === 9) {
       return {
         error: true,
-        message: "You need to add a FLEX player to complete the lineup.",
+        message: "You have DP in the Lineup. Add a FLEX player to complete the 10-player lineup.",
         requiresAction: 'needFLEX'
       };
     }
@@ -680,17 +858,209 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       };
     }
 
+    // NEW: Check batting order integrity
+    const battingOrders = lineup
+      .filter(p => !p.isBenched && p.type !== 'FLEX' && p.battingOrder)
+      .map(p => p.battingOrder)
+      .sort((a, b) => a - b);
+
+    const expectedLength = hasDP ? 9 : fieldingPlayers.length;
+    if (battingOrders.length !== expectedLength) {
+      return {
+        error: true,
+        message: "Batting order count mismatch.",
+        requiresAction: 'battingOrderGap'
+      };
+    }
+
     // Success
     return { error: false };
   }, [gameState]);
 
 
-  // AssignFLEX position for incomplete Setup
-  const assignFlexFieldingPosition = useCallback((flexId: string, replacedPlayerId: string) => {
-    const flexPlayer = gameState.lineup.find(p => p.id === flexId);
+  // Scenario 1: Convert existing player to DP, FLEX takes their position
+const convertPlayerToDPAndAddFlex = useCallback((playerId: string, flexPlayerData: Player) => {
+  const player = gameState.lineup.find(p => p.id === playerId);
+  
+  if (!player) {
+    return showToast({ type: "error", title: "Error", message: "Player not found" });
+  }
+
+  const flexPosition = player.position; // FLEX will take this
+  const playerBattingOrder = player.battingOrder;
+
+  // 1. Convert selected player to DP
+  let updatedLineup = gameState.lineup.map(p => {
+    if (p.id === playerId) {
+      return {
+        ...p,
+        batting: true,
+        fielding: false,
+        position: 'DP',
+        originalPosition: 'DP',
+        type: 'DP' as PlayerType,
+        originalType: 'DP',
+        battingOrder: playerBattingOrder // Keep same batting order
+      };
+    }
+    return p;
+  });
+
+  // 2. Add FLEX player to the position
+  const flexPlayer: Player = {
+    ...flexPlayerData,
+    id: generateUUID(),
+    starter: true,
+    isBenched: false,
+    batting: false,
+    fielding: true,
+    battingOrder: 10,
+    position: flexPosition,
+    originalPosition: flexPosition,
+    type: "FLEX",
+    originalType: "FLEX",
+    reentriesUsed: 0,
+  };
+
+  const finalLineup = [...updatedLineup, flexPlayer];
+
+  // 3. Update field positions
+  const updatedFieldPositions = { ...gameState.fieldPositions };
+  updatedFieldPositions[flexPosition as keyof FieldPositions] = flexPlayer.player;
+
+  saveGame({
+    ...gameState,
+    lineup: finalLineup as Player[],
+    fieldPositions: updatedFieldPositions,
+    status: {
+      ...gameState.status,
+      activePlayerCount: finalLineup.filter(p => !p.isBenched).length
+    }
+  });
+
+  showToast({
+    type: "success",
+    title: "FLEX & DP Added",
+    message: `${player.player} is now DP. ${flexPlayer.player} fields at ${flexPosition}.`
+  });
+
+}, [gameState, saveGame, saveGameLog]);
+
+// Scenario 2: Assign FLEX to a vacant position (no DP conversion needed)
+const assignFlexToPosition = useCallback((position: string, flexPlayerData: Player) => {
+  const flexPlayer: Player = {
+    ...flexPlayerData,
+    id: generateUUID(),
+    starter: true,
+    isBenched: false,
+    batting: false,
+    fielding: true,
+    battingOrder: 10,
+    position: position,
+    originalPosition: position,
+    type: "FLEX",
+    originalType: "FLEX",
+    reentriesUsed: 0,
+  };
+
+  const updatedLineup = [...gameState.lineup, flexPlayer];
+  const updatedFieldPositions = { ...gameState.fieldPositions };
+  updatedFieldPositions[position as keyof FieldPositions] = flexPlayer.player;
+
+  saveGame({
+    ...gameState,
+    lineup: updatedLineup,
+    fieldPositions: updatedFieldPositions,
+    status: {
+      ...gameState.status,
+      activePlayerCount: updatedLineup.filter(p => !p.isBenched).length
+    }
+  });
+
+  showToast({
+    type: "success",
+    title: "FLEX Added",
+    message: `${flexPlayer.player} assigned to ${position}.`
+  });
+
+}, [gameState, saveGame]);
+
+// Scenario 3: Convert existing player to FLEX, add DP
+const convertPlayerToFlexAndAddDP = useCallback((playerId: string, dpPlayerData: Player) => {
+  const player = gameState.lineup.find(p => p.id === playerId);
+  
+  if (!player) {
+    return showToast({ type: "error", title: "Error", message: "Player not found" });
+  }
+
+  const playerBattingOrder = player.battingOrder;
+
+  // 1. Convert selected player to FLEX
+  let updatedLineup = gameState.lineup.map(p => {
+    if (p.id === playerId) {
+      return {
+        ...p,
+        batting: false,         // FLEX doesn't bat
+        fielding: true,         // Keeps fielding
+        battingOrder: 10,       // FLEX is always 10th
+        type: 'FLEX' as PlayerType,
+        originalType: 'FLEX'
+      };
+    }
+    return p;
+  });
+
+  // 2. Reorder batting orders (close the gap)
+  updatedLineup = updatedLineup.map(p => {
+    if (p.isBenched || p.type === 'FLEX' || !p.battingOrder) {
+      return p;
+    }
+    if (p.battingOrder > playerBattingOrder) {
+      return { ...p, battingOrder: p.battingOrder - 1 };
+    }
+    return p;
+  });
+
+  // 3. Add DP player
+  const dpPlayer: Player = {
+    ...dpPlayerData,
+    id: generateUUID(),
+    starter: true,
+    isBenched: false,
+    batting: true,
+    fielding: false,
+    battingOrder: updatedLineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+    position: "DP",
+    originalPosition: "DP",
+    type: "DP",
+    originalType: "DP",
+    reentriesUsed: 0,
+  };
+
+  const finalLineup = [...updatedLineup, dpPlayer];
+
+  saveGame({
+    ...gameState,
+    lineup: finalLineup as Player[],
+    fieldPositions: gameState.fieldPositions,
+    status: {
+      ...gameState.status,
+      activePlayerCount: finalLineup.filter(p => !p.isBenched).length
+    }
+  });
+
+  showToast({
+    type: "success",
+    title: "DP & FLEX Added",
+    message: `${player.player} is now FLEX. ${dpPlayer.player} added as DP.`
+  });
+
+}, [gameState, saveGame, saveGameLog]);
+
+const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replacedPlayerId: string) => {
     const replacedPlayer = gameState.lineup.find(p => p.id === replacedPlayerId);
 
-    if (!flexPlayer || !replacedPlayer) {
+    if (!replacedPlayer) {
       return showToast({
         type: "warning",
         title: "Player not found",
@@ -698,113 +1068,54 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       });
     }
 
-    // Store the benched player's batting order before changes
     const benchedBattingOrder = replacedPlayer.battingOrder;
+    const takenPosition = replacedPlayer.position; // FLEX will take this position
 
+    // 1. Create the FLEX player object
+    const flexPlayer: Player = {
+      ...flexPlayerData,
+      id: generateUUID(),
+      starter: true,
+      isBenched: false,
+      batting: false,
+      fielding: true,
+      battingOrder: 10,
+      position: takenPosition,
+      originalPosition: takenPosition,
+      type: "FLEX",
+      originalType: "FLEX",
+      reentriesUsed: 0,
+      pendingPositionAssignment: false
+    };
+
+    // 2. Update lineup - bench replaced player and add FLEX
     const updatedLineup = gameState.lineup.map(p => {
-      // FLEX takes the replaced player's fielding position
-      if (p.id === flexId) {
-        return {
-          ...p,
-          fielding: true,
-          position: replacedPlayer.position,
-          originalPosition: replacedPlayer.position,
-          pendingPositionAssignment: false,
-          batting: false, // FLEX doesn't bat
-          battingOrder: 10 // FLEX is typically 10th
-        };
-      }
-
-      // Replaced player goes to bench
       if (p.id === replacedPlayerId) {
         return {
           ...p,
+          starter: false,
           isBenched: true,
           batting: false,
           fielding: false,
           position: 'BENCH',
           originalPosition: 'BENCH',
-          type: 'BENCH',
+          type: 'BENCH' as PlayerType,
           originalType: 'BENCH',
-          battingOrder: null, // Remove batting order
-        };
-      }
-
-      return p;
-    });
-
-    // Update batting orders: shift down all players after the benched player
-    const updatedBattingOrderLineUp = updatedLineup.map((p) => {
-      // Skip benched players and FLEX
-      if (p.isBenched || p.type === 'FLEX') {
-        return p;
-      }
-
-      // If player's batting order is greater than benched player's order, decrement by 1
-      if (p.battingOrder && p.battingOrder > benchedBattingOrder) {
-        return {
-          ...p,
-          battingOrder: p.battingOrder - 1
-        };
-      }
-
-      return p;
-    });
-
-    saveGame({
-      ...gameState,
-      lineup: updatedBattingOrderLineUp,
-      status: {
-        ...gameState.status,
-        activePlayerCount: updatedBattingOrderLineUp.filter(p => !p.isBenched).length
-      }
-    });
-
-    showToast({
-      type: "success",
-      title: "FLEX Position Assigned",
-      message: `${flexPlayer.player} now fields at ${replacedPlayer.position}`
-    });
-  }, [gameState, saveGame]);
-
-
-  const AssignDPandMoveToFlex = useCallback((playerId: string, dpPlayerData: Player) => {
-    const player = gameState.lineup.find(p => p.id === playerId);
-
-    if (!player) {
-      showToast({ type: "warning", title: "Player not found", message: "Unable to move player to bench" });
-      return;
-    }
-
-    if (player.isBenched) {
-      showToast({ type: "info", title: "Already Benched", message: `${player.player} is already on the bench.` });
-      return;
-    }
-
-    const vacantPosition = player.position; // Store for FLEX later
-    const benchedBattingOrder = player.battingOrder; // Store to reorder others
-
-    // 1. Update the lineup - bench the player
-    let updatedLineup = gameState.lineup.map(p => {
-      if (p.id === playerId) {
-        return {
-          ...p,
           battingOrder: null,
-          type: 'FLEX' as PlayerType,
-          originalType: 'FLEX'
         };
       }
       return p;
     });
 
-    // 2. Shift batting orders for players AFTER the benched player
-    const reorderedLineup = updatedLineup.map(p => {
-      // Skip benched players, FLEX, and players without batting order
+    // 3. Add FLEX to the lineup
+    const lineupWithFlex = [...updatedLineup, flexPlayer];
+
+    // 4. Reorder batting orders (shift down after benched player)
+    const reorderedLineup = lineupWithFlex.map((p) => {
       if (p.isBenched || p.type === 'FLEX' || !p.battingOrder) {
         return p;
       }
 
-      // If player batted AFTER the benched player, move them up one spot
       if (benchedBattingOrder && p.battingOrder > benchedBattingOrder) {
         return {
           ...p,
@@ -815,65 +1126,27 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return p;
     });
 
-    // 3. Create the DP player object
-    const dpPlayer: Player = {
-      ...dpPlayerData,
-      id: generateUUID(),
-      starter: true,
-      isBenched: false,
-      batting: true,
-      fielding: false,
-      battingOrder: 9,
-      position: "DP",
-      originalPosition: "DP",
-      type: "DP",
-      originalType: "DP",
-      reentriesUsed: 0,
-    };
-
-    // 4. Add DP to lineup
-    const finalLineup = [...reorderedLineup, dpPlayer];
-
-    console.log("finalLineup", finalLineup);
-    
-
-    // 5. Update fieldPositions map (remove benched player from field)
+    // 5. Update field positions map
     const updatedFieldPositions = { ...gameState.fieldPositions };
-    if (vacantPosition && vacantPosition !== 'BENCH' && vacantPosition !== 'DP') {
-      delete updatedFieldPositions[vacantPosition as keyof FieldPositions];
-    }
+    updatedFieldPositions[takenPosition as keyof FieldPositions] = flexPlayer.player;
 
-    // 6. Save the updated state
+    // 6. Save game state
     saveGame({
       ...gameState,
-      lineup: finalLineup,
+      lineup: reorderedLineup as Player[],
       fieldPositions: updatedFieldPositions,
-      vacantPosition: vacantPosition, // Store for FLEX auto-assignment
       status: {
         ...gameState.status,
-        activePlayerCount: finalLineup.filter(p => !p.isBenched).length
+        activePlayerCount: reorderedLineup.filter(p => !p.isBenched).length
       }
     });
 
-    // 7. Log the action
-    saveGameLog({
-      id: generateUUID(),
-      log: `${player.player} moved to bench (Position ${vacantPosition} vacant). ${dpPlayer.player} added as DP.`,
-      type: 'substitution',
-      timestamp: new Date().toISOString()
-    });
-
-    // 8. User feedback
     showToast({
       type: "success",
-      title: "DP Added",
-      message: `${player.player} benched. ${dpPlayer.player} added as DP. Now add FLEX to fill ${vacantPosition}.`
+      title: "FLEX Position Assigned",
+      message: `${flexPlayer.player} now fields at ${takenPosition}. ${replacedPlayer.player} moved to bench.`
     });
-
-  }, [gameState, saveGame, saveGameLog]);
-
-
-
+}, [gameState, saveGame, saveGameLog]);
 
   const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
@@ -890,73 +1163,75 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Block swap if either player is FLEX
-    if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
-        const nameA = playerA.player;
-        const nameB = playerB.player;
-
-        const updatedPlayers = gameState.lineup.map(p => {
-          if (p.id === idA) {
-            return {
-              ...p,
-              player: nameB, // A gets B's name
-            };
-          }
-          if (p.id === idB) {
-            return {
-              ...p,
-              player: nameA, // B gets A's name
-            };
-          }
-          return p;
-        });
-        // Sync with MMKV storage
-        StorageController.SET_DATA(
-          PersistanceStorageKey.CURRENT_LINEUP_STATE,
-          JSON.stringify(updatedPlayers)
-        );
-        return updatedPlayers;
-    }
-
     const updatedLineup = gameState.lineup.map(p => {
       if (p.id === idA) {
-        // Case 1: Both players are NOT benched → swap battingOrder
-        if (!playerA.isBenched && !playerB.isBenched) {
-          return {
-            ...p,
-            battingOrder: playerB.battingOrder,
-          };
+        // FLEX case: only swap names
+        if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+          console.log('Player FLEX swap:', playerA, playerB);
+          
+          return { ...p, player: playerB.player };
         }
 
-        // Case 2: One or both benched → swap player properties
+        // Regular case: both active players → swap battingOrder only
+        if (!playerA.isBenched && !playerB.isBenched) {
+
+          console.log('Regular active player swap:', playerA, playerB);
+          return { ...p, battingOrder: playerB.battingOrder };
+        }
+
+
+
+        console.log('Benched player swap:', playerA, playerB);
+
+        // One or both benched → swap all properties
         return {
           ...p,
           player: playerB.player,
-          starter: playerB.starter,
-          isBenched: playerB.isBenched,
+          // starter: playerB.starter,
+          // isBenched: playerB.isBenched,
+          // battingOrder : playerB.battingOrder,
+          // batting : playerB.batting,
+          // fielding : playerB.fielding,
+          // position : playerB.position,
+          // originalPosition : playerB.originalPosition,
+          // type : playerB.type,
+          // originalType : playerB.originalType
         };
       }
 
       if (p.id === idB) {
-        // Case 1: Both players are NOT benched → swap battingOrder
-        if (!playerA.isBenched && !playerB.isBenched) {
-          return {
-            ...p,
-            battingOrder: playerA.battingOrder,
-          };
+        // FLEX case: only swap names
+        if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+          console.log('Player B FLEX swap:', playerB, playerA);
+          return { ...p, player: playerA.player };
         }
 
-        // Case 2: One or both benched → swap player properties
+        // Regular case: both active players → swap battingOrder only
+        if (!playerA.isBenched && !playerB.isBenched) {
+          console.log('Regular active player B swap:', playerB, playerA);
+          return { ...p, battingOrder: playerA.battingOrder };
+        }
+
+        // One or both benched → swap all properties
+        console.log('Benched player B swap:', playerB, playerA);
         return {
           ...p,
           player: playerA.player,
-          starter: playerA.starter,
-          isBenched: playerA.isBenched,
+          // starter: playerA.starter,
+          // isBenched: playerA.isBenched,
+          // battingOrder : playerA.battingOrder,
+          // batting : playerA.batting,
+          // fielding : playerA.fielding,
+          // position : playerA.position,
+          // originalPosition : playerA.originalPosition,
+          // type : playerA.type,
+          // originalType : playerA.originalType
         };
       }
 
       return p;
     });
+
 
     // Sync with MMKV
     StorageController.SET_DATA(
@@ -1881,8 +2156,11 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     deletePlayer,
     resetGame,
     validateFullLineup,
+    convertPlayerToDPAndAddFlex,
+    assignFlexToPosition,
+    convertPlayerToFlexAndAddDP,
     assignFlexFieldingPosition,
-    AssignDPandMoveToFlex,
+    // AssignDPandMoveToFlex,
     swapPlayersProperties,
     swapFieldingPositions,
     substitute,

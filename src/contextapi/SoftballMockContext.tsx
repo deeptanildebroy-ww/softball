@@ -294,48 +294,19 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
 
 
-
-      if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
-
-        const nameA = playerA.player;
-        const nameB = playerB.player;
-
-        const updatedPlayers = currentPlayers.map(p => {
-          if (p.id === idA) {
-            return {
-              ...p,
-              player: nameB, // A gets B's name
-            };
-          }
-          if (p.id === idB) {
-            return {
-              ...p,
-              player: nameA, // B gets A's name
-            };
-          }
-          return p;
-        });
-
-        // Persist and return immediately
-        StorageController.SET_DATA(
-          PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-          JSON.stringify(updatedPlayers)
-        );
-        return updatedPlayers;
-      }
-
-
       const updatedPlayers = currentPlayers.map(p => {
         if (p.id === idA) {
-          // Case 1: Both players are not benched - swap batting order
-          if (!playerA.isBenched && !playerB.isBenched) {
-            return {
-              ...p,
-              battingOrder: playerB.battingOrder,
-            };
+          // FLEX case: only swap names regardless of bench status
+          if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+            return { ...p, player: playerB.player };
           }
 
-          // Case 2: One or both players are benched - only swap names
+          // Both active players → swap battingOrder only
+          if (!playerA.isBenched && !playerB.isBenched) {
+            return { ...p, battingOrder: playerB.battingOrder };
+          }
+
+          // One or both benched → swap all properties
           return {
             ...p,
             player: playerB.player,
@@ -343,15 +314,17 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         }
 
         if (p.id === idB) {
-          // Case 1: Both players are not benched - swap batting order
-          if (!playerA.isBenched && !playerB.isBenched) {
-            return {
-              ...p,
-              battingOrder: playerA.battingOrder,
-            };
+          // FLEX case: only swap names regardless of bench status
+          if (playerA.type === 'FLEX' || playerB.type === 'FLEX') {
+            return { ...p, player: playerA.player };
           }
 
-          // Case 2: One or both players are benched - only swap names
+          // Both active players → swap battingOrder only
+          if (!playerA.isBenched && !playerB.isBenched) {
+            return { ...p, battingOrder: playerA.battingOrder };
+          }
+
+          // One or both benched → swap all properties
           return {
             ...p,
             player: playerA.player,

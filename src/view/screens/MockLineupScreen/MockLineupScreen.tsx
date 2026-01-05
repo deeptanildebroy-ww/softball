@@ -242,14 +242,20 @@ export default function MockLineUpScreen() {
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={{ paddingHorizontal: 16 }}>
                     {players.length != 0 ? (<>
-                        {startPlayers.map((pl, i) => {
-                            return <WWView key={i}>{renderActiveItem({ item: pl })}</WWView>
-                        })}
+                        <FlatList
+                            data={startPlayers}
+                            renderItem={renderActiveItem}
+                            keyExtractor={(item, index) => item?.id ?? index.toString()}
+                            scrollEnabled={false}
+                        />
                         <WWView>
                             {benchPlayer.length != 0 && <LineHeading title='Available Bench' />}
-                            {benchPlayer.map((pl, i) => {
-                                return <WWView key={i}>{renderBenchItem({ item: pl })}</WWView>
-                            })}
+                            <FlatList
+                                data={benchPlayer}
+                                renderItem={renderBenchItem}
+                                keyExtractor={(item, index) => item?.id ?? index.toString()}
+                                scrollEnabled={false}
+                            />
                         </WWView>
                     </>) : (
                         <WWView style={{ position: "relative", top: 150, width: "70%", margin: "auto" }}>

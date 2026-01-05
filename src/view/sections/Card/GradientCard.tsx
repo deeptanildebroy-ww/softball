@@ -32,7 +32,7 @@ interface GradientCardProps {
     showNumber?: boolean;
     number?: number;
     variant?: CardVariant;
-    showKebabIcon: boolean;
+    showKebabIcon?: boolean;
     onKebabPress?: () => void;
     showButton?: boolean;
     buttonText?: string;
