@@ -815,7 +815,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   const validateFullLineup = useCallback((): {
     error: boolean;
     message?: string;
-    requiresAction?: 'needFLEX' | 'assignFlexPosition' | 'battingOrderGap';
+    requiresAction?: 'needFLEX' | 'needDP' | 'assignFlexPosition' | 'battingOrderGap';
   } => {
     const lineup = gameState.lineup;
     const corePositions = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
@@ -835,6 +835,15 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         error: true,
         message: "You have DP in the Lineup. Add a FLEX player to complete the 10-player lineup.",
         requiresAction: 'needFLEX'
+      };
+    }
+
+    // NEW: FLEX exists but no DP
+    if (hasFlex && !hasDP) {
+      return {
+        error: true,
+        message: "You have FLEX in the Lineup. Add a DP player to complete the 10-player lineup.",
+        requiresAction: 'needDP'
       };
     }
 
@@ -1085,7 +1094,6 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
       type: "FLEX",
       originalType: "FLEX",
       reentriesUsed: 0,
-      pendingPositionAssignment: false
     };
 
     // 2. Update lineup - bench replaced player and add FLEX
@@ -1125,6 +1133,9 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
 
       return p;
     });
+
+    console.log('reorderedList,',reorderedLineup);
+    
 
     // 5. Update field positions map
     const updatedFieldPositions = { ...gameState.fieldPositions };

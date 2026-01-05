@@ -141,40 +141,54 @@ export default function CreateGameLines() {
             if (playerData.position === "DP" && !hasFlex) {
                 setPromptType('needFLEX');
                 setShowDPFlexPrompt(true);
+                return;
             }
 
             // Show overlay whenever FLEX is added but DP doesn't exist
             if (playerData.position === "FLEX" && !hasDP) {
                 setPromptType('needDP');
                 setShowDPFlexPrompt(true);
+                return;
             }
+
+            // NEW: Handle when lineup has FLEX but no DP (for any non-DP player addition)
+            if (hasFlex && !hasDP && playerData.position !== "DP") {
+                setPromptType('needDP');
+                setShowDPFlexPrompt(true);
+                return;
+            }
+
+            // NEW: Handle when lineup has DP but no FLEX (for any non-FLEX player addition)
+            if (hasDP && !hasFlex && playerData.position !== "FLEX") {
+                setPromptType('needFLEX');
+                setShowDPFlexPrompt(true);
+                return;
+            }
+
         } catch (error: any) {
             sheetRef.current?.hide();
 
             if (error?.requiresModal === 'selectPlayerForDP') {
                 console.log('Opening selectPlayerForDP modal', error);
-                
+
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.availablePlayers);
                 setShowSelectPlayerForDPModal(true);
             }
             else if (error?.requiresModal === 'selectPositionForFlex') {
-
                 console.log('Opening selectPositionForFlex modal', error);
-                
+
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.vacantPositions);
                 setShowSelectPositionForFlexModal(true);
             }
             else if (error?.requiresModal === 'selectPlayerForFlex') {
-
                 console.log('Opening selectPlayerForFlex modal', error);
                 setPendingDPData(error.dpPlayerData);
                 setAvailableOptions(error.availablePlayers);
                 setShowSelectPlayerForFlexModal(true);
             }
             else if (error?.requiresModal === 'assignFlexPosition') {
-                
                 console.log('Opening assignFlexPosition modal', error);
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.availableFielders);
@@ -187,6 +201,7 @@ export default function CreateGameLines() {
         }
     }
 
+
     useEffect(() => {
         if (currentLabelClicked.length == 2) {
             if (currentLabelClicked[0].position != currentLabelClicked[1].position) {
@@ -198,6 +213,23 @@ export default function CreateGameLines() {
             }
         }
     }, [currentLabelClicked])
+
+
+    // I want to check whether whether ther is flex and dp in the current lineUp to set the overlay for flex assignment
+        useEffect(() => {
+            // Check if current lineup has both flex and dp players
+            const hasFlex = gameState.lineup.some(player => player.type?.toLowerCase() === 'flex');
+            const hasDP = gameState.lineup.some(player => player.type?.toLowerCase() === 'dp');
+
+            if (!hasFlex && hasDP) {
+                setPromptType('needFLEX');
+                setShowDPFlexPrompt(true);
+            }
+            else if (hasFlex && !hasDP) {
+                setPromptType('needDP');
+                setShowDPFlexPrompt(true);
+            }
+        }, [gameState.lineup]);
 
 
 
@@ -407,7 +439,7 @@ export default function CreateGameLines() {
                                     <LineHeading title='Available Bench' />
                                     <FlatList
                                         data={benchPlayer}
-                                        renderItem={renderBenchPlayerCard}
+                                        renderItem={({ item }) => renderBenchPlayerCard(item)}
                                         keyExtractor={(item, index) => item.id || index.toString()}
                                         scrollEnabled={false}
                                     />
@@ -736,7 +768,9 @@ export default function CreateGameLines() {
 
                         <ScrollView style={{}} showsVerticalScrollIndicator={false}>
                             <LineHeading title='Select Player' />
-                            {availableOptions.map((player: any) => (
+                            {availableOptions
+                                .sort((a, b) => a.battingOrder - b.battingOrder)
+                                .map((player: any) => (
                                 <GradientCard
                                     key={player.id}
                                     id={player.id}
@@ -830,7 +864,9 @@ export default function CreateGameLines() {
 
                         <ScrollView style={{}} showsVerticalScrollIndicator={false}>
                             <LineHeading title='Select Player' />
-                            {availableOptions.map((player: any) => (
+                            {availableOptions
+                                .sort((a, b) => a.battingOrder - b.battingOrder)
+                                .map((player: any) => (
                                 <GradientCard
                                     key={player.id}
                                     id={player.id}
@@ -925,6 +961,8 @@ export default function CreateGameLines() {
                                         p.type !== 'DP' &&
                                         !p.isBenched
                                     )
+                                    // sort by batting order
+                                    .sort((a, b) => a.battingOrder - b.battingOrder)
                                     .map((item) => (
                                         <GradientCard
                                             key={item.id}
