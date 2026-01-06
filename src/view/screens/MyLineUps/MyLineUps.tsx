@@ -147,7 +147,6 @@ const MyLineUps: React.FC = () => {
   }, []);
 
   const handleOverwriteExisting = useCallback(() => {
-    console.log('selectedS', selectedGameId);
     switchLineup(selectedGameId as string);
     setLineupActionStep(0);
     navigation.navigate(Screens.CreateGameLinesUp);
@@ -157,17 +156,29 @@ const MyLineUps: React.FC = () => {
   const handleCreateNewLineup = useCallback(() => {
     if (!selectedGameId) return;
 
-    const duplicatedLineup = duplicateLineup(selectedGameId);
-    if (!duplicatedLineup) return;
+    // Don't duplicate yet - just prepare the modal
+    const source = lineupList.find(l => String(l.id) === String(selectedGameId));
+    if (!source) {
+      showToast({ type: "warning", title: "Lineup not found", message: "Unable to create new lineup." });
+      return;
+    }
 
-    const normalizedId = String(duplicatedLineup.id);
-    setPendingRenameId(normalizedId);
-    setActiveLogId(normalizedId);
-    setPendingRenameValue(duplicatedLineup.name || '');
-    setLineupActionStep(2);
-  }, [selectedGameId, duplicateLineup, setActiveLogId, setPendingRenameValue]);
+    const baseName = source.name?.trim() || 'LineUp';
+    const existingNames = new Set(lineupList.map(l => l.name));
 
+    let counter = 1;
+    let defaultName = `${baseName} Copy-${counter}`;
 
+    while (existingNames.has(defaultName)) {
+      counter += 1;
+      defaultName = `${baseName} Copy-${counter}`;
+    }
+
+    // Store the source ID for later duplication
+    setPendingRenameId(selectedGameId); // Keep track of source lineup
+    setPendingRenameValue(defaultName); // Pre-fill with suggested name
+    setLineupActionStep(2); // Show rename modal
+  }, [selectedGameId, lineupList]);
 
   const handleRenameSubmit = useCallback(() => {
     if (!pendingRenameId) return;
@@ -178,13 +189,13 @@ const MyLineUps: React.FC = () => {
       return;
     }
 
-    const renamed = renameLineup(pendingRenameId, trimmed);
-    if (!renamed) return;
+    // Duplicate with the custom name directly
+    const duplicated = duplicateLineup(pendingRenameId, trimmed);
+    if (!duplicated) return;
 
     closeLineupActionModal();
     navigation.navigate(Screens.CreateGameLinesUp);
-  }, [pendingRenameId, pendingRenameValue, renameLineup, closeLineupActionModal, navigation]);
-
+  }, [pendingRenameId, pendingRenameValue, duplicateLineup, closeLineupActionModal, navigation]);
 
   const confirmDelete = useCallback(() => {
     if (selectedGameId) {
@@ -344,7 +355,7 @@ const MyLineUps: React.FC = () => {
         ) : (
           <>
             <ModalHeader title="Create a New LineUp" />
-            <KeyboardAvoidingView>
+            {/* <KeyboardAvoidingView> */}
               <WWView style={styles.modalContent}>
                 {/* <WWText color={color[ColorName.grey1]} style={{ textAlign: 'center' }}>
             Give a name to your duplicated lineup before continuing.
@@ -383,7 +394,7 @@ const MyLineUps: React.FC = () => {
                   </WWView>
                 </WWView>
               </WWView>
-            </KeyboardAvoidingView>
+            {/* </KeyboardAvoidingView> */}
           </>
         )}
       </WWModal>

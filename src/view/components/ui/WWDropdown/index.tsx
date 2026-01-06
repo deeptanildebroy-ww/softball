@@ -286,7 +286,7 @@ const WWSingleSelectDropdown: React.FC<WWSingleSelectDropdownProps> = ({
                 </WWText>
 
                 {selected?.value === item.value && (
-                    <IconComponent.CheckMarkIcon />
+                    <IconComponent.CheckMarkIcon color={getColor.primaryIndigo100}/>
                 )}
             </WWView>
         </Pressable>
@@ -414,7 +414,7 @@ const WWSingleSelectDropdown: React.FC<WWSingleSelectDropdownProps> = ({
                                         data={filteredItems}
                                         renderItem={renderItem}
                                         keyExtractor={(item, index) => index.toString()}
-                                        showCustomScrollIndicator={true}
+                                        showCustomScrollIndicator={false}
                                         ItemSeparatorComponent={() => (
                                             <WWView style={styles.separator} />
                                         )}

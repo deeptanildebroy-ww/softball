@@ -64,7 +64,7 @@ interface SoftballContextType {
   startNewLineup: (name: string) => void;
   switchLineup: (id: string) => void;
   deleteLineup: (id: string) => void;
-  duplicateLineup: (id: string) => SoftballLineup | null;
+  duplicateLineup: (id: string, customName?: string) => SoftballLineup | null;
   renameLineup: (id: string, newName: string) => SoftballLineup | null;
 
 
@@ -177,45 +177,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     if (activeId === id) setActiveId(null);
   }, [activeId]);
 
-  // const overwriteLineup = useCallback((id: string) => {
-  //   const target = lineupList.find(l => String(l.id) === String(id));
-
-  //   if (!target) {
-  //     showToast({ type: "warning", title: "Lineup not found", message: "Unable to overwrite lineup." });
-  //     return null;
-  //   }
-
-  //   const updated: SoftballLineup = {
-  //     ...target,
-  //     lineup: [],
-  //     fieldPositions: {},
-  //     status: {
-  //       activePlayerCount: 0,
-  //       reentries: {},
-  //       subsUsed: {},
-  //       ops: []
-  //     },
-  //     isSubmitted: false,
-  //     vacantPosition: null
-  //   };
-
-  //   saveGame(updated);
-  //   setActiveId(String(id));
-  //   StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, updated);
-
-  //   saveGameLog({
-  //     id: generateUUID(),
-  //     log: `${target.name} reset to draft state for editing.`,
-  //     type: 'info',
-  //     timestamp: new Date().toISOString()
-  //   });
-
-  //   showToast({ type: "success", title: "Lineup Reset", message: `${target.name} is ready to edit.` });
-
-  //   return updated;
-  // }, [lineupList, saveGame, setActiveId, saveGameLog]);
-
-  const duplicateLineup = useCallback((id: string) => {
+  const duplicateLineup = useCallback((id: string, customName?: string) => {
     const source = lineupList.find(l => String(l.id) === String(id));
 
     if (!source) {
@@ -223,15 +185,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       return null;
     }
 
-    const baseName = source.name?.trim() || 'LineUp';
-    const existingNames = new Set(lineupList.map(l => l.name));
-
-    let copyName = `${baseName} (Copy)`;
-    let counter = 2;
-    while (existingNames.has(copyName)) {
-      copyName = `${baseName} (Copy ${counter})`;
-      counter += 1;
-    }
+    // Use provided name or fallback to source name
+    const lineupName = customName?.trim() || source.name;
 
     const clonedLineup = source.lineup.map(player => ({ ...player }));
     const newId = generateUUID();
@@ -239,7 +194,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const duplicated: SoftballLineup = {
       ...source,
       id: newId,
-      name: copyName,
+      name: lineupName,
       lineup: clonedLineup,
       fieldPositions: { ...source.fieldPositions },
       status: {
@@ -258,12 +213,12 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     // saveGameLog({
     //   id: generateUUID(),
-    //   log: `${source.name} duplicated as ${copyName}.`,
+    //   log: `${source.name} duplicated as ${lineupName}.`,
     //   type: 'success',
     //   timestamp: new Date().toISOString()
     // });
 
-    // showToast({ type: "success", title: "Lineup Copied", message: `${copyName} created.` });
+    // showToast({ type: "success", title: "Lineup Copied", message: `${lineupName} created.` });
 
     return duplicated;
   }, [lineupList, saveGame, setActiveId, saveGameLog]);
@@ -305,6 +260,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     return renamedLineup;
   }, [lineupList, saveGame, activeId, saveGameLog]);
+
 
   // --- TOAST HELPER ---
   const toastError = useCallback((message: string) => {
@@ -354,120 +310,6 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     return dropdown;
   }, [gameState]);
-
-
-  // Modified
-  // const addPlayer = useCallback((newPlayer: Player) => {
-  //   const lineup = gameState.lineup;
-  //   // Check if position already exists (except BENCH)
-  //   if (newPlayer.position !== "BENCH") {
-  //     const exists = lineup.some(ele =>
-  //       ele.position === newPlayer.position || ele.type === newPlayer.position
-  //     );
-  //     if (exists && newPlayer.position !== "FLEX" && newPlayer.position !== "DP") {
-  //       return showToast({
-  //         type: "warning",
-  //         title: "Already exists",
-  //         message: "This position is already filled"
-  //       });
-  //     }
-  //   }
-
-  //   let playerToAdd: Player;
-
-  //   // SCENARIO 1: Adding FLEX (temporary state - no fielding position yet)
-  //   if (newPlayer?.position === "FLEX") {
-  //     playerToAdd = {
-  //       ...newPlayer,
-  //       id: generateUUID(),
-  //       starter: true,
-  //       isBenched: false,
-  //       batting: false,
-  //       fielding: gameState.vacantPosition ? true : false, // Temporarily not fielding
-  //       battingOrder: 10,
-  //       // position: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
-  //       // originalPosition: gameState.vacantPosition ? gameState.vacantPosition : 'FLEX',
-  //       type: "FLEX",
-  //       originalType: "FLEX",
-  //       reentriesUsed: 0,
-  //       pendingPositionAssignment: gameState.vacantPosition ? false : true
-  //     };
-  //   }
-  //   // SCENARIO 2: Adding DP (batting only)
-  //   else if (newPlayer?.position === "DP") {
-  //     playerToAdd = {
-  //       ...newPlayer,
-  //       id: generateUUID(),
-  //       starter: true,
-  //       isBenched: false,
-  //       batting: true,
-  //       fielding: false,
-  //       battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
-  //       position: "DP",
-  //       originalPosition: "DP",
-  //       type: "DP",
-  //       originalType: "DP",
-  //       reentriesUsed: 0,
-  //     };
-  //   }
-  //   // Scenario 3 : Adding Bench 
-  //   else if (newPlayer?.position === "BENCH") {
-  //     playerToAdd = {
-  //       ...newPlayer,
-  //       id: generateUUID(),
-  //       starter: false,
-  //       isBenched: true,
-  //       batting: true,
-  //       fielding: false,
-  //       battingOrder: lineup.filter(p => !p.isBenched).length + 1,
-  //       position: newPlayer.position,
-  //       originalPosition: newPlayer.position,
-  //       type: "BENCH",
-  //       originalType: "BENCH",
-  //       reentriesUsed: 0,
-  //     };
-  //   }
-  //   // for regular player
-  //   else {
-  //     playerToAdd = {
-  //       ...newPlayer,
-  //       id: generateUUID(),
-  //       starter: false,
-  //       isBenched: false,
-  //       batting: true,
-  //       fielding: true,
-  //       battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
-  //       position: newPlayer.position,
-  //       originalPosition: newPlayer.position,
-  //       type: "regular",
-  //       originalType: "regular",
-  //       reentriesUsed: 0,
-  //     };
-  //   }
-
-  //   const updatedLineup = [...lineup, playerToAdd];
-  //   let updatedFieldPositions = { ...gameState.fieldPositions };
-
-  //   if (playerToAdd.fielding && playerToAdd.position && playerToAdd.position !== "FLEX") {
-  //     updatedFieldPositions[playerToAdd.position as keyof FieldPositions] = playerToAdd.player;
-  //   }
-
-  //   saveGame({
-  //     ...gameState,
-  //     lineup: updatedLineup,
-  //     fieldPositions: updatedFieldPositions,
-  //     status: {
-  //       ...gameState.status,
-  //       activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
-  //     }
-  //   });
-
-  //   showToast({
-  //     type: "success",
-  //     title: "Player added",
-  //     message: `${playerToAdd.player} has been added.`
-  //   });
-  // }, [gameState, saveGame]);
 
   const addPlayer = useCallback((newPlayer: Player) => {
     const lineup = gameState.lineup;
@@ -727,7 +569,6 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     });
 
   }, [gameState, saveGame]);
-
 
   const updatePlayer = useCallback((
     playerId: string,
