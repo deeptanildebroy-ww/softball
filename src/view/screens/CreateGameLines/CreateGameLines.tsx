@@ -22,6 +22,8 @@ import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 import DPFlexPromptOverlay from '../../components/ui/DPFlexPromptOverlay/DPFlexPromptOverlay';
+import { useGameLogEngine } from '../../../contextapi/GameLogContext';
+import { generateUUID } from '../../../utils/uuid';
 
 
 
@@ -36,6 +38,7 @@ export default function CreateGameLines() {
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition } = useSoftballRulesEngine();
+    const { setActiveLogId , saveGameLog } = useGameLogEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -570,13 +573,18 @@ export default function CreateGameLines() {
                                         width: 40
                                     }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                                     onPress={() => {
-                                        console.log('Proceeding to home screen');
                                         const newGameState = gameState;
                                         newGameState.isSubmitted = true;
-
                                         console.log(newGameState, "FDS");
-
+                                        setActiveLogId(newGameState?.id as string);
                                         saveGame(newGameState);
+                                        saveGameLog({
+                                            id: generateUUID(),
+                                            log: "New Line Up created.",
+                                            type: 'target',
+                                            timestamp: new Date().toISOString()
+                                        }, newGameState.id as string);
+
                                         navigation.replace(Screens.TabScreen)
                                     }}
                                     style={{ height: 50 }}

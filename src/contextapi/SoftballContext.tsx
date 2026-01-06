@@ -1102,13 +1102,6 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
 
     saveGame(newState);
 
-    saveGameLog({
-      id: generateUUID(),
-      log: `${playerA.player} and ${playerB.player} swapped properties.`,
-      type: 'info',
-      timestamp: new Date().toISOString(),
-    });
-
     // showToast({
     //   type: "success",
     //   title: "Position Swap",
@@ -1183,12 +1176,6 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
 
     showToast({ type: "success", title: "Field Swap", message: msg });
 
-    saveGameLog({
-      id: generateUUID(),
-      log: msg,
-      type: 'swap',
-      timestamp: new Date().toISOString()
-    });
 
   }, [gameState, saveGame, saveGameLog]);
 

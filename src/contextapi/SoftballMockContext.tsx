@@ -342,11 +342,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         JSON.stringify(updatedPlayers)
       );
 
-      // showToast({
-      //   type: "success",
-      //   title: "Position Swap",
-      //   message: `${playerA.player} and ${playerB.player} swapped positions.`
-      // });
 
       return updatedPlayers;
     });
