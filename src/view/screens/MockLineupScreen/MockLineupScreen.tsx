@@ -146,7 +146,7 @@ export default function MockLineUpScreen() {
                         }}
                         showButton={false}
                         showAvatar={true}
-                        IsChangeIconRequired={true}
+                        IsChangeIconRequired={item.position === "DP" ? false : true}
                         onLabelClick={() => {
                             setCurrentLabelClicked((prev) => [...prev, item]);
                         }}
