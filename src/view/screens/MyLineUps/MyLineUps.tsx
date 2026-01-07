@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import dayjs from 'dayjs';
@@ -355,27 +355,32 @@ const MyLineUps: React.FC = () => {
         ) : (
           <>
             <ModalHeader title="Create a New LineUp" />
-            
-              <KeyboardAvoidingView keyboardVerticalOffset={20} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-                <WWView style={styles.modalContent}>
+
+            <KeyboardAvoidingView keyboardVerticalOffset={0} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+              {/* <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ flexGrow: 1 }}
+                bounces={false}
+              > */}
+              <WWView style={styles.modalContent}>
 
 
-                  <WWBlankSpace height={10} />
+                <WWBlankSpace height={10} />
 
-                  <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 8 }}>
-                    Line-up Name
-                  </WWText>
-                  <WWTextInput
-                    placeholder="Enter lineup name"
-                    value={pendingRenameValue}
-                    onChangeText={setPendingRenameValue}
-                    autoFocus
-                  />
+                <WWText color={color?.[ColorName.grey2]} size={FontSize.Size.small_4x} style={{ fontFamily: FontFamily.INTER.MEDIUM, marginTop: 8 }}>
+                  Line-up Name
+                </WWText>
+                <WWTextInput
+                  placeholder="Enter lineup name"
+                  value={pendingRenameValue}
+                  onChangeText={setPendingRenameValue}
+                  autoFocus
+                />
 
-                  <WWBlankSpace height={24} />
+                <WWBlankSpace height={24} />
 
-                  <WWView style={{ flexDirection: 'row', gap: 12 }}>
-                    {/* <WWView style={{ flex: 1 }}>
+                <WWView style={{ flexDirection: 'row', gap: 12 }}>
+                  {/* <WWView style={{ flex: 1 }}>
                     <WWButton
                       label="Cancel"
                       type="outline"
@@ -383,17 +388,18 @@ const MyLineUps: React.FC = () => {
                       rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
                     />
                   </WWView> */}
-                    <WWView style={{ flex: 1 }}>
-                      <WWButton
-                        label="Save"
-                        type="filled"
-                        onPress={handleRenameSubmit}
-                        rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                      />
-                    </WWView>
+                  <WWView style={{ flex: 1 }}>
+                    <WWButton
+                      label="Save"
+                      type="filled"
+                      onPress={handleRenameSubmit}
+                      rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
+                    />
                   </WWView>
                 </WWView>
-              </KeyboardAvoidingView>
+              </WWView>
+              {/* </ScrollView> */}
+            </KeyboardAvoidingView>
           </>
         )}
       </WWModal>
