@@ -887,7 +887,6 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
             ...p,
             type: 'BENCH' as PlayerType,
             position: 'BENCH',
-            battingOrder: null,
             fielding: false,
             isBenched: true,
           };

@@ -1250,7 +1250,7 @@ const Home = () => {
 
           }}>
 
-            {getDpPlayerId() ?
+            {!dpField ?
               <>
                 <FlatList
                   ListHeaderComponent={
@@ -1322,7 +1322,7 @@ const Home = () => {
               : (<BlueInfoCard
                 heading='DP Takes Field'
                 bulletPoints={[
-                  "Currently There is No DP player to take field in the Current Lineup"
+                  "DP Player is currently fielding"
                 ]}
               />)}
 
