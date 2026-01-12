@@ -360,14 +360,14 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       }
 
       // Ensure both are fielders (Mock context usually has simple flags)
-      if (!playerA.fielding || !playerB.fielding) {
-        showToast({
-          type: "warning",
-          title: "Invalid Swap",
-          message: "Both players must be fielding to swap positions."
-        });
-        return currentPlayers;
-      }
+      // if (!playerA.fielding || !playerB.fielding) {
+      //   showToast({
+      //     type: "warning",
+      //     title: "Invalid Swap",
+      //     message: "Both players must be fielding to swap positions."
+      //   });
+      //   return currentPlayers;
+      // }
 
       // Capture Positions
       const posA = playerA.position;
@@ -381,15 +381,19 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         if (p.id === idA) {
           return {
             ...p,
-            position: posB,               // Swap current
-            originalPosition: originalPosB // Swap original
+            position: posB,                // Swap current
+            originalPosition: originalPosB, // Swap original
+            // type : p.type === 'FLEX' ? p.type : playerB.type,
+            // originalType : p.originalType === 'FLEX' ? p.originalType : playerB.type
           };
         }
         if (p.id === idB) {
           return {
             ...p,
-            position: posA,               // Swap current
-            originalPosition: originalPosA // Swap original
+            position: posA,                // Swap current
+            originalPosition: originalPosA, // Swap original
+            // type: p.type === 'FLEX' ? p.type : playerA.type,
+            // originalType: p.originalType === 'FLEX' ? p.originalType : playerA.type
           };
         }
         return p;
@@ -1881,6 +1885,11 @@ const reinstateOriginalFlex = useCallback((incomingFlexId: string) => {
 
     return true;
   }, [gameState, getPlayer, saveGame, saveGameLog, generateUUID]);
+
+
+  /**
+   * ReEnter Flex 
+   */
 
   // --- VALUE ---
   const value = {

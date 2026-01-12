@@ -146,7 +146,7 @@ export default function MockLineUpScreen() {
                         }}
                         showButton={false}
                         showAvatar={true}
-                        IsChangeIconRequired={item.position === "DP" ? false : true}
+                        IsChangeIconRequired={true}
                         onLabelClick={() => {
                             setCurrentLabelClicked((prev) => [...prev, item]);
                         }}
@@ -180,7 +180,7 @@ export default function MockLineUpScreen() {
                         //     setDeleteConfirmationModal(true)
                         //     deleteUserRef.current = id;
                         // }}
-                         notAllowedDelete={true} 
+                        notAllowedDelete={true} 
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -412,6 +412,7 @@ export default function MockLineUpScreen() {
                                 {/* Filter: Only show active fielders */}
                                 {restPlayer
                                     ?.filter((p: any) => p.fielding === true && !p.isBenched)
+                                    .sort((a: any, b: any) => a.battingOrder - b.battingOrder)
                                     .map((item: any, index: number) => {
 
                                         return (

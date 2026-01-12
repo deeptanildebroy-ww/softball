@@ -390,7 +390,7 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        originalPosition={item.originalType === 'FLEX' ? isExistFlexPlayer() ? `Can re-enter as Flex` : `Can re-enter in ${item.battingOrder}th Spot` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
+        originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -402,15 +402,13 @@ const Home = () => {
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
           const tapPlayer = getPlayerById(id as string);
 
-          console.log("currentOccupant", currentOccupant);
-          console.log("tapPlayer", tapPlayer);
-
           switch (tapPlayer?.originalType) {
             case 'FLEX':
               // TODO: Implement FLEX re-entry logic
               switch (currentOccupant?.type) {
                 case 'FLEX_BAT':
-                  substitute(tapPlayer.id, currentOccupant.id);
+                  reinstateOriginalFlex(tapPlayer.id);
+                  // substitute(tapPlayer.id, currentOccupant.id);
                   break;
                 case 'DP_FIELD':
                   reinstateOriginalFlex(tapPlayer.id);
@@ -958,11 +956,13 @@ const Home = () => {
                                       showNumber={false}
                                       buttonText="Click for FLEX"
                                       onButtonPress={() => {
-                                        setSelectedBenchFlex(item);
-                                        // setReinstateFlexModal(false);
-                                        // setTimeout(() => {
-                                        //   setSelectPositionModal(true);
-                                        // }, 500);
+                                        const dpfieldPlayer = gameState.lineup.find((p) => p.type === 'DP_FIELD' && !p.isBenched);
+                                        // setSelectedBenchFlex(item);
+                                        reinstateFlex(item.id, dpfieldPlayer?.id as string);
+                                        setReinstateFlexModal(false);
+                                        setTimeout(() => {
+                                          setSelectPositionModal(true);
+                                        }, 500);
                                       }}
                                       playingPosition={`Playing: ${item.position}`}
                                       originalPosition={`Original: ${item.originalPosition}`}
@@ -1402,7 +1402,8 @@ const Home = () => {
                                 // TODO: Implement FLEX re-entry logic
                                 switch (currentOccupant?.type) {
                                   case 'FLEX_BAT':
-                                    substitute(tapPlayer.id, currentOccupant.id);
+                                    // substitute(tapPlayer.id, currentOccupant.id)
+                                    reinstateOriginalFlex(tapPlayer.id);
                                     setBenchSubstitutionStep(0)
                                     break;
                                   case 'DP_FIELD':
