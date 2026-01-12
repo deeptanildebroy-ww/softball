@@ -180,6 +180,7 @@ export default function MockLineUpScreen() {
                         //     setDeleteConfirmationModal(true)
                         //     deleteUserRef.current = id;
                         // }}
+                         notAllowedDelete={true} 
                         onEdit={(id) => {
                             editSheetRef.current?.show();
                             const filterData = players.filter(ele => ele.id === id);
@@ -192,7 +193,7 @@ export default function MockLineUpScreen() {
                         // notAllowedDelete={true}
                         showButton={false}
                         showAvatar={true}
-                        IsChangeIconRequired={true}
+                        IsChangeIconRequired={false}
                         onLabelClick={() => {
                             setCurrentLabelClicked((prev) => [...prev, item]);
                         }}

@@ -329,6 +329,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const hasDP = lineup.some(p => p.type === "DP");
     const hasFlex = lineup.some(p => p.type === "FLEX");
     const fieldingCount = lineup.filter(p => p.fielding && !p.isBenched).length;
+    
 
     // ============================================
     // SCENARIO 1: Adding FLEX (No DP exists yet)
@@ -392,7 +393,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         availableFielders: lineup.filter(p => p.fielding && !p.isBenched && p.type !== 'DP')
       };
     }
-    
+
     // CASE 2C: Edge case - shouldn't happen
     else {
       return showToast({
@@ -529,6 +530,46 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         message: `${playerToAdd.player} added to bench.`
       });
     }
+
+    // =============================================
+    // If there is only one vacant position and no FLEX exists, add FLEX to that position
+    // =============================================
+    if(fieldingCount === 8 && !hasFlex && hasDP) {
+      // TODO: Implement FLEX addition logic
+      const playerToAdd : Player = {
+        ...newPlayer,
+        id: generateUUID(),
+        starter: true,
+        isBenched: false,
+        batting: true,
+        fielding: true,
+        battingOrder: lineup.filter(p => !p.isBenched && p.type !== "FLEX").length + 1,
+        position: newPlayer.position,
+        originalPosition: newPlayer.position,
+        type: "FLEX",
+        originalType: "FLEX",
+        reentriesUsed: 0,
+      };
+      
+      const updatedLineup = [...lineup, playerToAdd];
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup as Player[],
+        fieldPositions: gameState.fieldPositions,
+        status: {
+          ...gameState.status,
+          activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
+        }
+      });
+
+      return showToast({
+        type: "success",
+        title: "FLEX Added",
+        message: `${playerToAdd.player} added as FLEX.`
+      });
+    }
+
 
     // ============================================
     // REGULAR FIELDING PLAYER

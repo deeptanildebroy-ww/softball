@@ -438,7 +438,7 @@ export default function CreateGameLines() {
                     visible={showDPFlexPrompt}
                     type={promptType}
                     onAddPress={() => {
-                        setShowDPFlexPrompt(false);
+                        // setShowDPFlexPrompt(false);
                         sheetRef.current?.show();
                     }}
                     onDismiss={() => setShowDPFlexPrompt(false)}

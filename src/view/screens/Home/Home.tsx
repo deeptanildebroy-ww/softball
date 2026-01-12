@@ -1250,7 +1250,7 @@ const Home = () => {
 
           }}>
 
-            {!dpField ?
+            {!dpField && !flexBat?
               <>
                 <FlatList
                   ListHeaderComponent={
@@ -1321,8 +1321,11 @@ const Home = () => {
               </>
               : (<BlueInfoCard
                 heading='DP Takes Field'
-                bulletPoints={[
+                bulletPoints={dpField ? [
                   "DP Player is currently fielding"
+                ] : [
+                  "Flex Player is currently batting in DP spot.",
+                  "DP Player is on Bench."
                 ]}
               />)}
 
