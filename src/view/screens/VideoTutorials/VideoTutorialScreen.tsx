@@ -52,7 +52,7 @@ const VideoTutorialScreen: React.FC = () => {
                 size={FontSize.Size.medium_2x}
                 family={FontFamily.INTER.BOLD}
               >
-                Tutorial 1: Basic Flex/DP Substitution Rules
+                Video 1: Basic Flex/DP Substitution Rules
               </WWText>
             </WWView>
 
@@ -68,7 +68,7 @@ const VideoTutorialScreen: React.FC = () => {
 
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
               <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
-                Learn the basic flex/DP substitution rules for 10-player lineups.
+                {/* Learn the basic flex/DP substitution rules for 10-player lineups. */}
               </WWText>
             </WWView>
           </WWView>
@@ -83,7 +83,7 @@ const VideoTutorialScreen: React.FC = () => {
                 size={FontSize.Size.medium_2x}
                 family={FontFamily.INTER.BOLD}
               >
-                Tutorial 2: How & Why to Create a OP
+                Video 2: How & Why to Create a OP
               </WWText>
             </WWView>
 
@@ -97,7 +97,65 @@ const VideoTutorialScreen: React.FC = () => {
 
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
               <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
-                Learn how to create an OP using flex/DP substitution rules.
+                {/* Learn how to create an OP using flex/DP substitution rules. */}
+              </WWText>
+            </WWView>
+          </WWView>
+
+          <WWBlankSpace height={hp(2)} />
+
+          {/* Video 3 */}
+          <WWView style={styles.videoSection}>
+            <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+              <WWText
+                color={color[ColorName.black]}
+                size={FontSize.Size.medium_2x}
+                family={FontFamily.INTER.BOLD}
+              >
+                Video 3: When You Have A Pitcher Who can Hit
+              </WWText>
+            </WWView>
+
+            <WWVideoPlayer
+              source={VideoFile.Video3}
+              title="Click play to start"
+              videoId="video3"
+              currentPlayingId={playingVideoId}
+              onPlay={(id) => setPlayingVideoId(id)}
+            />
+
+            <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+              <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
+                
+              </WWText>
+            </WWView>
+          </WWView>
+
+          <WWBlankSpace height={hp(2)} />
+
+          {/* Video 4 */}
+          <WWView style={styles.videoSection}>
+            <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+              <WWText
+                color={color[ColorName.black]}
+                size={FontSize.Size.medium_2x}
+                family={FontFamily.INTER.BOLD}
+              >
+                Video 4: {'(Part 2)'} When You Have a Pitcher Who can Hit
+              </WWText>
+            </WWView>
+
+            <WWVideoPlayer
+              source={VideoFile.Video4}
+              title="Click play to start"
+              videoId="video4"
+              currentPlayingId={playingVideoId}
+              onPlay={(id) => setPlayingVideoId(id)}
+            />
+
+            <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+              <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
+                
               </WWText>
             </WWView>
           </WWView>

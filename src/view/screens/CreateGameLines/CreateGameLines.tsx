@@ -296,7 +296,7 @@ export default function CreateGameLines() {
                         setChangePositionModal(true);
                         changeUserData.current = item;
                     }}
-                    IsChangeIconRequired={item.position === "DP" ? false : true}
+                    IsChangeIconRequired={true}
                     onLabelClick={() => setCurrentLabelClicked(prev => {
                         return [...prev, item]
                     })}

@@ -1154,7 +1154,7 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
  * Swaps fielding positions between two active fielders.
  * Does NOT affect batting order.
  */
-  const swapFieldingPositions = useCallback((idA: string, idB: string) => {
+const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     const playerA = gameState.lineup.find(p => p.id === idA);
     const playerB = gameState.lineup.find(p => p.id === idB);
 
@@ -1164,61 +1164,91 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
       return;
     }
 
-    // Ensure they are eligible fielders (Not Bench, Not DP-Batting-Only)
-    if (!playerA.fielding || !playerB.fielding) {
+    // Capture current positions
+    const posA = playerA.position;
+    const originalPosA = playerA.originalPosition;
+    const nameA = playerA.player;
+    const fieldingA = playerA.fielding;
+
+    const posB = playerB.position;
+    const originalPosB = playerB.originalPosition;
+    const nameB = playerB.player;
+    const fieldingB = playerB.fielding;
+
+    // 2. Handle Different Swap Scenarios
+    // CASE 1: One fielding, one not fielding → Name swap only
+    if (fieldingA !== fieldingB) {
+      const updatedLineup = gameState.lineup.map(p => {
+        if (p.id === idA) {
+          return { ...p, player: nameB };
+        }
+        if (p.id === idB) {
+          return { ...p, player: nameA };
+        }
+        return p;
+      });
+
+      saveGame({
+        ...gameState,
+        lineup: updatedLineup,
+        fieldPositions: gameState.fieldPositions
+      });
+
       showToast({
-        type: "warning",
-        title: "Invalid Swap",
-        message: "Both players must be active fielders to swap positions."
+        type: "success",
+        title: "Name Swap",
+        message: `${nameA} swapped with ${nameB}.`
       });
       return;
     }
 
-    // Capture current positions
-    const posA = playerA.position;
-    const originalPosA = playerA.originalPosition;
+    // CASE 2: Both not fielding → Invalid
+    if (!fieldingA && !fieldingB) {
+      showToast({ 
+        type: "warning", 
+        title: "Invalid Swap", 
+        message: "Cannot swap two non-fielding players." 
+      });
+      return;
+    }
 
-    const posB = playerB.position;
-    const originalPosB = playerB.originalPosition;
-
-    // 2. Perform Swap
-    const updatedLineup = gameState.lineup.map(p => {
-      if (p.id === idA) {
-        return {
-          ...p,
-          position: posB,                // A takes B's current position
-          originalPosition: originalPosB // A takes B's original designation
-        };
-      }
-      if (p.id === idB) {
-        return {
-          ...p,
-          position: posA,                // B takes A's current position
-          originalPosition: originalPosA // B takes A's original designation
-        };
-      }
-      return p;
-    });
+    // CASE 3: Both fielding → Continue with position swap (original logic)
+      const updatedLineup  = gameState.lineup.map(p => {
+        if (p.id === idA) {
+          return {
+            ...p,
+            position: posB,
+            originalPosition: originalPosB,
+          };
+        }
+        if (p.id === idB) {
+          return {
+            ...p,
+            position: posA,
+            originalPosition: originalPosA,
+          };
+        }
+        return p;
+      });
 
     // 3. Update Visual Field Map (Optional but recommended if you use fieldPositions object)
     const updatedFieldPositions = { ...gameState.fieldPositions };
     updatedFieldPositions[posA as keyof typeof gameState.fieldPositions] = playerB.player;
     updatedFieldPositions[posB as keyof typeof gameState.fieldPositions] = playerA.player;
 
-    // 4. Save State
-    saveGame({
-      ...gameState,
-      lineup: updatedLineup,
-      fieldPositions: updatedFieldPositions
-    });
+  // 4. Save State
+  saveGame({
+    ...gameState,
+    lineup: updatedLineup as Player[],
+    fieldPositions: updatedFieldPositions
+  });
 
     // 5. Log & Feedback
     const msg = `${playerA.player} (${posA}) swapped field positions with ${playerB.player} (${posB}).`;
 
     showToast({ type: "success", title: "Field Swap", message: msg });
 
-
-  }, [gameState, saveGame, saveGameLog]);
+}, [gameState, saveGame, saveGameLog]);
 
 
   const swapPlayersInCreateLine = useCallback((idA: string, idB: string) => {
@@ -1967,6 +1997,7 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
         id: activeId,
         name: gameState.name,
         lineup: MOCK_INITIAL_STATE,
+        isSubmitted: false,
         isMock: true,
         fieldPositions: {
           "1B": "Sarah Jones",
