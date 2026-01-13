@@ -76,9 +76,9 @@ const LogCard: React.FC<{ item: GameLogItem; index: number }> = ({ item, index }
       <WWView style={styles.svgContainer}>
         {item.type != "success" ? <CardTriangleOrange /> : <CardTriangleGreen />}
       </WWView>
-      <WWText style={styles.timeText}>
+      {/* <WWText style={styles.timeText}>
         {formatTimestamp(item.timestamp)}
-      </WWText>
+      </WWText> */}
     </WWView>
   );
 };

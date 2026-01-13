@@ -316,7 +316,7 @@ const MyLineUps: React.FC = () => {
       >
         {lineupActionStep === 1 ? (
           <>
-            <ModalHeader title="Would you like to create a new lineup or overwrite the existing." />
+            <ModalHeader title="Would you like to create a copy to save a new line-up or use existing ?" />
 
             <WWView style={styles.modalContent}>
 
@@ -325,7 +325,7 @@ const MyLineUps: React.FC = () => {
               <WWView style={{ flexDirection: 'row', gap: 12 }}>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Overwrite"
+                    label="Use Existing"
                     type="filled"
                     onPress={handleOverwriteExisting}
                     rightIcon={<LottieView
@@ -338,7 +338,7 @@ const MyLineUps: React.FC = () => {
                 </WWView>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Create New"
+                    label="Create Copy"
                     type="outline"
                     onPress={handleCreateNewLineup}
                     rightIcon={<LottieView

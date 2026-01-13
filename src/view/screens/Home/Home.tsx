@@ -89,7 +89,7 @@ const Home = () => {
   const [selectedBenchFlex, setSelectedBenchFlex] = useState<any>(null);
   const [selectPositionModal, setSelectPositionModal] = useState(false);
 
-  const { flexBatsForDP, reinstateDp, reinstateFlex, reinstateOriginalFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench, convertDpFieldToRegularDp, reEnterFlexPlayer } = useSoftballMockRulesEngine();
+  const { flexBatsForDP, reinstateDp, reinstateFlex, reinstateOriginalFlex, swapPositions, dpPlaysDefenseForRegular, dpPlaysDefenseForFlex, substitute, substituteBenchForDP, opToFieldFlexToBatDpToBench, convertDpFieldToRegularDp, reEnterFlexPlayer , opToFieldFlexToBenchDpFieldToDp , flexBatwithOriginalDP} = useSoftballMockRulesEngine();
   const { resetGameLog } = useGameLogEngine()
   useEffect(() => {
     const filterStarterPlayers = gameState.lineup
@@ -297,14 +297,14 @@ const Home = () => {
     [gameState]);
 
 
-
-
-  const isFlexBenched = useCallback(() => {
-    const flexPlayer = gameState.lineup.find(p => p.originalType === 'FLEX')
-    if (flexPlayer) {
+  const isFlexBenched = useMemo(() => {
+    const flexPlayer = gameState.lineup.find(p => p.type === 'FLEX')
+    if(flexPlayer){
       return flexPlayer.isBenched;
     }
-    return false;
+    else {
+      return true;
+    }
   }, [gameState]);
 
 
@@ -430,7 +430,8 @@ const Home = () => {
               // TODO: Implement DP re-entry logic
               switch (currentOccupant?.type) {
                 case 'FLEX_BAT':
-                  reinstateDp(tapPlayer.id);
+                  // reinstateDp(tapPlayer.id);
+                  flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id)
                   break;
                 case 'DP_FIELD':
                   substitute(tapPlayer.id, currentOccupant.id);
@@ -838,7 +839,7 @@ const Home = () => {
                                     actionSheetRef?.current?.hide();
                                   }}
                                   playingPosition={`Playing: ${item.position}`}
-                                  originalPosition={`Will be: DP (Batting #7)`}
+                                  originalPosition={`Will be: DP (Batting #${getOrignalDPPlayer()?.battingOrder})`}
                                   variant="white"
                                 />
                               ))
@@ -1429,7 +1430,8 @@ const Home = () => {
                                 // TODO: Implement DP re-entry logic
                                 switch (currentOccupant?.type) {
                                   case 'FLEX_BAT':
-                                    reinstateDp(tapPlayer.id);
+                                    // reinstateDp(tapPlayer.id);
+                                    flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id);
                                     setBenchSubstitutionStep(0)
                                     break;
                                   case 'DP_FIELD':
@@ -1827,17 +1829,30 @@ const Home = () => {
                     }, 200);
                   }}
                 />}
-                {!isFlexisBatting() && !isDPisFielding() && <WWButton
+                {!isFlexBenched && <WWButton
                   labelStyle={{ textAlign: 'center', fontSize: 12 }}
                   label={`Drop to 9 / Remove Flex`}
                   type="filled"
                   onPress={() => {
-                    const dpPlayerId = getDpPlayerId();
+
+                   
+                    const opPlayer =  gameState.lineup.find(player => player.position === "OP" && !player.isBenched);
                     const flexPlayerId = getFlexPlayerId();
-                    dpPlaysDefenseForFlex(dpPlayerId, flexPlayerId);
+                    
+                     // check whether there is OP in the lineup
+                    if (opPlayer) {
+                      const dpFieldPlayerId = gameState.lineup.find(player => player.type === 'DP_FIELD' && !player.isBenched)?.id; 
+                      opToFieldFlexToBenchDpFieldToDp(opPlayer.id, flexPlayerId , dpFieldPlayerId);
+                    }
+                    // if there is no OP in the lineup
+                    else {
+                      const dpPlayerId = gameState.lineup.find(player => player.type === 'DP' && !player.isBenched)?.id; 
+                      dpPlaysDefenseForFlex(dpPlayerId, flexPlayerId);
+                    }
                     actionSheetRef?.current?.hide();
                   }}
                 />}
+                
               </WWView>
             )}
 
