@@ -1162,13 +1162,20 @@ const Home = () => {
                           const isfromPlayerisDP = fromPlayer?.position === "DP";
                           const istoPlayerisDP = toPlayer?.position === "DP";
 
-                          if(istoPlayerisDP){
-                            dpPlaysDefenseForRegular(toPlayer.id as string, fromPlayer?.id as string);
+                          
+                          if (!fromPlayer) return;
+                          
+                          if (istoPlayerisDP) {
+                            if (fromPlayer?.type === "FLEX") {
+                              dpPlaysDefenseForFlex(toPlayer?.id, fromPlayer?.id)
+                            }
+                            else if (fromPlayer?.type === 'regular') {
+                              dpPlaysDefenseForRegular(toPlayer?.id, fromPlayer?.id);
+                            }
                             setChangePositionStep(0);
                             return;
                           }
-                          if (!fromPlayer) return;
-
+                          
                           if (isfromPlayerisDP) {
                             if (toPlayer?.type === "FLEX") {
                               dpPlaysDefenseForFlex(fromPlayer.id, toPlayer.id);
