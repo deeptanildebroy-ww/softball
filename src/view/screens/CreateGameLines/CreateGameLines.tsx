@@ -737,7 +737,7 @@ export default function CreateGameLines() {
                             <ScrollView showsVerticalScrollIndicator={false}>
                                 {/* Filter: Only show active fielders */}
                                 {restPlayer
-                                    ?.filter((p: any) => p.fielding === true && !p.isBenched)
+                                    ?.filter((p: any) => !p.isBenched)
                                     .map((item: any, index: number) => {
 
                                         return (

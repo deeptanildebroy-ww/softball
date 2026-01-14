@@ -154,7 +154,7 @@ const Home = () => {
   }, [getSelectedPlayer]);
 
   const getRestUnselectedPlayers = useCallback(() => {
-    const playingPlayers = getPlayingPlayerList();
+    const playingPlayers = gameState.lineup.filter(p => !p.isBenched);
     return playingPlayers.filter(p => p.id !== fromPositionId);
   },
     [gameState.lineup, fromPositionId]);
@@ -407,8 +407,8 @@ const Home = () => {
               // TODO: Implement FLEX re-entry logic
               switch (currentOccupant?.type) {
                 case 'FLEX_BAT':
-                  reinstateOriginalFlex(tapPlayer.id);
-                  // substitute(tapPlayer.id, currentOccupant.id);
+                  // reinstateOriginalFlex(tapPlayer.id);
+                  substitute(tapPlayer.id, currentOccupant.id);
                   break;
                 case 'DP_FIELD':
                   reinstateOriginalFlex(tapPlayer.id);
@@ -422,7 +422,6 @@ const Home = () => {
                 default:
                   // TODO: Implement default re-entry logic
                   reinstateOriginalFlex(tapPlayer.id);
-
                   break;
               }
               break;
@@ -430,8 +429,8 @@ const Home = () => {
               // TODO: Implement DP re-entry logic
               switch (currentOccupant?.type) {
                 case 'FLEX_BAT':
-                  // reinstateDp(tapPlayer.id);
-                  flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id)
+                  reinstateDp(tapPlayer.id);
+                  // flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id)
                   break;
                 case 'DP_FIELD':
                   substitute(tapPlayer.id, currentOccupant.id);
@@ -481,7 +480,7 @@ const Home = () => {
       )
 
 
-  const renderOutPlayerCard = (item: any) => <>    <GradientCard
+  const renderOutPlayerCard = (item: any) => <><GradientCard
     id={item.id}
     title={item.player}
     titleStyle={{ color: "rgba(99, 97, 97, 0.64)", textDecorationLine: 'line-through' }}
@@ -1160,6 +1159,13 @@ const Home = () => {
                           if (!toPlayer) return;
 
                           const isfromPlayerisDP = fromPlayer?.position === "DP";
+                          const istoPlayerisDP = toPlayer?.position === "DP";
+
+                          if(istoPlayerisDP){
+                            dpPlaysDefenseForRegular(toPlayer.id as string, fromPlayer?.id as string);
+                            setChangePositionStep(0);
+                            return;
+                          }
                           if (!fromPlayer) return;
 
                           if (isfromPlayerisDP) {
@@ -1170,7 +1176,7 @@ const Home = () => {
                               dpPlaysDefenseForRegular(fromPlayer.id, toPlayer.id);
                             }
                           } else {
-                            swapPositions(toPlayer?.id, fromPlayer?.id);
+                            swapPositions(toPlayer?.id as string, fromPlayer?.id as string);
                           }
                           setChangePositionStep(0);
                         }}
@@ -1181,16 +1187,10 @@ const Home = () => {
                     </>
                   }
                   keyExtractor={(_, index) => index.toString()}
-                // ListFooterComponent={() =>
-                // }
-
                 />
                 <WWBlankSpace height={10} />
                 <WWView style={{
-                  // flex: 1,
                   flexDirection: "row",
-                  // marginTop: 20,
-
                 }}>
                   <WWView style={{
                     flex: 1
@@ -1303,10 +1303,6 @@ const Home = () => {
                     )
                   }}
                   keyExtractor={(_, index) => index.toString()}
-
-                // ListFooterComponent={() => {
-                //   return 
-                // }}
                 />
                 <WWBlankSpace height={10} />
                 <WWButton
@@ -1403,8 +1399,8 @@ const Home = () => {
                                 // TODO: Implement FLEX re-entry logic
                                 switch (currentOccupant?.type) {
                                   case 'FLEX_BAT':
-                                    // substitute(tapPlayer.id, currentOccupant.id)
-                                    reinstateOriginalFlex(tapPlayer.id);
+                                    substitute(tapPlayer.id, currentOccupant.id)
+                                    // reinstateOriginalFlex(tapPlayer.id);
                                     setBenchSubstitutionStep(0)
                                     break;
                                   case 'DP_FIELD':
@@ -1430,8 +1426,8 @@ const Home = () => {
                                 // TODO: Implement DP re-entry logic
                                 switch (currentOccupant?.type) {
                                   case 'FLEX_BAT':
-                                    // reinstateDp(tapPlayer.id);
-                                    flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id);
+                                    reinstateDp(tapPlayer.id);
+                                    // flexBatwithOriginalDP(currentOccupant.id, tapPlayer.id);
                                     setBenchSubstitutionStep(0)
                                     break;
                                   case 'DP_FIELD':

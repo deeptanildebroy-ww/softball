@@ -411,7 +411,7 @@ export default function MockLineUpScreen() {
 
                                 {/* Filter: Only show active fielders */}
                                 {restPlayer
-                                    ?.filter((p: any) => p.fielding === true && !p.isBenched)
+                                    ?.filter((p: any) => !p.isBenched)
                                     .sort((a: any, b: any) => a.battingOrder - b.battingOrder)
                                     .map((item: any, index: number) => {
 

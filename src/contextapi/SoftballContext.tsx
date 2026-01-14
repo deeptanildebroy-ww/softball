@@ -1168,22 +1168,68 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     const posA = playerA.position;
     const originalPosA = playerA.originalPosition;
     const nameA = playerA.player;
+    const typeA = playerA.type;
+    const originalTypeA = playerA.originalType;
     const fieldingA = playerA.fielding;
 
     const posB = playerB.position;
     const originalPosB = playerB.originalPosition;
     const nameB = playerB.player;
+    const typeB = playerB.type;
+    const originalTypeB = playerB.originalType;
     const fieldingB = playerB.fielding;
 
     // 2. Handle Different Swap Scenarios
     // CASE 1: One fielding, one not fielding → Name swap only
     if (fieldingA !== fieldingB) {
+      // SUB-CASE: DP and FLEX swap → Name swap only
+      const isDPFlexSwap = (typeA === "DP" && typeB === "FLEX") ||
+        (typeA === "FLEX" && typeB === "DP");
+
+      if (isDPFlexSwap) {
+        const updatedLineup = gameState.lineup.map(p => {
+          if (p.id === idA) {
+            return { ...p, player: nameB };
+          }
+          if (p.id === idB) {
+            return { ...p, player: nameA };
+          }
+          return p;
+        });
+
+        saveGame({
+          ...gameState,
+          lineup: updatedLineup,
+          fieldPositions: gameState.fieldPositions
+        });
+
+        showToast({
+          type: "success",
+          title: "DP/FLEX Swap",
+          message: `${nameA} swapped with ${nameB}.`
+        });
+        return;
+      }
+
+      // REGULAR CASE: One fielding, one not → Full swap
       const updatedLineup = gameState.lineup.map(p => {
         if (p.id === idA) {
-          return { ...p, player: nameB };
+          return {
+            ...p,
+            position: posB,
+            originalPosition: originalPosB,
+            type: typeB,
+            originalType: originalTypeB
+          };
         }
         if (p.id === idB) {
-          return { ...p, player: nameA };
+          return {
+            ...p,
+            position: posA,
+            originalPosition: originalPosA,
+            type: typeA,
+            originalType: originalTypeA
+          };
         }
         return p;
       });
@@ -1196,7 +1242,7 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
 
       showToast({
         type: "success",
-        title: "Name Swap",
+        title: "Position Swap",
         message: `${nameA} swapped with ${nameB}.`
       });
       return;

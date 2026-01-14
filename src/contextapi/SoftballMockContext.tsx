@@ -349,7 +349,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
-  const swapFieldingPositionsMock = useCallback((idA: string, idB: string) => {
+const swapFieldingPositionsMock = useCallback((idA: string, idB: string) => {
     setPlayers(currentPlayers => {
       // 1. Find Players
       const playerA = currentPlayers.find(p => p.id === idA);
@@ -366,27 +366,70 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
       const originalPosA = playerA.originalPosition;
       const nameA = playerA.player;
       const typeA = playerA.type;
+      const originalTypeA = playerA.originalType;
       const fieldingA = playerA.fielding;
 
       const posB = playerB.position;
       const originalPosB = playerB.originalPosition;
       const nameB = playerB.player;
       const typeB = playerB.type;
+      const originalTypeB = playerB.originalType;
       const fieldingB = playerB.fielding;
 
-      // CASE 1: One fielding, one not fielding → Name swap only
+      // CASE 1: One fielding, one not fielding
       if (fieldingA !== fieldingB) {
+
+        // SUB-CASE: DP/FLEX Swap → Name swap only
+        const isDPFlexSwap = (typeA === "DP" && typeB === "FLEX") ||
+          (typeA === "FLEX" && typeB === "DP");
+
+        if (isDPFlexSwap) {
+          const updatedPlayers = currentPlayers.map(p => {
+            if (p.id === idA) {
+              return { ...p, player: nameB };
+            }
+            if (p.id === idB) {
+              return { ...p, player: nameA };
+            }
+            return p;
+          });
+
+          StorageController.SET_DATA(
+            PersistanceStorageKey.MOCKUP_LINEUP_STATE,
+            JSON.stringify(updatedPlayers)
+          );
+
+          showToast({
+            type: "success",
+            title: "DP/FLEX Swap",
+            message: `${nameA} swapped with ${nameB}.`
+          });
+
+          return updatedPlayers;
+        }
+        
+        // REGULAR CASE: Full position/type swap
         const updatedPlayers = currentPlayers.map(p => {
           if (p.id === idA) {
             return {
               ...p,
-              player: nameB, // Swap names
+              position: posB,
+              originalPosition: originalPosB,
+              type: typeB,
+              originalType: originalTypeB,
+              fielding: fieldingB,
+              batting: playerB.batting,
             };
           }
           if (p.id === idB) {
             return {
               ...p,
-              player: nameA, // Swap names
+              position: posA,
+              originalPosition: originalPosA,
+              type: typeA,
+              originalType: originalTypeA,
+              fielding: fieldingA,
+              batting: playerA.batting,
             };
           }
           return p;
@@ -399,7 +442,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
 
         showToast({
           type: "success",
-          title: "Name Swap Complete",
+          title: "Position Swap Complete",
           message: `${nameA} swapped with ${nameB}.`
         });
 
@@ -416,7 +459,7 @@ export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
         return currentPlayers;
       }
 
-      // CASE 3: Both fielding → Position swap
+      // CASE 3: Both fielding → Position swap only
       const updatedPlayers = currentPlayers.map(p => {
         if (p.id === idA) {
           return {
