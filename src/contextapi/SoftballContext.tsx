@@ -504,7 +504,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         isBenched: true,
         batting: true,
         fielding: false,
-        battingOrder: lineup.filter(p => !p.isBenched).length + 1,
+        battingOrder: lineup.filter(p => p.isBenched).length + 1,
         position: "BENCH",
         originalPosition: "BENCH",
         type: "BENCH",
