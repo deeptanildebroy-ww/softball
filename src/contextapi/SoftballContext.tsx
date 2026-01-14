@@ -502,7 +502,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         id: generateUUID(),
         starter: false,
         isBenched: true,
-        batting: true,
+        batting: false,
         fielding: false,
         battingOrder: lineup.filter(p => p.isBenched).length + 1,
         position: "BENCH",
