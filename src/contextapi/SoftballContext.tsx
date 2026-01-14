@@ -1219,7 +1219,9 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
             position: posB,
             originalPosition: originalPosB,
             type: typeB,
-            originalType: originalTypeB
+            originalType: originalTypeB,
+            batting : playerB.batting,
+            fielding : playerB.fielding,
           };
         }
         if (p.id === idB) {
@@ -1228,7 +1230,9 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
             position: posA,
             originalPosition: originalPosA,
             type: typeA,
-            originalType: originalTypeA
+            originalType: originalTypeA,
+            batting : playerA.batting,
+            fielding : playerA.fielding,
           };
         }
         return p;
