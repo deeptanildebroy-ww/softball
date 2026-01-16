@@ -57,7 +57,7 @@ const Welcome = () => {
     {
       imageSource: ImageName.tutorialBanner2,
       title: "Tutorial",
-      description: "Once your line-up is ready, click Submit.  This action in a real game is the umpire telling you now that 'all line-ups are official at the pre-game home plate meeting.  Once submitted, you will only be allowed to make changes that follow the official substitution rules from the rulebook."
+      description: `Once your line-up is ready, click Submit.  This action in a real game is the umpire telling you now that "all line-ups are official" at the pre-game home plate meeting.  Once submitted, you will only be allowed to make changes that follow the official substitution rules from the rulebook.`
     },
     {
       imageSource: ImageName.tutorialBanner3,

@@ -19,24 +19,24 @@ import { ImageName } from '../../../assets';
 const rulesData = [
   {
     title: "Flex (Cameron):",
-    description: "Fields a position but doesn't bat. Like MLB pitcher with DH."
+    description: "Flex is always listed 10th on the lineup card and starts the game fielding only.  The flex can enter offensively but only into the DP spot in the line-up"
   },
   {
     title: "DP (Casey):",
-    description: "Bats #7 but doesn't field. Like MLB DH."
+    description: `Your line-up must start the game with a DP/Flex to use it during the game (cannot add once the game starts), even though you can “drop to 9" (e.g. remove the flex) at any point during the game`
   },
   {
     title: "Flex bats ONLY by:",
-    description: "Substituting for DP. Team drops to 9 players."
+    description: "Once any player leaves the game (out of the lineup), they have used a sub. Only starters can re-enter (one time) after being subbed out. Thus, if flex bats for DP, this counts as a sub for the player in the DP spot, but not the flex, since the flex player never leaves the game."
   },
   {
     title: "DP/OP Rule:",
-    description: `DP can take a field position (becomes DP/SS, etc). The current fielder becomes "OP" and may swap with any fielder.`
+    description: `The DP spot is initially listed as only hitting, however they can also enter the field and play a position, turning the player they entered into the field for, into the “OP” (Offensive Player), who now just hits. This does not change the Flex/DP relationship, i.e. the flex cannot hit for the OP- still can only just hit for the DP.`
   },
-  {
-    title: "Position Validation:",
-    description: "All 9 field positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF) must always be filled by active players."
-  },
+  // {
+  //   title: "Position Validation:",
+  //   description: "All 9 field positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF) must always be filled by active players."
+  // },
 ];
 
 interface RuleItem {
@@ -53,8 +53,8 @@ const Rules = () => {
       <WWView style={styles.ruleItem}>
         <Ellipes style={styles.bullet} />
         <WWText style={styles.ruleText}>
-          <WWText style={styles.boldText}>{item.title}</WWText>
-          {' '}{item.description}
+          {/* <WWText style={styles.boldText}>{item.title}</WWText> */}
+          {item.description}
 
         </WWText>
       </WWView>
