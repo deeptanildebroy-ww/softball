@@ -19,11 +19,11 @@ import { ImageName } from '../../../assets';
 const rulesData = [
   {
     title: "Flex (Cameron):",
-    description: "Flex is always listed 10th on the lineup card and starts the game fielding only.  The flex can enter offensively but only into the DP spot in the line-up"
+    description: "Flex is always listed 10th on the lineup card and starts the game fielding only.  The flex can enter offensively but only into the DP spot in the line-up."
   },
   {
     title: "DP (Casey):",
-    description: `Your line-up must start the game with a DP/Flex to use it during the game (cannot add once the game starts), even though you can “drop to 9" (e.g. remove the flex) at any point during the game`
+    description: `Your line-up must start the game with a DP/Flex to use it during the game (cannot add once the game starts), even though you can “drop to 9" (e.g. remove the flex) at any point during the game.`
   },
   {
     title: "Flex bats ONLY by:",
@@ -65,7 +65,7 @@ const Rules = () => {
   return (
     <PageBackground>
       <Header
-        title={"Rules & Premise"}
+        title={"Rules & Premises"}
         isBack
       />
 

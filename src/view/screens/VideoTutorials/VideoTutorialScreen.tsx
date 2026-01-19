@@ -36,9 +36,10 @@ const VideoTutorialScreen: React.FC = () => {
             <WWBlankSpace height={hp(1)} />
             <WWText
               color={color[ColorName.grey1]}
+              family={FontFamily.INTER.MEDIUM}
               size={FontSize.Size.small_2x}
             >
-              Watch these tutorials to understand the game better and master the lineup management.
+              Watch these videos to help with your lineup management.
             </WWText>
           </WWView>
 
