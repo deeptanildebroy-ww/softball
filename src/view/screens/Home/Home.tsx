@@ -391,7 +391,7 @@ const Home = () => {
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
         // originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
-        originalPosition={item.originalType === 'FLEX' ? isExistFlexPlayer() ? `Can re-enter as Flex` : `Can re-enter in ${item.battingOrder}th Spot` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
+        originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter as Flex` : `Can re-enter in ${item.battingOrder}th Spot` : `Can re-enter in ${item.battingOrder}th Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -402,6 +402,10 @@ const Home = () => {
           // // Auto-substitute in original batting order
           const currentOccupant = gameState.lineup.find(p => p.battingOrder === item.battingOrder && !p.isBenched);
           const tapPlayer = getPlayerById(id as string);
+
+          console.log('currentOccupant', currentOccupant);
+          console.log('tapPlayer', tapPlayer);
+          
 
           switch (tapPlayer?.originalType) {
             case 'FLEX':
@@ -422,7 +426,20 @@ const Home = () => {
                   break;
                 default:
                   // TODO: Implement default re-entry logic
-                  reinstateOriginalFlex(tapPlayer.id);
+                  // Check Whether the currentOccupant is undefined
+                  if (currentOccupant) {
+                    reinstateOriginalFlex(tapPlayer.id);
+                  }
+                  else {
+                    // Check if there is any FLEX_BAT type player in the lineUp
+                    const flexBatPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+                    if (flexBatPlayer) {
+                      substitute(tapPlayer.id, flexBatPlayer.id);
+                    }
+                    else {
+                      reinstateOriginalFlex(tapPlayer.id);
+                    }
+                  }
                   break;
               }
               break;
@@ -1425,7 +1442,20 @@ const Home = () => {
                                     break;
                                   default:
                                     // TODO: Implement default re-entry logic
-                                    reinstateOriginalFlex(tapPlayer.id);
+                                    // reinstateOriginalFlex(tapPlayer.id);
+                                    if (currentOccupant) {
+                                      reinstateOriginalFlex(tapPlayer.id);
+                                    }
+                                    else {
+                                      // Check if there is any FLEX_BAT type player in the lineUp
+                                      const flexBatPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT');
+                                      if (flexBatPlayer) {
+                                        substitute(tapPlayer.id, flexBatPlayer.id);
+                                      }
+                                      else {
+                                        reinstateOriginalFlex(tapPlayer.id);
+                                      }
+                                    }
                                     setBenchSubstitutionStep(0)
                                     break;
                                 }
