@@ -411,7 +411,27 @@ const Home = () => {
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
         // originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
-        originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter ${isFlexBatExists ? `in ${flexBatBattingOrder}${getOrdinalSuffix(flexBatBattingOrder ?? 0)} Spot` : 'Flex'}` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`}
+        // originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter ${isFlexBatExists && !isExistFlexPlayer() ? `in ${flexBatBattingOrder}${getOrdinalSuffix(flexBatBattingOrder ?? 0)} Spot` : 'in Flex Spot'}` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`}
+        originalPosition={(() => {
+
+          if(item.originalType !== 'FLEX') {
+            return `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`;
+          }
+
+          const hasFlexInLineup = gameState.lineup.some(p => p.type === 'FLEX' && !p.isBenched);
+          const hasFlexBatInLineup = gameState.lineup.some(p => p.type === 'FLEX_BAT' && !p.isBenched);
+          
+          if (hasFlexInLineup) {
+            return `Can re-enter as FLEX Spot`;
+          }
+          
+          if (hasFlexBatInLineup) {
+            const flexBatPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT' && !p.isBenched);
+            return `Can re-enter in ${flexBatPlayer?.battingOrder}${getOrdinalSuffix(flexBatPlayer?.battingOrder ?? 0)} Spot`;
+          }
+          
+          return item.battingOrder === 10 ? `Can re-enter in FLEX Spot` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`;
+        })()}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
@@ -1756,8 +1776,8 @@ const Home = () => {
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => {
                     setConfirmationModal(false)
-                    resetGame();
-                    resetGameLog()
+                    // resetGame();
+                    // resetGameLog();
                     navigation.replace(Screens.Welcome);
                   }}
                   style={{ height: 50 }}

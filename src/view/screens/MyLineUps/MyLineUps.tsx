@@ -242,7 +242,7 @@ const MyLineUps: React.FC = () => {
 
           {/* List Section */}
           <FlatList
-            data={lineupList ?? [].reverse()}
+            data={[...lineupList].sort((a, b) => b.createdAt?.localeCompare(a?.createdAt ?? '') ?? 0)}
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderItem}
             contentContainerStyle={{ paddingBottom: 100 }}

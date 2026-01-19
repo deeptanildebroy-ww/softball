@@ -115,8 +115,8 @@ const Settings = () => {
                 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   setConfirmationModal(false)
-                  resetGame();
-                  resetGameLog();
+                  // resetGame();
+                  // resetGameLog();
                   setTimeout(() => {
                     navigation.replace(Screens.Welcome)
                   }, 400)

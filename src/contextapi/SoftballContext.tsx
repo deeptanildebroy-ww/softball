@@ -51,6 +51,7 @@ export interface SoftballLineup {
   isSubmitted?: boolean;
   vacantPosition?: string | null;
   status: GameStatus;
+  createdAt?: string;
 }
 
 // --- CONTEXT INTERFACE ---
@@ -102,7 +103,8 @@ const INITIAL_STATE: SoftballLineup = {
     subsUsed: {},
     ops: []
   },
-  isSubmitted: false
+  isSubmitted: false,
+  createdAt: new Date().toISOString()
 };
 
 const SoftballContext = createContext<SoftballContextType | undefined>(undefined);
@@ -158,6 +160,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       ...INITIAL_STATE,
       id: generateUUID(),
       name: name,
+      createdAt: new Date().toISOString()
     };
     setLineupList(prev => [...prev, newGame]);
     setActiveId(newGame.id as string); // Switch to it immediately
@@ -204,7 +207,8 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
         ops: []
       },
       isSubmitted: false,
-      vacantPosition: source.vacantPosition ?? null
+      vacantPosition: source.vacantPosition ?? null,
+      createdAt: new Date().toISOString()
     };
 
     saveGame(duplicated);
@@ -241,6 +245,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     const renamedLineup: SoftballLineup = {
       ...target,
       name: trimmedName,
+      createdAt: new Date().toISOString()
     };
 
     saveGame(renamedLineup);

@@ -666,7 +666,8 @@ const swapFieldingPositionsMock = useCallback((idA: string, idB: string) => {
         reentries: {},
         subsUsed: {},
         ops: []
-      }
+      },
+      createdAt: new Date().toISOString()
     };
 
     console.log(`newGameState`,newGameState);
