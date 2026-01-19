@@ -17,7 +17,7 @@ import { useGameLogEngine } from '../../../contextapi/GameLogContext'
 
 const settingsData = [
   { id: '1', text: 'Game Log History', screen: Screens.Gamelog },
-  { id: '2', text: 'Rules & Premise of Flex/DP', screen: Screens.Rules },
+  { id: '2', text: 'Rules & Premises of Flex/DP', screen: Screens.Rules },
   {
     id: '3',
     text: 'View Strategy Videos',

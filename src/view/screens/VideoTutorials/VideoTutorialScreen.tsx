@@ -31,7 +31,7 @@ const VideoTutorialScreen: React.FC = () => {
               size={FontSize.Size.large_1x}
               family={FontFamily.INTER.BOLD}
             >
-              Learn Softball Rules
+              Flex/DP Strategy
             </WWText>
             <WWBlankSpace height={hp(1)} />
             <WWText
@@ -127,7 +127,7 @@ const VideoTutorialScreen: React.FC = () => {
 
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
               <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
-                
+
               </WWText>
             </WWView>
           </WWView>
@@ -156,7 +156,7 @@ const VideoTutorialScreen: React.FC = () => {
 
             <WWView style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
               <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x}>
-                
+
               </WWText>
             </WWView>
           </WWView>
