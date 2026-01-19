@@ -66,6 +66,7 @@ const Home = () => {
   const { gameState, resetGame } = useSoftballRulesEngine();
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
+  const [flexBatBattingOrder, setFlexBatBattingOrder] = useState<number | null>(null);
 
 
   console.log('gameStateLineUp', gameState.lineup);
@@ -78,6 +79,25 @@ const Home = () => {
   console.log('dpField', dpField);
   console.log('flexBat', flexBat);
   console.log('op', op);
+
+
+  // check if there is any Flex bat type player in the lineup
+  const isFlexBatExists = useMemo(() => {
+    return gameState.lineup.some(p => p.type === 'FLEX_BAT' && !p.isBenched);
+  }, [gameState.lineup]);
+
+  console.log('isFlexBatExists', isFlexBatExists);
+
+  useEffect(() => {
+    if (isFlexBatExists) {
+      const flexBatPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT' && !p.isBenched);
+      if (flexBatPlayer) {
+        setFlexBatBattingOrder(flexBatPlayer.battingOrder);
+      }
+    }
+  }, [isFlexBatExists]);
+
+
 
 
 
@@ -391,7 +411,7 @@ const Home = () => {
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
         // originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
-        originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter as Flex` : `Can re-enter in ${item.battingOrder}th Spot` : `Can re-enter in ${item.battingOrder}th Spot`}
+        originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter ${isFlexBatExists ? `in ${flexBatBattingOrder}${getOrdinalSuffix(flexBatBattingOrder ?? 0)} Spot` : 'Flex'}` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`}
         showNumber={false}
         variant={item.position == "FLEX" ? "orange" : item.position == "DP" ? "blue" : item.position == "BENCH" ? "grey" : "white"}
         showKebabIcon={false}
