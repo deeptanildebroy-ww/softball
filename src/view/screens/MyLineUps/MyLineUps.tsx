@@ -61,7 +61,7 @@ const GameCard: React.FC<{
           <WWText
             color={color[ColorName.black]}
             size={FontSize.Size.medium_2x}
-            family={FontFamily.INTER.BOLD}
+            family={FontFamily.INTER.SEMI_BOLD}
             numberOfLines={1}
           >
             {item.name}
@@ -70,7 +70,7 @@ const GameCard: React.FC<{
       </WWView>
 
       <WWView style={localStyles.cardFooter}>
-        <WWText color={color[ColorName.grey2]} size={12}>
+        <WWText color={color[ColorName.grey2]} size={FontSize.Size.small_2x} family={FontFamily.INTER.MEDIUM}>
           Players : {item.lineup?.length || 0}
         </WWText>
 
@@ -235,7 +235,7 @@ const MyLineUps: React.FC = () => {
             <WWText color={color[ColorName.primaryIndigo100]} size={FontSize.Size.large_1x}>
               Manage Your Games
             </WWText>
-            <WWText color={color[ColorName.grey1]} size={FontSize.Size.small_2x} style={{ marginTop: 6 }}>
+            <WWText color={color[ColorName.grey1]} size={FontSize.Size.small_2x} family={FontFamily.INTER.MEDIUM} style={{ marginTop: 6 }}>
               Select a lineup to enter in the game.
             </WWText>
           </WWView>
