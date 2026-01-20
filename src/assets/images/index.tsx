@@ -4,6 +4,7 @@ import { ImageRequireSource } from 'react-native';
 export const tutorialBanner1 = require('./tutorialmodal_img1.png') as ImageRequireSource;
 export const tutorialBanner2 = require('./tutorialmodal_img2.png') as ImageRequireSource;
 export const tutorialBanner3 = require('./tutorialmodal_img3.png') as ImageRequireSource;
+export const tutorialBanner4 = require('./tutorialmodal_img4.png') as ImageRequireSource;
 export const helmentImage = require('./helmet_image.png') as ImageRequireSource;
 export const add = require('../images/add.png') as ImageRequireSource;
 export const success = require('../images/success.png') as ImageRequireSource;

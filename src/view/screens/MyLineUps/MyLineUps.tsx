@@ -91,6 +91,7 @@ const MyLineUps: React.FC = () => {
   // Context Hooks
   const {
     lineupList,
+    savedLineUps,
     deleteLineup,
     switchLineup,
     activeId,
@@ -112,6 +113,8 @@ const MyLineUps: React.FC = () => {
     return lineupList.find((lineup) => String(lineup.id) === selectedGameId) ?? null;
   }, [selectedGameId, lineupList]);
 
+  
+
   // --- HANDLERS ---
 
   const handleGameSelect = useCallback((gameId: string) => {
@@ -122,16 +125,15 @@ const MyLineUps: React.FC = () => {
     const normalizedId = String(selectedGame.id);
     setSelectedGameId(normalizedId);
 
-    if (!selectedGame.isSubmitted) {
-      console.log('selectedGame', selectedGame);
+    // if (!selectedGame.isSubmitted) {
       setSelectedGameId(selectedGame?.id as string);
       setLineupActionStep(1);
       return;
-    }
+    // }
 
-    switchLineup(normalizedId);
-    setActiveLogId(normalizedId);
-    navigation.navigate(Screens.TabScreen);
+    // switchLineup(normalizedId);
+    // setActiveLogId(normalizedId);
+    // navigation.navigate(Screens.TabScreen);
 
     // navigation.navigate(Screens.CreateGameLinesUp);
 
@@ -147,9 +149,13 @@ const MyLineUps: React.FC = () => {
   }, []);
 
   const handleOverwriteExisting = useCallback(() => {
+    setActiveLogId(selectedGameId as string);
     switchLineup(selectedGameId as string);
+    // setLineupActionStep(0);
+    // navigation.navigate(Screens.CreateGameLinesUp);
     setLineupActionStep(0);
-    navigation.navigate(Screens.CreateGameLinesUp);
+    navigation.navigate(Screens.TabScreen);
+
   }, [selectedGameId, setActiveLogId, navigation]);
 
 
@@ -157,7 +163,7 @@ const MyLineUps: React.FC = () => {
     if (!selectedGameId) return;
 
     // Don't duplicate yet - just prepare the modal
-    const source = lineupList.find(l => String(l.id) === String(selectedGameId));
+    const source = savedLineUps.find(l => String(l.id) === String(selectedGameId));
     if (!source) {
       showToast({ type: "warning", title: "Lineup not found", message: "Unable to create new lineup." });
       return;
@@ -206,6 +212,15 @@ const MyLineUps: React.FC = () => {
     }
   }, [selectedGameId, deleteLineup]);
 
+  const list = useMemo(() => {
+   const sortedList = [...lineupList].sort((a, b) => b.createdAt?.localeCompare(a?.createdAt ?? '') ?? 0)
+   const submitedList = sortedList.filter((list) => list.isSubmitted)
+   return submitedList
+  }
+  , [lineupList]);
+  
+
+
   // --- RENDER ITEM ---
   const renderItem = useCallback(({ item }: { item: any }) => (
     <GameCard
@@ -242,7 +257,7 @@ const MyLineUps: React.FC = () => {
 
           {/* List Section */}
           <FlatList
-            data={[...lineupList].sort((a, b) => b.createdAt?.localeCompare(a?.createdAt ?? '') ?? 0)}
+            data={list}
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderItem}
             contentContainerStyle={{ paddingBottom: 100 }}
@@ -325,7 +340,7 @@ const MyLineUps: React.FC = () => {
               <WWView style={{ flexDirection: 'row', gap: 12 }}>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Use Existing"
+                    label="Go to Simulation"
                     type="filled"
                     onPress={handleOverwriteExisting}
                     rightIcon={<LottieView

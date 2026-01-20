@@ -120,7 +120,7 @@ const CreateLineUp = () => {
                       <WWBlankSpace height={5} />
                       <WWButton
                         type='filled'
-                        label="SAVE LINE UP"
+                        label="CREATE LINE UP"
                         rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                         // onPress={()=>{}}
                         onPress={() => formik.handleSubmit()}

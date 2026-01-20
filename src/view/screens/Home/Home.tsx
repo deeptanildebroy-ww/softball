@@ -422,7 +422,7 @@ const Home = () => {
           const hasFlexBatInLineup = gameState.lineup.some(p => p.type === 'FLEX_BAT' && !p.isBenched);
           
           if (hasFlexInLineup) {
-            return `Can re-enter as FLEX Spot`;
+            return `Can re-enter in FLEX Spot`;
           }
           
           if (hasFlexBatInLineup) {

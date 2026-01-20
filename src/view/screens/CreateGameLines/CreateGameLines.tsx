@@ -37,7 +37,7 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition } = useSoftballRulesEngine();
+    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition ,saveLineup} = useSoftballRulesEngine();
     const { setActiveLogId , saveGameLog } = useGameLogEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
@@ -575,8 +575,9 @@ export default function CreateGameLines() {
                                     onPress={() => {
                                         const newGameState = gameState;
                                         newGameState.isSubmitted = true;
-                                        console.log(newGameState, "FDS");
+                                        // console.log(newGameState, "FDS");
                                         setActiveLogId(newGameState?.id as string);
+                                        saveLineup(newGameState);
                                         saveGame(newGameState);
                                         saveGameLog({
                                             id: generateUUID(),

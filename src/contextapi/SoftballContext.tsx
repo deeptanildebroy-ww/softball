@@ -60,6 +60,7 @@ interface SoftballContextType {
   saveGame: (newState: SoftballLineup) => void;
 
   lineupList: SoftballLineup[];
+  savedLineUps: SoftballLineup[];
   activeId: string | null;
   setActiveId: (id: string | null) => void;
   startNewLineup: (name: string) => void;
@@ -67,6 +68,7 @@ interface SoftballContextType {
   deleteLineup: (id: string) => void;
   duplicateLineup: (id: string, customName?: string) => SoftballLineup | null;
   renameLineup: (id: string, newName: string) => SoftballLineup | null;
+  saveLineup: (lineup: SoftballLineup) => void;
 
 
   getAvailablePositions: () => { label: string; value: string }[];
@@ -120,6 +122,11 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   // 1. LOAD ALL LINEUPS
   const [lineupList, setLineupList] = useState<SoftballLineup[]>(() => {
     const saved = StorageController.GET_STRING(PersistanceStorageKey.ALL_LINEUPS);
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const [savedLineUps, setSavedLineups] = useState<SoftballLineup[]>(() => {
+    const saved = StorageController.GET_STRING(PersistanceStorageKey.SAVED_LINEUPS);
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -181,7 +188,7 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   }, [activeId]);
 
   const duplicateLineup = useCallback((id: string, customName?: string) => {
-    const source = lineupList.find(l => String(l.id) === String(id));
+    const source = savedLineUps.find(l => String(l.id) === String(id));
 
     if (!source) {
       showToast({ type: "warning", title: "Lineup not found", message: "Unable to duplicate lineup." });
@@ -265,6 +272,27 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
 
     return renamedLineup;
   }, [lineupList, saveGame, activeId, saveGameLog]);
+
+  const saveLineup = useCallback((lineup: SoftballLineup) => {
+    // TODO: Add to saved lineups array
+    setSavedLineups(prev => {
+      const index = prev.findIndex(l => l.id === lineup.id);
+      let newList;
+
+      if (index >= 0) {
+        // Update existing
+        newList = [...prev];
+        newList[index] = { ...lineup };
+      } else {
+        // Create new (edge case safety)
+        newList = [...prev, { ...lineup }];
+      }
+
+      // Save to Disk
+      StorageController.SET_DATA(PersistanceStorageKey.SAVED_LINEUPS, JSON.stringify(newList));
+      return newList;
+    });
+  }, [saveGame]);
 
 
   // --- TOAST HELPER ---
@@ -1046,9 +1074,9 @@ const assignFlexFieldingPosition = useCallback((flexPlayerData: Player, replaced
     });
 }, [gameState, saveGame, saveGameLog]);
 
-  const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
+const getPlayer = (id: string, list: Player[]) => list.find(p => p.id === id);
 
-  const swapPlayersProperties = useCallback((idA: string, idB: string) => {
+const swapPlayersProperties = useCallback((idA: string, idB: string) => {
     const playerA = gameState.lineup.find(p => p.id === idA);
     const playerB = gameState.lineup.find(p => p.id === idB);
 
@@ -2107,6 +2135,7 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     saveGame,
 
     lineupList,
+    savedLineUps,
     activeId,
     setActiveId,
     startNewLineup,
@@ -2115,6 +2144,7 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     // overwriteLineup,
     duplicateLineup,
     renameLineup,
+    saveLineup,
 
     getAvailablePositions,
     addPlayer,

@@ -63,6 +63,10 @@ const Welcome = () => {
       imageSource: ImageName.tutorialBanner3,
       title: "Tutorial",
       description: "After submitting your line-up, click here to make in-game changes."
+    },{
+      imageSource : ImageName.tutorialBanner4,
+      title: "Tutorial",
+      description: "If you choose “create your own line-up,” the line-up will be saved once you click “submit” and proceed to the simulation.Access that line-up by clicking “load previous line-ups” on the home page"
     }
   ];
 
