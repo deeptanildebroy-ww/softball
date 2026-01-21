@@ -112,7 +112,7 @@ const MyLineUps: React.FC = () => {
     return lineupList.find((lineup) => String(lineup.id) === selectedGameId) ?? null;
   }, [selectedGameId, lineupList]);
 
-  
+
 
   // --- HANDLERS ---
 
@@ -125,9 +125,9 @@ const MyLineUps: React.FC = () => {
     setSelectedGameId(normalizedId);
 
     // if (!selectedGame.isSubmitted) {
-      // setSelectedGameId(selectedGame?.id as string);
-      setLineupActionStep(1);
-      return;
+    // setSelectedGameId(selectedGame?.id as string);
+    setLineupActionStep(1);
+    return;
     // }
 
     // switchLineup(normalizedId);
@@ -218,7 +218,7 @@ const MyLineUps: React.FC = () => {
     return sortedList
   }
     , [savedLineUps]);
-  
+
 
 
   // --- RENDER ITEM ---
@@ -331,7 +331,7 @@ const MyLineUps: React.FC = () => {
       >
         {lineupActionStep === 1 ? (
           <>
-            <ModalHeader title="Would you like to create a copy to save a new line-up or use the existing one ?" />
+            <ModalHeader title="Would you like to create a new line-up name copy, or continue with this one?" />
 
             <WWView style={styles.modalContent}>
 
@@ -340,7 +340,7 @@ const MyLineUps: React.FC = () => {
               <WWView style={{ flexDirection: 'row', gap: 12 }}>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Use Existing"
+                    label="Continue"
                     type="filled"
                     onPress={handleOverwriteExisting}
                     rightIcon={<LottieView
@@ -353,7 +353,7 @@ const MyLineUps: React.FC = () => {
                 </WWView>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Create Copy"
+                    label="Create New"
                     type="outline"
                     onPress={handleCreateNewLineup}
                     rightIcon={<LottieView
