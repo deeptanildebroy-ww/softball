@@ -59,8 +59,8 @@ const SoftballMockContext = createContext<SoftballMockContextType | undefined>(u
 // ==========================================
 
 export const SoftballMockProvider = ({ children }: { children: ReactNode }) => {
-  const { gameState, saveGame , setActiveId , lineupList } = useSoftballRulesEngine();
-  const { saveGameLog , setActiveLogId } = useGameLogEngine();
+  const { gameState, saveGame , setActiveId , lineupList ,saveLineup} = useSoftballRulesEngine();
+  const { saveGameLog , setActiveLogId , resetGameLog} = useGameLogEngine();
   const sheetRef = useRef<any>(null);
 
   // --- LOCAL MOCK STATE --- 
@@ -674,13 +674,15 @@ const swapFieldingPositionsMock = useCallback((idA: string, idB: string) => {
 
     setActiveId(newGameState.id);
     setActiveLogId(newGameState.id);
+    saveLineup(newGameState);
     saveGame(newGameState);
+    resetGameLog();
     saveGameLog({
       id: generateUUID(),
       log: "Mock Line Up created.",
       type: 'target',
       timestamp: new Date().toISOString()
-    }, newGameState.id); // <--- Pass the ID here
+    }, newGameState.id);
 
   }, [gameState, players, saveGame, saveGameLog]);
 
@@ -1845,8 +1847,15 @@ const swapFieldingPositionsMock = useCallback((idA: string, idB: string) => {
       showToast({
         type: "success",
         title: "FLEX Re-instated",
-        message: `${benchFlex.player} is now FLEX`,
+        message: `${benchFlex.player} is reinstate as FLEX.`,
       });
+
+      saveGameLog({
+        id: generateUUID(),
+        log: `${benchFlex.player} is reinstate as FLEX.`,
+        type: 'target',
+        timestamp: new Date().toISOString()
+      })
     },
     [gameState, saveGame]
   );

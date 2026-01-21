@@ -202,8 +202,6 @@ export const GameLogProvider = ({ children }: { children: ReactNode }) => {
             StorageController.SET_DATA(PersistanceStorageKey.GAMELOG_STATE, updatedAllLogs);
             return updatedAllLogs;
         });
-
-        console.log(allLogs,'asdfghj');
         
     }, [activeLineupId]);
 

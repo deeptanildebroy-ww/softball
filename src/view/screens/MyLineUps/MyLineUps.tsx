@@ -96,7 +96,6 @@ const MyLineUps: React.FC = () => {
     switchLineup,
     activeId,
     duplicateLineup,
-    renameLineup
   } = useSoftballRulesEngine();
 
   const { setActiveLogId } = useGameLogEngine();
@@ -126,7 +125,7 @@ const MyLineUps: React.FC = () => {
     setSelectedGameId(normalizedId);
 
     // if (!selectedGame.isSubmitted) {
-      setSelectedGameId(selectedGame?.id as string);
+      // setSelectedGameId(selectedGame?.id as string);
       setLineupActionStep(1);
       return;
     // }
@@ -149,12 +148,14 @@ const MyLineUps: React.FC = () => {
   }, []);
 
   const handleOverwriteExisting = useCallback(() => {
-    setActiveLogId(selectedGameId as string);
-    switchLineup(selectedGameId as string);
+    // setActiveLogId(selectedGameId as string);
+    // switchLineup(selectedGameId as string);
+    const duplicated = duplicateLineup(selectedGameId as string);
+    if (!duplicated) return;
+    closeLineupActionModal();
+    navigation.navigate(Screens.CreateGameLinesUp);
     // setLineupActionStep(0);
-    // navigation.navigate(Screens.CreateGameLinesUp);
-    setLineupActionStep(0);
-    navigation.navigate(Screens.TabScreen);
+    // navigation.navigate(Screens.TabScreen);
 
   }, [selectedGameId, setActiveLogId, navigation]);
 
@@ -170,7 +171,7 @@ const MyLineUps: React.FC = () => {
     }
 
     const baseName = source.name?.trim() || 'LineUp';
-    const existingNames = new Set(lineupList.map(l => l.name));
+    const existingNames = new Set(savedLineUps.map(l => l.name));
 
     let counter = 1;
     let defaultName = `${baseName} Copy-${counter}`;
@@ -213,11 +214,10 @@ const MyLineUps: React.FC = () => {
   }, [selectedGameId, deleteLineup]);
 
   const list = useMemo(() => {
-   const sortedList = [...lineupList].sort((a, b) => b.createdAt?.localeCompare(a?.createdAt ?? '') ?? 0)
-   const submitedList = sortedList.filter((list) => list.isSubmitted)
-   return submitedList
+    const sortedList = [...savedLineUps].sort((a, b) => b.createdAt?.localeCompare(a?.createdAt ?? '') ?? 0)
+    return sortedList
   }
-  , [lineupList]);
+    , [savedLineUps]);
   
 
 
@@ -331,7 +331,7 @@ const MyLineUps: React.FC = () => {
       >
         {lineupActionStep === 1 ? (
           <>
-            <ModalHeader title="Would you like to create a copy to save a new line-up or proceed with existing simulation ?" />
+            <ModalHeader title="Would you like to create a copy to save a new line-up or use the existing one ?" />
 
             <WWView style={styles.modalContent}>
 
@@ -340,7 +340,7 @@ const MyLineUps: React.FC = () => {
               <WWView style={{ flexDirection: 'row', gap: 12 }}>
                 <WWView style={{ flex: 1 }}>
                   <WWButton
-                    label="Go Simulation"
+                    label="Use Existing"
                     type="filled"
                     onPress={handleOverwriteExisting}
                     rightIcon={<LottieView

@@ -179,9 +179,9 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const deleteLineup = useCallback((id: string) => {
-    setLineupList(prev => {
+    setSavedLineups(prev => {
       const newList = prev.filter(l => l.id !== id);
-      StorageController.SET_DATA(PersistanceStorageKey.ALL_LINEUPS, JSON.stringify(newList));
+      StorageController.SET_DATA(PersistanceStorageKey.SAVED_LINEUPS, JSON.stringify(newList));
       return newList;
     });
     if (activeId === id) setActiveId(null);
@@ -194,12 +194,18 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
       showToast({ type: "warning", title: "Lineup not found", message: "Unable to duplicate lineup." });
       return null;
     }
-
-    // Use provided name or fallback to source name
+    
     const lineupName = customName?.trim() || source.name;
 
     const clonedLineup = source.lineup.map(player => ({ ...player }));
-    const newId = generateUUID();
+
+    let newId;
+
+    if(lineupName !== source.name){
+      newId = generateUUID();
+    }else{
+      newId = source.id;
+    }
 
     const duplicated: SoftballLineup = {
       ...source,
