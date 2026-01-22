@@ -26,6 +26,7 @@ import playerRole from '../../../utils/playerRole'
 import { useGameLogEngine } from '../../../contextapi/GameLogContext'
 import { getOrdinalSuffix } from '../../../utils/ordinalfunction'
 import { showToast } from '../../../utils/showToast'
+import { FontFamily } from '../../../assets/fonts'
 
 const Home = () => {
   const colors = useColor()
@@ -1792,51 +1793,64 @@ const Home = () => {
 
         {/* Main Screen */}
         <WWView style={{ paddingHorizontal: 10, backgroundColor: "", position: "relative", }}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 165 }}>
-            {NonBenchedPlayers.length > 0 && <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />}
-            {NonBenchedPlayers.map((pl, i) => {
-              return <React.Fragment key={i}>{renderStartPlayerCard(pl)}</React.Fragment>
-            })}
-            <WWView>
-              <LineHeading title='Available Bench' />
-              {BenchedPlayers.map((pl, i) => {
-                return (
-                  <React.Fragment key={i}>
-                    {renderBenchPlayerCard(pl)}
-                  </React.Fragment>
-                )
-              })}
-              {outOfGamePlayers.map((pl, i) => {
-                return (
-                  <React.Fragment key={i}>
-                    {renderOutPlayerCard(pl)}
-                  </React.Fragment>
-                )
-              })}
-            </WWView>
+          <>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 80 }}>
+              {/* FlatList 1: Current Lineup */}
+              {NonBenchedPlayers.length > 0 && (
+                <>
+                  <LineHeading title='Current Lineup' subtitle='Batting Order (1-9)' />
+                  <FlatList
+                    data={NonBenchedPlayers}
+                    keyExtractor={(item, index) => `lineup-${item.id}-${index}`}
+                    showsVerticalScrollIndicator={false}
+                    scrollEnabled={false}
+                    renderItem={({ item }) => renderStartPlayerCard(item)}
+                  />
+                </>
+              )}
 
-            <WWView style={{
-              flex: 1,
-              marginTop: 10
-            }}>
+              {/* FlatList 2: Available Bench */}
+              <WWView>
+                <LineHeading title='Available Bench' />
+                <FlatList
+                  data={BenchedPlayers}
+                  keyExtractor={(item, index) => `bench-${item.id}-${index}`}
+                  showsVerticalScrollIndicator={false}
+                  scrollEnabled={false}
+                  renderItem={({ item }) => renderBenchPlayerCard(item)}
+                  ListEmptyComponent={<WWText family={FontFamily.INTER.SEMI_BOLD} style={{ textAlign: 'center', color: '#666' }}>No players available on bench</WWText>}
+                />
 
-              <WWButton
-                label='End Simulation'
-                type="filled"
-                rightIcon={<LottieView style={{
-                  height: 30,
-                  width: 40,
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                onPress={() => {
-                  setConfirmationModal(true)
+                {/* FlatList 3: Out of Game Players */}
+                <FlatList
+                  data={outOfGamePlayers}
+                  keyExtractor={(item, index) => `out-${item.id}-${index}`}
+                  showsVerticalScrollIndicator={false}
+                  scrollEnabled={false}
+                  renderItem={({ item }) => renderOutPlayerCard(item)}
+                />
+              </WWView>
 
-                }}
-                style={{
-                  paddingVertical: 15
-                }}
-              />
-            </WWView>
-          </ScrollView>
+              {/* End Simulation Button */}
+              <WWView style={{ flex: 1, marginTop: 10 }}>
+                <WWButton
+                  label='End Simulation'
+                  type="filled"
+                  rightIcon={
+                    <LottieView
+                      style={{ height: 30, width: 40 }}
+                      source={AnimatedFile.WhiteArrow}
+                      autoPlay
+                      loop
+                    />
+                  }
+                  onPress={() => setConfirmationModal(true)}
+                  style={{ paddingVertical: 15 }}
+                />
+              </WWView>
+
+            </ScrollView>
+          </>
 
 
         </WWView>
