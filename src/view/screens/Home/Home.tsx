@@ -11,9 +11,6 @@ import { AnimatedFile, IconComponent } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { Modal } from 'react-native/types_generated/index'
-import DraggableModalContent from '../../sections/DragableModalContent/DragableModalContent'
-import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist'
 import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
@@ -50,36 +47,16 @@ const Home = () => {
   const actionSheetRef = useRef<WWActionSheetRef>(null);
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
-
-  // const [players, setPlayers] = useState<any>([
-  //   { id: '1', title: 'Casey Weiss', variant: 'blue', position: 1 },
-  //   { id: '2', title: 'John Doe', variant: 'orange', position: 2 },
-  //   { id: '3', title: 'Jane Smith', variant: 'blue', position: 3 },
-  //   { id: '4', title: 'Mike Johnson', variant: 'green', position: 4 },
-  //   { id: '5', title: 'Sarah Wilson', variant: 'orange', position: 5 },
-  //   { id: '6', title: 'David Brown', variant: 'blue', position: 6 },
-  //   { id: '7', title: 'Emily Davis', variant: 'grey', position: 7 },
-  //   { id: '8', title: 'Robert Taylor', variant: 'green', position: 8 },
-  //   { id: '9', title: 'Lisa Anderson', variant: 'orange', position: 9 },
-  //   { id: '10', title: 'James Wilson', variant: 'blue', position: 10 },
-  // ]);
-
   const { gameState, resetGame } = useSoftballRulesEngine();
   const [startPlayers, setStarterPlayers] = useState<any>([]);
   const [benchPlayer, setBenchPlayer] = useState<any>([]);
   const [flexBatBattingOrder, setFlexBatBattingOrder] = useState<number | null>(null);
 
 
-  console.log('gameStateLineUp', gameState.lineup);
-
-
   const dpField = gameState.lineup.find(p => p.type === 'DP_FIELD');
   const flexBat = gameState.lineup.find(p => p.type === 'FLEX_BAT');
   const op = gameState.lineup.find(p => p.type === 'OP');
 
-  console.log('dpField', dpField);
-  console.log('flexBat', flexBat);
-  console.log('op', op);
 
 
   // check if there is any Flex bat type player in the lineup
@@ -589,7 +566,7 @@ const Home = () => {
                 getDpPlayerId()
                   ? [
                     `${getFlexPlayerName()}(Flex) will take ${getDpPlayerName()}’s batting spot #${getDPPlayerbattingOrder()}, ${getDpPlayerName()} leaves the game.`,
-                    "Team drops to 9 (temporarily removing the flex)"
+                    "Team drops to 9."
                   ]
                   : getOpPlayerId()
                     ? [`This will move the OP to the field`]
