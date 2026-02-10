@@ -1175,7 +1175,7 @@ const Home = () => {
                   contentContainerStyle={{
                     paddingBottom: 100
                   }}
-                  data={getRestUnselectedPlayers()}
+                  data={getRestUnselectedPlayers().sort((a, b) => a.battingOrder - b.battingOrder)}
                   renderItem={({ item, index }) =>
                     <>
                       <GradientCard
