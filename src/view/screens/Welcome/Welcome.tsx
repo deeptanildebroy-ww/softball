@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GradientCard, LineHeading, ModalHeader, PageBackground } from '../../sections';
 import { WWBlankSpace, WWButton, WWModal, WWScrollView, WWText, WWView } from '../../components';
 import { AnimatedFile, ImageName } from '../../../assets';
@@ -22,6 +22,7 @@ import { ToastMessage } from '../../../adapter/alert/ToastMessage';
 import { StatusBar } from 'react-native';
 import { useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 import { showToast } from '../../../utils/showToast';
+import useUpdate from '../../../hooks/useUpdate';
 
 // Player Interface
 interface Player {
@@ -45,35 +46,37 @@ const Welcome = () => {
   const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
   const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, validateFullLineup, resetGame ,isSubmitted ,lineupList} = useSoftballRulesEngine();
+  const { gameState, validateFullLineup, resetGame, isSubmitted, lineupList } = useSoftballRulesEngine();
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
-const tutorialSteps: TutorialStep[] = [
-  {
-    imageSource: ImageName.tutorialBanner1,
-    title: "Tutorial",
-    description:
-      "Set your batting order by clicking on the number button next to the player's name. Set their fielding position by clicking the button to the right of their name."
-  },
-  {
-    imageSource: ImageName.tutorialBanner2,
-    title: "Tutorial",
-    description:
-      "Once your line-up is ready, click Submit. This action in a real game is the umpire telling you that \"all line-ups are official\" at the pre-game home plate meeting. Once submitted, you will only be allowed to make changes that follow the official substitution rules from the rulebook."
-  },
-  {
-    imageSource: ImageName.tutorialBanner3,
-    title: "Tutorial",
-    description:
-      "After submitting your line-up, click here to make in-game changes."
-  },
-  {
-    imageSource: ImageName.tutorialBanner4,
-    title: "Tutorial",
-    description:
-      "If you choose \"create your own line-up,\" the line-up will be saved once you click \"submit\" and proceed to the simulation. Access that line-up by clicking \"load previous line-ups\" on the home page."
-  }
-];
+  const { checkForUpdate } = useUpdate();
+
+  const tutorialSteps: TutorialStep[] = [
+    {
+      imageSource: ImageName.tutorialBanner1,
+      title: "Tutorial",
+      description:
+        "Set your batting order by clicking on the number button next to the player's name. Set their fielding position by clicking the button to the right of their name."
+    },
+    {
+      imageSource: ImageName.tutorialBanner2,
+      title: "Tutorial",
+      description:
+        "Once your line-up is ready, click Submit. This action in a real game is the umpire telling you that \"all line-ups are official\" at the pre-game home plate meeting. Once submitted, you will only be allowed to make changes that follow the official substitution rules from the rulebook."
+    },
+    {
+      imageSource: ImageName.tutorialBanner3,
+      title: "Tutorial",
+      description:
+        "After submitting your line-up, click here to make in-game changes."
+    },
+    {
+      imageSource: ImageName.tutorialBanner4,
+      title: "Tutorial",
+      description:
+        "If you choose \"create your own line-up,\" the line-up will be saved once you click \"submit\" and proceed to the simulation. Access that line-up by clicking \"load previous line-ups\" on the home page."
+    }
+  ];
 
   const [players, setPlayers] = useState<Player[]>(() => {
     const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
@@ -105,6 +108,10 @@ const tutorialSteps: TutorialStep[] = [
     if (type === 'FLEX') return 'orange';
     if (type === 'BENCH') return 'grey';
     return 'white';
+  }, []);
+
+  useEffect(() => {
+    checkForUpdate();
   }, []);
 
 
@@ -183,7 +190,7 @@ const tutorialSteps: TutorialStep[] = [
             </WWText>
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText}
-            onPress={() => navigation.navigate(Screens.VideoTutorials)}
+              onPress={() => navigation.navigate(Screens.VideoTutorials)}
             >VIEW STRATEGY VIDEOS</WWText>
             <WWBlankSpace height={hp(2)} />
             <WWText style={styles.bottomText} onPress={() => navigation.navigate(Screens.Rules)}>
@@ -350,7 +357,7 @@ const tutorialSteps: TutorialStep[] = [
 
               <WWButton
                 label='Proceed'
-                 type='filled'
+                type='filled'
                 backgroundColor="#F5523C"
                 // backgroundColor="#F5523C"
                 rightIcon={<LottieView style={{
