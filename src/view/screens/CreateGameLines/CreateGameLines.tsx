@@ -37,8 +37,8 @@ export default function CreateGameLines() {
     const deleteUserRef = useRef("");
     const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition ,saveLineup } = useSoftballRulesEngine();
-    const { setActiveLogId , saveGameLog ,resetGameLog } = useGameLogEngine();
+    const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition, saveLineup } = useSoftballRulesEngine();
+    const { setActiveLogId, saveGameLog, resetGameLog } = useGameLogEngine();
     const [editUserData, setEditUserData] = useState<any>(null)
     const editSheetRef = useRef<WWActionSheetRef>(null);
     const customModalRef = useRef<CustomModalRef>(null);
@@ -797,7 +797,8 @@ export default function CreateGameLines() {
                         <BlueInfoCard
                             heading="Select which player should become DP:"
                             bulletPoints={[
-                                "This player will stop fielding and only bat",
+                                "Since adding a flex, you must also add a DP",
+                                "This player will start the game batting only",
                                 "FLEX will take their fielding position"
                             ]}
                         />
@@ -892,10 +893,10 @@ export default function CreateGameLines() {
                         padding: 16
                     }}>
                         <BlueInfoCard
-                            heading="Select which player should become FLEX:"
+                            heading="Select which player should become the FLEX:
+"
                             bulletPoints={[
-                                "This player will stop batting",
-                                "They will keep their fielding position",
+                                "This player will start the game on defense only and not in the batting order",
                             ]}
                         />
 
