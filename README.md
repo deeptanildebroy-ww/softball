@@ -1,4 +1,4 @@
-# Softball Lineup Manager
+# Softball
 
 A React Native mobile application for managing softball team lineups, substitutions, and game tracking according to official softball rules.
 
