@@ -12,15 +12,13 @@ import { FontSize } from '../../../constants';
 import { FontFamily } from '../../../assets/fonts';
 import { AnimatedFile, ImageName } from '../../../assets';
 import LottieView from 'lottie-react-native';
-import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet';
+import { WWActionSheetRef } from '../../components/ui/WWActionSheet';
 import GradientCard from '../../sections/Card/GradientCard';
-import WWRadioGroup from '../../components/ui/WWRadioGroup/WWRadioGroup';
 import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal';
 import { Player, useSoftballRulesEngine } from '../../../contextapi/SoftballContext';
 import EmptyState from '../../components/ui/EmptyState/EmptyState';
 import { showToast } from '../../../utils/showToast';
-import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext';
 import DPFlexPromptOverlay from '../../components/ui/DPFlexPromptOverlay/DPFlexPromptOverlay';
 import { useGameLogEngine } from '../../../contextapi/GameLogContext';
 import { generateUUID } from '../../../utils/uuid';
@@ -35,7 +33,6 @@ export default function CreateGameLines() {
     const [ConfirmationModal, setConfirmationModal] = useState(false);
     const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
     const deleteUserRef = useRef("");
-    const [errorModal, setErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const { gameState, saveGame, addPlayer, updatePlayer, deletePlayer, getAvailablePositions, validateFullLineup, swapPlayersProperties, swapFieldingPositions, assignFlexToPosition, convertPlayerToDPAndAddFlex, convertPlayerToFlexAndAddDP, assignFlexFieldingPosition, saveLineup } = useSoftballRulesEngine();
     const { setActiveLogId, saveGameLog, resetGameLog } = useGameLogEngine();
@@ -47,7 +44,6 @@ export default function CreateGameLines() {
     const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
     const shouldOpenSheet = useRef(false);
     const [currentLabelClicked, setCurrentLabelClicked] = useState<any[]>([])
-    const [confirmationForChanging, setConfirmationForChanging] = useState(false);
     const [changePositionModal, setChangePositionModal] = useState(false);
     const changeUserData = useRef<any>(null);
     const [restPlayer, setRestPlayer] = useState<any>([]);
@@ -58,9 +54,6 @@ export default function CreateGameLines() {
     const [needsDPWarning, setNeedsDPWarning] = useState(false);
     const [needsFlexWarning, setNeedsFlexWarning] = useState(false);
     const [flexPlayerId, setFlexPlayerId] = useState<string | null>(null);
-
-    const [showBenchPlayerModal, setShowBenchPlayerModal] = useState(false);
-    const [pendingDPPlayer, setPendingDPPlayer] = useState<any>(null);
 
     const [showSelectPlayerForDPModal, setShowSelectPlayerForDPModal] = useState(false);
     const [showSelectPositionForFlexModal, setShowSelectPositionForFlexModal] = useState(false);
@@ -120,67 +113,16 @@ export default function CreateGameLines() {
         customModalRef.current?.close();
     }
 
-    const handleKebabPress = (playerId: string) => {
-        console.log('Kebab pressed for player:', playerId);
-        // Handle kebab menu actions
-    };
-
     const handleButtonPress = (playerId: string) => {
         console.log('Button pressed for player:', playerId);
         // Handle button actions
     };
-
-    // const handleSelectPlayerForFlexModal = async (type: boolean) => {
-    //     console.log('calllllllllllllllllllllllllllll', type);
-    //     setShowSelectPlayerForFlexModal(type);
-    // }
-
-    // const handleSelectPositionForFlexModal = async (type: boolean) => {
-    //     setShowSelectPositionForFlexModal(type);
-    // }
-
-    // const handleFlexAssignmentModal = async (type: boolean) => {
-    //     setShowFlexAssignmentModal(type);
-    // }
 
 
 
     const handleAddPlayer = async (playerData: any) => {
         try {
             addPlayer(playerData);
-
-            // SUCCESS: Check if overlay is needed
-            // const lineup = gameState.lineup;
-            // const hasDP = lineup.some(p => p.type === "DP");
-            // const hasFlex = lineup.some(p => p.type === "FLEX");
-
-            // // Show overlay whenever DP is added but FLEX doesn't exist
-            // if (playerData.position === "DP" && !hasFlex) {
-            //     setPromptType('needFLEX');
-            //     setShowDPFlexPrompt(true);
-            //     return;
-            // }
-
-            // // Show overlay whenever FLEX is added but DP doesn't exist
-            // if (playerData.position === "FLEX" && !hasDP) {
-            //     setPromptType('needDP');
-            //     setShowDPFlexPrompt(true);
-            //     return;
-            // }
-
-            // // NEW: Handle when lineup has FLEX but no DP (for any non-DP player addition)
-            // if (hasFlex && !hasDP && playerData.position !== "DP") {
-            //     setPromptType('needDP');
-            //     setShowDPFlexPrompt(true);
-            //     return;
-            // }
-
-            // // NEW: Handle when lineup has DP but no FLEX (for any non-FLEX player addition)
-            // if (hasDP && !hasFlex && playerData.position !== "FLEX") {
-            //     setPromptType('needFLEX');
-            //     setShowDPFlexPrompt(true);
-            //     return;
-            // }
 
         } catch (error: any) {
             sheetRef.current?.hide();
@@ -197,27 +139,20 @@ export default function CreateGameLines() {
 
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.vacantPositions);
-                // sheetRef.current?.hide();
-                // await handleSelectPlayerForFlexModal(true);
                 setTimeout(() => setShowSelectPositionForFlexModal(true), 300);
             }
             else if (error?.requiresModal === 'selectPlayerForFlex') {
                 console.log('Opening selectPlayerForFlex modal', error);
                 setPendingDPData(error.dpPlayerData);
                 setAvailableOptions(error.availablePlayers);
-                console.log('log 1.............',);
-                // sheetRef.current?.hide();
-                console.log('log 2.............',);
+
                 setTimeout(() => setShowSelectPlayerForFlexModal(true), 300);
-                // await handleSelectPlayerForFlexModal(true);
-                console.log('log 3.............',);
 
             }
             else if (error?.requiresModal === 'assignFlexPosition') {
                 console.log('Opening assignFlexPosition modal', error);
                 setPendingFlexData(error.flexPlayerData);
                 setAvailableOptions(error.availableFielders);
-                // sheetRef.current?.hide();
                 setTimeout(() => setShowFlexAssignmentModal(true), 300);
             }
             else {
@@ -657,23 +592,6 @@ export default function CreateGameLines() {
                         backgroundColor: "white", paddingVertical: hp(3), paddingHorizontal: 16, borderBottomLeftRadius: 16,
                         borderBottomRightRadius: 16,
                     }}>
-                        {/* <WWRadioGroup
-                        options={[
-                            { label: 'Yes', value: 'yes' },
-                            { label: 'No', value: 'no' },
-                        ]}
-                        selectedValue={confirmation}
-                        onValueChange={(value) => {
-                            if (value == "yes") {
-                                setDeleteConfirmationModal(false);
-                                deletePlayer(deleteUserRef.current)
-                            }
-                            else {
-                                setDeleteConfirmationModal(false)
-                            }
-                        }}
-                        spacing={40}
-                    /> */}
 
                         <WWView style={{
                             // flex: 1,

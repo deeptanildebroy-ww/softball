@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { PageBackground } from '../../sections';
-import { WWActionSheetRef, WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWPressable, WWText, WWTextInput, WWView } from '../../components';
+import { WWAnimatedView, WWBlankSpace, WWButton, WWImage, WWPressable, WWText, WWTextInput, WWView } from '../../components';
 import { ColorName, useColor } from '../../../model';
 import { hp, useStylesheet } from '../../../controller';
 import { LineUpStyles } from './Style';
@@ -16,7 +16,6 @@ import { StackNavigationProp } from '@react-navigation/stack';
 
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import AddPlayerSheet from '../AddPlayerSheet/AddPlayerSheet';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useBehavior } from '../../../hooks';
 import { useKeyboardVisible } from '../../../utils/useKeyboardVisible';
@@ -29,10 +28,7 @@ const CreateLineUp = () => {
   const behavior = useBehavior();
   const isKeyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
-  const sheetRef = useRef<WWActionSheetRef>(null);
-  const { gameState, addPlayer, getAvailablePositions , startNewLineup } = useSoftballRulesEngine()
-
-  const [players, setPlayers] = useState<{ playerName: string; fieldingPosition: string }[]>([]);
+  const { startNewLineup } = useSoftballRulesEngine()
 
 
 
@@ -99,7 +95,6 @@ const CreateLineUp = () => {
                     backgroundColor: '#fff',
                     width: '100%',
                     height: isKeyboardVisible ? '37%' : '27%',
-                    // height: '40%',
                     borderRadius: 25,
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 8 },
@@ -122,7 +117,6 @@ const CreateLineUp = () => {
                         type='filled'
                         label="CREATE LINE UP"
                         rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                        // onPress={()=>{}}
                         onPress={() => formik.handleSubmit()}
                       />
                       <WWBlankSpace height={10} />

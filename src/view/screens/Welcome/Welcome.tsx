@@ -43,11 +43,7 @@ interface Player {
 const Welcome = () => {
   const styles = useStylesheet(welcomeStyles);
   const tutorialRef = useRef<TutorialModalRef>(null);
-  const modalRef = useRef<ReusableModalRef>(null);
   const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
-  const [openMockUpModal, setOpenMockUpModal] = useState(false);
-  const { gameState, validateFullLineup, resetGame, isSubmitted, lineupList } = useSoftballRulesEngine();
-  const [ConfirmationModal, setConfirmationModal] = useState(false);
 
   const { checkForUpdate } = useUpdate();
 
@@ -78,70 +74,14 @@ const Welcome = () => {
     }
   ];
 
-  const [players, setPlayers] = useState<Player[]>(() => {
-    const savedData = mmkvStorage.getString(PersistanceStorageKey.MOCKUP_LINEUP_STATE);
-    if (savedData) {
-      try {
-        return JSON.parse(savedData);
-      } catch (e) {
-        console.error("Failed to parse saved game", e);
-        return MOCK_INITIAL_STATE;
-      }
-    }
-    return MOCK_INITIAL_STATE;
-  });
 
 
-  // Save to MMKV
-  const saveGame = useCallback((newPlayers: Player[]) => {
-    setPlayers(newPlayers);
-    StorageController.SET_DATA(
-      PersistanceStorageKey.MOCKUP_LINEUP_STATE,
-      JSON.stringify(newPlayers)
-    );
-
-  }, []);
-
-  // Variant helper
-  const getVariant = useCallback((type: string) => {
-    if (type === 'DP') return 'blue';
-    if (type === 'FLEX') return 'orange';
-    if (type === 'BENCH') return 'grey';
-    return 'white';
-  }, []);
 
   useEffect(() => {
     checkForUpdate();
   }, []);
 
 
-  // Render active player
-  const renderActiveItem = useCallback(({ item, drag, isActive }: RenderItemParams<Player>) => {
-    const displayPosition = item.fielding && item.position
-      ? item.position
-      : item.type === 'DP' ? 'DP (Bat Only)' : item.type === 'BENCH' ? 'BENCH' : 'FLEX (Field)';
-
-    return (
-      <ScaleDecorator>
-        <WWView>
-          <GradientCard
-            title={item.player}
-            playingPosition={displayPosition}
-            originalPosition={item.originalPosition}
-            number={item.battingOrder}
-            variant={getVariant(item.type)}
-            showKebabIcon={true}
-            onEdit={(id) => { }}
-            notAllowedDelete={true}
-            showButton={false}
-            showAvatar={true}
-            onLongPress={drag}
-            isActive={isActive}
-          />
-        </WWView>
-      </ScaleDecorator>
-    );
-  }, [getVariant]);
 
 
   return (
@@ -203,177 +143,7 @@ const Welcome = () => {
 
       <TutorialModal ref={tutorialRef} />
 
-      <ReusableModal
-        ref={modalRef}
-        headerTitle="Load Saved Lineup"
-        headerSubtitle="Select a previous lineup"
-        type="singleButton"
-        confirmText="OK"
-        confirmType="primary"
-        onConfirm={() => modalRef.current?.close()}
-        modalHeight="50%"
-      >
-        <WWText>Saved lineups will appear here</WWText>
-      </ReusableModal>
 
-      <WWModal
-        isVisible={openMockUpModal}
-        onRequestClose={() => setOpenMockUpModal(false)}
-        additionalStyles={{ maxHeight: "90%" }}
-      >
-        <ModalHeader
-          title="Mock Line-up"
-          subHeading='Hold and drag to reorder batting positions. Field positions stay fixed.'
-        />
-        <GestureHandlerRootView style={{ height: '90%', backgroundColor: '#fff', paddingBottom: 50 }}>
-          <DraggableFlatList
-            data={players}
-            keyExtractor={(item) => item.id}
-            renderItem={renderActiveItem}
-            // onDragEnd={({ from, to }) => {
-            //   if (from === to) return;
-
-            //   // Get the two players being swapped
-            //   const playerMoving = players[from];
-            //   const playerDisplaced = players[to];
-
-            //   // Swap their batting orders
-            //   const newPlayers = players.map((p) => {
-            //     if (p.id === playerMoving.id) {
-            //       return { ...p, battingOrder: playerDisplaced.battingOrder };
-            //     }
-            //     if (p.id === playerDisplaced.id) {
-            //       return { ...p, battingOrder: playerMoving.battingOrder };
-            //     }
-            //     return p;
-            //   });
-
-            //   // Sort by batting order to reflect the swap in UI
-            //   saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
-            // }}
-            onDragEnd={({ from, to }) => {
-              if (from === to) return;
-
-              const playerMoving = players[from];
-              const playerDisplaced = players[to];
-
-
-              // if (playerMoving.type === 'FLEX') {
-              //   if (playerDisplaced.type !== 'DP') {
-              //     Alert.alert("Invalid Move", "FLEX can only swap positions with the DP (to take over batting).");
-              //     return; // ❌ Cancel the move
-              //   }
-              // }
-
-              // if (playerDisplaced.type === 'FLEX') {
-              //   if (playerMoving.type !== 'DP') {
-              //     Alert.alert("Invalid Move", "Only the DP can swap into the FLEX position.");
-              //     return; // ❌ Cancel the move
-              //   }
-              // }
-
-              // if (playerMoving.type === 'BENCH' || playerDisplaced.type === 'BENCH') {
-              //   // Add logic here if dragging from bench is allowed in this specific list
-              //   // For now, assuming this list is only active players:
-              //   Alert.alert("Lineup Locked", "Please use the substitution menu to bring in bench players.");
-              //   return;
-              // }
-
-
-              // Swap their batting orders
-              const newPlayers = players.map((p) => {
-                if (p.id === playerMoving.id) {
-                  return { ...p, battingOrder: playerDisplaced.battingOrder };
-                }
-                if (p.id === playerDisplaced.id) {
-                  return { ...p, battingOrder: playerMoving.battingOrder };
-                }
-                return p;
-              });
-
-              console.log('====================================');
-              console.log('SWAPPED', playerMoving.player, 'with', playerDisplaced.player);
-              console.log('NEW PLAYERS');
-              console.log(newPlayers);
-              console.log('====================================');
-
-              // Sort by batting order to reflect the swap in UI
-              saveGame(newPlayers.sort((a, b) => a.battingOrder - b.battingOrder));
-            }}
-            showsVerticalScrollIndicator={false}
-            activationDistance={120}
-            autoscrollThreshold={100}
-            autoscrollSpeed={200}
-            contentContainerStyle={{
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              backgroundColor: '#fff',
-            }}
-          />
-          <WWView style={{ paddingHorizontal: 16 }}>
-            <WWButton label="SUBMIT" labelStyle={{ fontFamily: FontFamily.OSWALD.MEDIUM, fontSize: FontSize.Size.small_4x, fontWeight: 500 }} type="filled" size="medium" rightIcon={<LottieView style={styles.lottieContainer} source={AnimatedFile.WhiteArrow} autoPlay loop />} onPress={() => { navigation.navigate(Screens.CreateGameLinesUp) }} />
-          </WWView>
-
-          {/* </WWScrollView> */}
-          {/* </NestableScrollContainer> */}
-        </GestureHandlerRootView>
-      </WWModal>
-
-      <WWModal isVisible={ConfirmationModal} onRequestClose={() => setConfirmationModal(false)} >
-        <ModalHeader
-          title="Removing Previous Lineup and Player"
-        // onClose={()=>setConfirmationModal(false)}
-        />
-
-        <WWView style={{
-          backgroundColor: "white", paddingVertical: hp(2), paddingHorizontal: 16, borderBottomLeftRadius: 16,
-          borderBottomRightRadius: 16,
-        }}>
-
-          <WWView style={{
-            // flex: 1,
-            flexDirection: "row",
-            marginTop: 10,
-
-          }}>
-            <WWView style={{
-              flex: 1
-            }}>
-
-              <WWButton
-                label='Cancel'
-                type="outline"
-                rightIcon={<LottieView style={{
-                  height: 30,
-                  width: 40
-                }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                onPress={() => { setConfirmationModal(false) }}
-              />
-            </WWView>
-            <WWBlankSpace width={wp(2)} />
-            <WWView style={{
-              flex: 1
-            }}>
-
-              <WWButton
-                label='Proceed'
-                type='filled'
-                backgroundColor="#F5523C"
-                // backgroundColor="#F5523C"
-                rightIcon={<LottieView style={{
-                  height: 30,
-                  width: 40
-                }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-                onPress={() => {
-                  resetGame();
-                  navigation.replace(Screens.CreateLineUp)
-                }}
-              />
-            </WWView>
-          </WWView>
-
-        </WWView>
-      </WWModal>
 
 
     </PageBackground>

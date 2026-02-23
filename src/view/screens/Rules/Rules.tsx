@@ -1,20 +1,11 @@
-import { StyleSheet, } from 'react-native'
+
 import React from 'react'
 import { Header, PageBackground } from '../../sections'
 import { useStylesheet } from '../../../controller';
 import { RulesStyle } from './Style';
-import { WWFlatList, WWScrollView, WWText, WWView } from '../../components';
+import { WWFlatList, WWText, WWView } from '../../components';
 import { Ellipes } from '../../../assets/iconsComponents';
-import { ColorName, useColor } from '../../../model';
-import { ImageName } from '../../../assets';
-
-// const rulesData = [
-//   "Flex (Cameron): Fields a position but doesn't bat. Like MLB pitcher with DH.",
-//   "DP (Casey): Bats #7 but doesn't field. Like MLB DH.",
-//   "Flex bats ONLY by: Substituting for DP. Team drops to 9 players.",
-//   `DP/OP Rule: DP can take a field position (becomes DP/SS, etc). The current fielder becomes "OP" and may swap with any fielder.`,
-//   "Position Validation: All 9 field positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF) must always be filled by active players.",
-// ];
+import { useColor } from '../../../model';
 
 const rulesData = [
   {
@@ -33,10 +24,6 @@ const rulesData = [
     title: "DP/OP Rule:",
     description: `The DP spot is initially listed as only hitting, however they can also enter the field and play a position, turning the player they entered into the field for, into the “OP” (Offensive Player), who now just hits. This does not change the Flex/DP relationship, i.e. the flex cannot hit for the OP- still can only just hit for the DP.`
   },
-  // {
-  //   title: "Position Validation:",
-  //   description: "All 9 field positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF) must always be filled by active players."
-  // },
 ];
 
 interface RuleItem {
@@ -53,7 +40,6 @@ const Rules = () => {
       <WWView style={styles.ruleItem}>
         <Ellipes style={styles.bullet} />
         <WWText style={styles.ruleText}>
-          {/* <WWText style={styles.boldText}>{item.title}</WWText> */}
           {item.description}
 
         </WWText>

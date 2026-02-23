@@ -124,17 +124,8 @@ const MyLineUps: React.FC = () => {
     const normalizedId = String(selectedGame.id);
     setSelectedGameId(normalizedId);
 
-    // if (!selectedGame.isSubmitted) {
-    // setSelectedGameId(selectedGame?.id as string);
     setLineupActionStep(1);
     return;
-    // }
-
-    // switchLineup(normalizedId);
-    // setActiveLogId(normalizedId);
-    // navigation.navigate(Screens.TabScreen);
-
-    // navigation.navigate(Screens.CreateGameLinesUp);
 
   }, [lineupList, navigation, setActiveLogId, switchLineup]);
 
@@ -148,14 +139,10 @@ const MyLineUps: React.FC = () => {
   }, []);
 
   const handleOverwriteExisting = useCallback(() => {
-    // setActiveLogId(selectedGameId as string);
-    // switchLineup(selectedGameId as string);
     const duplicated = duplicateLineup(selectedGameId as string);
     if (!duplicated) return;
     closeLineupActionModal();
     navigation.navigate(Screens.CreateGameLinesUp);
-    // setLineupActionStep(0);
-    // navigation.navigate(Screens.TabScreen);
 
   }, [selectedGameId, setActiveLogId, navigation]);
 
@@ -372,11 +359,7 @@ const MyLineUps: React.FC = () => {
             <ModalHeader title="Create a New LineUp" />
 
             <KeyboardAvoidingView keyboardVerticalOffset={0} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-              {/* <ScrollView
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ flexGrow: 1 }}
-                bounces={false}
-              > */}
+
               <WWView style={styles.modalContent}>
 
 
@@ -395,14 +378,7 @@ const MyLineUps: React.FC = () => {
                 <WWBlankSpace height={24} />
 
                 <WWView style={{ flexDirection: 'row', gap: 12 }}>
-                  {/* <WWView style={{ flex: 1 }}>
-                    <WWButton
-                      label="Cancel"
-                      type="outline"
-                      onPress={closeLineupActionModal}
-                      rightIcon={<LottieView style={{ height: 30, width: 40 }} source={AnimatedFile.BlueArrow} autoPlay loop />}
-                    />
-                  </WWView> */}
+
                   <WWView style={{ flex: 1 }}>
                     <WWButton
                       label="Save"
@@ -413,7 +389,6 @@ const MyLineUps: React.FC = () => {
                   </WWView>
                 </WWView>
               </WWView>
-              {/* </ScrollView> */}
             </KeyboardAvoidingView>
           </>
         )}
@@ -491,10 +466,7 @@ const GameListingStyles = createStyle(({ wp, hp }) => ({
   },
   modalContent: {
     backgroundColor: "#fff",
-    // paddingTop: hp(4),
     paddingBottom: hp(4),
-    // paddingTop: hp(4),
-    // paddingBottom: hp(6),
     paddingHorizontal: 20,
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,

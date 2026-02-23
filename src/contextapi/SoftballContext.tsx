@@ -228,14 +228,6 @@ export const SoftballProvider = ({ children }: { children: ReactNode }) => {
     setActiveId(String(newId));
     StorageController.SET_DATA(PersistanceStorageKey.CURRENT_LINEUP_STATE, duplicated);
 
-    // saveGameLog({
-    //   id: generateUUID(),
-    //   log: `${source.name} duplicated as ${lineupName}.`,
-    //   type: 'success',
-    //   timestamp: new Date().toISOString()
-    // });
-
-    // showToast({ type: "success", title: "Lineup Copied", message: `${lineupName} created.` });
 
     return duplicated;
   }, [lineupList, saveGame, setActiveId, saveGameLog]);
@@ -1340,50 +1332,6 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
 }, [gameState, saveGame, saveGameLog]);
 
 
-  const swapPlayersInCreateLine = useCallback((idA: string, idB: string) => {
-    // setGameState(prevState => {
-    //   const playerA = getPlayer(idA, prevState.lineup);
-    //   const playerB = getPlayer(idB, prevState.lineup);
-
-    //   if (!playerA || !playerB) {
-    //     showToast({
-    //       type: "warning",
-    //       title: "Player not found",
-    //       message: "One or both players not found.",
-    //     });
-    //     return prevState; // no state change
-    //   }
-
-    //   const updatedLineup = prevState.lineup.map(p => {
-    //     if (p.id === idA) return { ...p, player: playerB.player };
-    //     if (p.id === idB) return { ...p, player: playerA.player };
-    //     return p;
-    //   });
-
-    //   const newState = {
-    //     ...prevState,
-    //     lineup: updatedLineup,
-    //     status: {
-    //       ...prevState.status,
-    //       activePlayerCount: updatedLineup.filter(p => !p.isBenched).length,
-    //     }
-    //   };
-
-    //   // Persist storage (doesn’t need clone)
-    //   StorageController.SET_DATA(
-    //     PersistanceStorageKey.CURRENT_LINEUP_STATE,
-    //     newState
-    //   );
-
-    //   showToast({
-    //     type: "success",
-    //     title: "Position Swap",
-    //     message: `${playerA.player} and ${playerB.player} swapped positions.`,
-    //   });
-
-    //   return newState;  // ⬅ React gets a brand new correct state
-    // });
-  }, [showToast, getPlayer]);
 
 
   const substitute = useCallback((incomingId: string, outgoingId: string) => {
@@ -2147,7 +2095,6 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     startNewLineup,
     switchLineup,
     deleteLineup,
-    // overwriteLineup,
     duplicateLineup,
     renameLineup,
     saveLineup,
@@ -2162,7 +2109,6 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     assignFlexToPosition,
     convertPlayerToFlexAndAddDP,
     assignFlexFieldingPosition,
-    // AssignDPandMoveToFlex,
     swapPlayersProperties,
     swapFieldingPositions,
     substitute,
@@ -2174,7 +2120,6 @@ const swapFieldingPositions = useCallback((idA: string, idB: string) => {
     substituteBenchForFlex,
     opToFieldFlexToBatDpToBench,
     reinstateDp,
-    swapPlayersInCreateLine
   };
 
   return (

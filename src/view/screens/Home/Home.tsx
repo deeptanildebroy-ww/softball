@@ -1,33 +1,27 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { hp, useStylesheet, wp } from '../../../controller'
+import { hp, wp } from '../../../controller'
 import { WWBlankSpace, WWButton, WWModal, WWText, WWView } from '../../components'
 import { BlueInfoCard, GradientCard, Header, LineHeading, ModalHeader, PageBackground, ToolTipButton } from '../../sections'
-import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler'
-import WWEditButton from '../../components/ui/WWEditButton'
-import CustomModal, { CustomModalRef } from '../../sections/CustomModal/CustomModal'
+import { ScrollView } from 'react-native-gesture-handler'
 import LottieView from 'lottie-react-native'
-import { AnimatedFile, IconComponent } from '../../../assets'
+import { AnimatedFile } from '../../../assets'
 import { useColor } from '../../../model'
 import { FontSize } from '../../../constants'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import WWActionSheet, { WWActionSheetRef } from '../../components/ui/WWActionSheet'
 import { useNavigation } from '@react-navigation/native'
 import { Screens } from '../../../types'
-import ActionSheet from 'react-native-actions-sheet'
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet'
 import { Player, useSoftballRulesEngine } from '../../../contextapi/SoftballContext'
 import { useSoftballMockRulesEngine } from '../../../contextapi/SoftballMockContext'
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry'
-import { logoutAuth } from '../../../store/redux/sliceStore/authSlice'
+
 import playerRole from '../../../utils/playerRole'
 import { useGameLogEngine } from '../../../contextapi/GameLogContext'
 import { getOrdinalSuffix } from '../../../utils/ordinalfunction'
-import { showToast } from '../../../utils/showToast'
 import { FontFamily } from '../../../assets/fonts'
 
 const Home = () => {
   const colors = useColor()
-  const [openEdit, setOpenEdit] = useState(false)
   const [openSubstitution, setOpenSubstitution] = useState(false)
   const [reinstateFlexModal, setReinstateFlexModal] = useState(false);
   const [flexBackModal, setFlexBackModal] = useState(false);
@@ -41,10 +35,10 @@ const Home = () => {
   const [reentrySubmodal, setReentrySubmodal] = useState(false);
 
   const [showDpTaIkeField, setShowDpTakeField] = useState(false)
-  const editModalref = useRef<CustomModalRef>(null)
+
   const insets = useSafeAreaInsets();
   const [activeButton, setActiveButton] = useState<string>("FLEX/DP CHANGES");
-  const actionSheetRef = useRef<WWActionSheetRef>(null);
+  const actionSheetRef = useRef<ActionSheetRef>(null);
   const [ConfirmationModal, setConfirmationModal] = useState(false);
 
   const { gameState, resetGame } = useSoftballRulesEngine();
@@ -63,8 +57,6 @@ const Home = () => {
   const isFlexBatExists = useMemo(() => {
     return gameState.lineup.some(p => p.type === 'FLEX_BAT' && !p.isBenched);
   }, [gameState.lineup]);
-
-  console.log('isFlexBatExists', isFlexBatExists);
 
   useEffect(() => {
     if (isFlexBatExists) {
@@ -141,11 +133,6 @@ const Home = () => {
   const getSelectedPlayerName = useCallback(() => {
     return getSelectedPlayer()?.player ?? 'N/A';
   }, [getSelectedPlayer]);
-
-  const getSelectedPlayerBattingOrder = useCallback(() => {
-    return getSelectedPlayer()?.battingOrder ?? 'N/A';
-  },
-    [getSelectedPlayer]);
 
   const getSelectedPlayerPosition = useCallback(() => {
     return getSelectedPlayer()?.position ?? 'N/A';
@@ -311,15 +298,6 @@ const Home = () => {
     return dpPlayer?.fielding;
   }, [gameState]);
 
-  const isFlexisBatting = useCallback(() => {
-    const flexPlayer = gameState.lineup.find(p => p.type === 'FLEX_BAT')
-    return flexPlayer?.batting;
-  }, [gameState]);
-
-  const isDPisBatting = useCallback(() => {
-    const dpPlayer = gameState.lineup.find(p => p.position === 'DP')
-    return dpPlayer?.batting;
-  }, [gameState]);
 
   const getOrignalDPPlayer = useCallback(() => gameState.lineup.find(p => p.originalPosition === 'DP'), [gameState]);
 
@@ -336,24 +314,6 @@ const Home = () => {
     return gameState.lineup.find(p => p.position === 'OP')?.id;
   }, [gameState]);
 
-  const getOpPlayerName = useCallback(() => {
-    return gameState.lineup.find(p => p.position === 'OP')?.player ?? 'N/A';
-  }, [gameState]);
-
-  const isInitialDPSame = useCallback(() => {
-    const originalDPPlayer = getOrignalDPPlayer();
-    if (originalDPPlayer) {
-      return originalDPPlayer.id === getDpPlayerId();
-    }
-    return false;
-  }, [gameState]);
-
-  // Check whether there is player with type flex isExist
-
-  const isExistFlexPlayer = useCallback(() => {
-    return gameState.lineup.find(p => p.type === 'FLEX' && !p.isBenched) !== undefined;
-  }, [gameState]);
-
 
   const renderStartPlayerCard = (item: any) => {
 
@@ -362,7 +322,6 @@ const Home = () => {
       <GradientCard
         id={item.id}
         title={item.player}
-        // playingPosition={item.position !== "DP" && item.originalType === "DP" ? `Playing: DP / ${item.position}` : item.type === 'FLEX_BAT' ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
         playingPosition={item.type === "DP" ? `Playing: DP` : item.type === "DP_FIELD" || item.type === "FLEX_BAT" ? `Playing: DP / ${item.position}` : `Playing: ${item.position}`}
         originalPosition={`Original: ${item.originalPosition}`}
         showNumber={true}
@@ -388,8 +347,6 @@ const Home = () => {
         id={item.id}
         title={item.player}
         playingPosition={`Playing: ${item.position}`}
-        // originalPosition={item.originalType === 'FLEX' ? `Can re-enter as Flex` : `Can re-enter in ${`${item.battingOrder}${getOrdinalSuffix(item.battingOrder)}`} Spot`}
-        // originalPosition={item.originalType === 'FLEX' ? item.battingOrder === 10 ? `Can re-enter ${isFlexBatExists && !isExistFlexPlayer() ? `in ${flexBatBattingOrder}${getOrdinalSuffix(flexBatBattingOrder ?? 0)} Spot` : 'in Flex Spot'}` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot` : `Can re-enter in ${item.battingOrder}${getOrdinalSuffix(item.battingOrder)} Spot`}
         originalPosition={(() => {
 
           if(item.originalType !== 'FLEX') {
@@ -483,7 +440,7 @@ const Home = () => {
               }
               break;
             default:
-              substitute(tapPlayer?.id, currentOccupant?.id);
+              substitute(tapPlayer?.id as string, currentOccupant?.id as string);
               break;
           }
         }}
@@ -502,10 +459,6 @@ const Home = () => {
             showButton={false}
             buttonText="Edit"
             buttonVariant="white"
-            onDelete={(id) => {
-            }}
-            onEdit={(id) => {
-            }}
             playerRole={playerRole({ type: item.type, position: item.position })}
             onPlayRolePress={() => {
               setIncomingId(item.id);
@@ -520,7 +473,6 @@ const Home = () => {
     id={item.id}
     title={item.player}
     titleStyle={{ color: "rgba(99, 97, 97, 0.64)", textDecorationLine: 'line-through' }}
-    // playingPosition={`Playing: ${item.position}`}
     originalPosition={`Original: ${item.originalPosition}`}
     showNumber={false}
     variant='grey'
@@ -528,10 +480,6 @@ const Home = () => {
     showButton={false}
     buttonText="Edit"
     buttonVariant="white"
-    onDelete={(id) => {
-    }}
-    onEdit={(id) => {
-    }}
     playerRole={`Out of Game`}
     playerUnavailable={true}
   /></>
@@ -831,11 +779,8 @@ const Home = () => {
                               showAvatar={true}
                               buttonText="Make DP"
                               onButtonPress={(id) => {
-                                // Logic: Current Flex batter → Flex, Bench player → DP spot #7
-                                // restoreFlexWithNewDP(getCurrentFlexBatPlayer()?.id, item.id);
-                                // substituteBenchForDP(item.id);
                                 const originalDPId = getOrignalDPPlayer()?.id;
-                                reinstateDp(id ?? originalDPId);
+                                reinstateDp(id ?? originalDPId as string);
                                 setFlexBackModal(false);
                                 setReinstateFlexModal(false);
                                 actionSheetRef?.current?.hide();
@@ -1455,7 +1400,7 @@ const Home = () => {
                                     setBenchSubstitutionStep(0)
                                     break;
                                   case 'FLEX':
-                                    substitute(tapPlayer.id, currentOccupant.id);
+                                    substitute(tapPlayer.id as string, currentOccupant.id as string);
                                     setBenchSubstitutionStep(0)
                                     break;
                                   default:
@@ -1504,7 +1449,7 @@ const Home = () => {
                                 break;
 
                               default:
-                                substitute(tapPlayer?.id, currentOccupant?.id);
+                                substitute(tapPlayer?.id as string, currentOccupant?.id as string);
                                 setBenchSubstitutionStep(0)
                                 break;
                             }
@@ -1521,13 +1466,12 @@ const Home = () => {
                       id={item.id}
                       title={item.player}
                       playingPosition={`${item.position}`}
-                      // originalPosition={`${item.originalPosition}`}
                       variant="grey"
                       showKebabIcon={false}
                       showButton={true}
                       buttonText='Select player'
                       onButtonPress={(id) => {
-                        setIncomingId(id);
+                        setIncomingId(id as string);
                         setBenchSubstitutionStep(2);
                       }}
                       showNumber={false}
@@ -1536,10 +1480,6 @@ const Home = () => {
                     />)
                   }}
                   keyExtractor={(_, index) => index.toString()}
-
-                // ListFooterComponent={() => {
-                //   return 
-                // }}
                 />
                 <WWBlankSpace height={10} />
                 <WWButton
@@ -1575,7 +1515,6 @@ const Home = () => {
                       id={item.id}
                       title={item.player}
                       playingPosition={`${item.position}`}
-                      // originalPosition={`${item.originalPosition}`}
                       variant={item.type === "DP" ? "blue" : item.type === "FLEX" ? "orange" : item.type === "OP" ? "green" : "white"}
                       showKebabIcon={false}
                       showButton={true}
@@ -1754,8 +1693,6 @@ const Home = () => {
                   }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                   onPress={() => {
                     setConfirmationModal(false)
-                    // resetGame();
-                    // resetGameLog();
                     navigation.replace(Screens.Welcome);
                   }}
                   style={{ height: 50 }}
@@ -1907,12 +1844,12 @@ const Home = () => {
                      // check whether there is OP in the lineup
                     if (opPlayer) {
                       const dpFieldPlayerId = gameState.lineup.find(player => player.type === 'DP_FIELD' && !player.isBenched)?.id; 
-                      opToFieldFlexToBenchDpFieldToDp(opPlayer.id, flexPlayerId , dpFieldPlayerId);
+                      opToFieldFlexToBenchDpFieldToDp(opPlayer.id, flexPlayerId as string , dpFieldPlayerId as string);
                     }
                     // if there is no OP in the lineup
                     else {
                       const dpPlayerId = gameState.lineup.find(player => player.type === 'DP' && !player.isBenched)?.id; 
-                      dpPlaysDefenseForFlex(dpPlayerId, flexPlayerId);
+                      dpPlaysDefenseForFlex(dpPlayerId as string, flexPlayerId as string);
                     }
                     actionSheetRef?.current?.hide();
                   }}
@@ -1961,33 +1898,10 @@ const Home = () => {
                     }, 200);
                   }}
                 />
-                {/* <WWButton
-                  labelStyle={{ textAlign: 'center', fontSize:12 }}
-                  label="RE-ENTRY"
-                  type="filled"
-                  onPress={() => {
-                    actionSheetRef?.current?.hide();
-                    setTimeout(() => {
-                      setReentrySubmodal(true);
-                    }, 200);
-
-                  }}
-                /> */}
               </WWView>
             )}
           </WWView>
 
-          {/* <WWButton
-            label="APPLY"
-            type="filled"
-            backgroundColor={"#FF8017"}
-            rightIcon={<LottieView style={{
-              height: 30,
-              width: 40
-            }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
-            onPress={() => { actionSheetRef?.current?.hide() }}
-            style={{ marginBottom: insets.bottom ? insets.bottom : 20 }}
-          /> */}
         </WWView>
       </ActionSheet>
 

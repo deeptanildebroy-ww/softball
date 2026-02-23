@@ -27,9 +27,7 @@ export const StackNavigation = (): React.JSX.Element => {
       <Stack.Screen name={Screens.Settings} component={Settings} />
       <Stack.Screen name={Screens.TabScreen} component={TabNavigation} />
       <Stack.Screen name={Screens.Gamelog} component={Gamelog} />
-      <Stack.Screen name={Screens.TestScreen} component={TestScreen} />
       <Stack.Screen name={Screens.CreateGameLinesUp} component={CreateGameLines} />
-      <Stack.Screen name={Screens.LinesUpDragScreen} component={LinesUpDragScreen} />
       <Stack.Screen name={Screens.MockUpLinesUpDragScreen} component={MockLineUpScreen} />
     </Stack.Navigator>
   );

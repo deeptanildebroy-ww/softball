@@ -22,7 +22,6 @@ const settingsData = [
     id: '3',
     text: 'View Strategy Videos',
     screen: Screens.VideoTutorials,
-    // screen: Screens.TestScreen  // This is for testing purpose
   },
   {
     id: '4',
@@ -80,7 +79,6 @@ const Settings = () => {
         }}>
 
           <WWView style={{
-            // flex: 1,
             flexDirection: "row",
             marginTop: 10,
 
@@ -115,8 +113,6 @@ const Settings = () => {
                 }} source={AnimatedFile.WhiteArrow} autoPlay loop />}
                 onPress={() => {
                   setConfirmationModal(false)
-                  // resetGame();
-                  // resetGameLog();
                   setTimeout(() => {
                     navigation.replace(Screens.Welcome)
                   }, 400)
