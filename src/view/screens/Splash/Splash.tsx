@@ -2,16 +2,11 @@ import React, { useEffect } from 'react';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { ScreenParamList, Screens } from '../../../types';
-import { getData, useAppDispatch } from '../../../store';
-import { StorageData } from '../../../constants';
-import { setUser } from '../../../store/redux/sliceStore/authSlice';
 import { WWImageBackground } from '../../components';
 import { ImageName } from '../../../assets';
-import { mmkvStorage, StorageController } from '../../../store/mmkv/StorageController';
 
 const Splash = () => {
     const navigation = useNavigation<StackNavigationProp<ScreenParamList>>();
-    const dispatch = useAppDispatch();
 
 
     useEffect(() => {
